@@ -29,7 +29,6 @@
 
         input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
         
-        /* Custom scrollbar for catalog */
         .catalog-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
         .catalog-scroll::-webkit-scrollbar-track { background: #f5f5f4; border-radius: 8px; }
         .catalog-scroll::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 8px; }
@@ -40,6 +39,12 @@
 
     <div class="max-w-7xl mx-auto px-3 md:px-6 py-6">
         
+        <!-- Aviso de enlace incompleto / error -->
+        <div id="link-alert" class="hidden mb-4 bg-amber-50 border-l-4 border-amber-500 text-amber-900 px-4 py-3 rounded-xl text-xs font-bold flex items-center justify-between gap-3">
+            <span id="link-alert-msg">El enlace del atleta llegó incompleto o sin datos; se cargó la sesión de ejemplo.</span>
+            <button onclick="document.getElementById('link-alert').classList.add('hidden')" class="text-amber-700 hover:text-amber-950 font-black">✕</button>
+        </div>
+
         <!-- Header Principal -->
         <header class="flex flex-col lg:flex-row lg:items-end justify-between mb-6 border-b-2 pb-6 border-stone-200 gap-4">
             <div class="space-y-1">
@@ -87,10 +92,8 @@
             </div>
         </header>
 
-        <!-- Panel Editor: Buscador de Pestaña EJERCICIOS + Formulario -->
+        <!-- Panel Editor -->
         <div id="builder-panel" class="space-y-4 mb-6">
-            
-            <!-- 1. Explorador / Selector idéntico a la pestaña EJERCICIOS -->
             <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-3">
                     <div>
@@ -104,33 +107,26 @@
                     </div>
                 </div>
 
-                <!-- Filtros por las mismas columnas de EJERCICIOS -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2 mb-3">
                     <input type="text" id="filter-nombre" oninput="filterCatalog()" placeholder="🔍 Nombre del Ejercicio..." 
                            class="bg-stone-50 px-3 py-2 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
-                    
                     <select id="filter-zona" onchange="onZonaFilterChange()" class="bg-stone-50 px-2.5 py-2 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
                         <option value="">Zona del Cuerpo (Todas)</option>
                     </select>
-
                     <select id="filter-grupo" onchange="filterCatalog()" class="bg-stone-50 px-2.5 py-2 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
                         <option value="">Grupo Muscular Principal (Todos)</option>
                     </select>
-
                     <select id="filter-tipo" onchange="filterCatalog()" class="bg-stone-50 px-2.5 py-2 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
                         <option value="">Tipo de Ejercicio (Todos)</option>
                     </select>
-
                     <select id="filter-nivel" onchange="filterCatalog()" class="bg-stone-50 px-2.5 py-2 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
                         <option value="">Nivel de Complejidad (Todos)</option>
                     </select>
-
                     <select id="filter-equipo" onchange="filterCatalog()" class="bg-stone-50 px-2.5 py-2 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
                         <option value="">Equipamiento Requerido (Todos)</option>
                     </select>
                 </div>
 
-                <!-- Tabla interactiva con exactamente las 6 columnas de EJERCICIOS -->
                 <div class="overflow-x-auto max-h-56 catalog-scroll border border-stone-200 rounded-xl">
                     <table class="w-full text-left border-collapse">
                         <thead class="bg-stone-900 text-white sticky top-0 z-10 text-[10px] font-black uppercase italic tracking-wider">
@@ -150,7 +146,7 @@
                 </div>
             </div>
 
-            <!-- 2. Formulario de Prescripción (o Ejercicio Adicional Personalizado) -->
+            <!-- Formulario de Prescripción -->
             <div id="form-wrapper" class="bg-stone-100 border-2 border-dashed border-stone-300 rounded-2xl p-4 transition-all">
                 <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
                     <p id="form-title" class="text-[11px] font-black uppercase italic text-stone-700 tracking-wider">
@@ -162,7 +158,6 @@
                 </div>
                 
                 <form onsubmit="saveExerciseForm(event)" class="space-y-2.5">
-                    <!-- Fila 1: Las 6 columnas exactas de la pestaña EJERCICIOS -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2">
                         <div>
                             <label class="block text-[9px] font-black uppercase text-stone-500 mb-0.5">Nombre del Ejercicio *</label>
@@ -201,7 +196,6 @@
                         </div>
                     </div>
 
-                    <!-- Fila 2: Prescripción (Series, Reps, Carga, Pausa) + Video YouTube Opcional -->
                     <div class="grid grid-cols-2 sm:grid-cols-6 lg:grid-cols-8 gap-2 items-end pt-1">
                         <div>
                             <label class="block text-[9px] font-black uppercase text-stone-500 mb-0.5">Series *</label>
@@ -245,7 +239,7 @@
             </div>
         </div>
 
-        <!-- Vista del Entrenado: Tabla con exactamente las mismas columnas de EJERCICIOS + Prescripción -->
+        <!-- Tabla de Sesión -->
         <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden mb-20">
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse min-w-[1050px]">
@@ -292,12 +286,14 @@
     </div>
 
     <script>
-        // URL de exportación CSV para la pestaña EJERCICIOS del Documento Maestro de Entrenamiento
+        // PIN de acceso para activar la Vista: Editor (al cargar sin enlace de atleta o al cambiar desde vista atleta)
+        const COACH_PIN = "2026";
+        let isAthleteLinkLocked = false;
+
         const MASTER_SHEET_ID = "1fIXlKcX2OCFhqu5f5FCccEypfv_dXaW-ytGSRWiaKVo";
         const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${MASTER_SHEET_ID}/export?format=csv&gid=0`;
         const SHEET_GVIZ_CSV_URL = `https://docs.google.com/spreadsheets/d/${MASTER_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=EJERCICIOS`;
 
-        // Base de datos maestra de respaldo (pestaña EJERCICIOS)
         const MASTER_DB = {
             "z":["Core","Full Body","Tren Inferior","Tren Superior","Zona Media"],
             "g":["Abdominales","Abdominales Inferiores","Abductores","Aductores","Aductores / Core","Aductores / Cuádriceps","Aductores / Glúteos","Aeróbico","Agilidad","Braquiorradial, Bíceps","Bíceps / Antebrazo","Bíceps Braquial","Bíceps Braquial (Cabeza corta)","Bíceps Braquial, Supinador","Cadena Posterior","Cadena Posterior, Trapecios","Cardio","Cardio / Core","Cardio / Potencia","Cardio-Respiratorio","Cardio-Respiratorio, Pectoral, Piernas","Coordinación","Core / Cardio","Core / Cuádriceps","Core / Equilibrio","Core / Hombros","Core / Movilidad","Core / Pectoral","Core / Tríceps","Core Completo","Core Completo, Dorsal Ancho","Core Global","Core Global, Trapecio, Agarre","Core, Estabilidad de Hombro, Cadera","Cuerpo Completo","Cuádriceps","Cuádriceps / Glúteos","Cuádriceps, Core","Cuádriceps, Core, Dorsal Alto","Cuádriceps, Glúteo Mayor","Cuádriceps, Glúteos","Cuádriceps, Glúteos, Cardio","Cuádriceps, Hombros, Core","Cuádriceps","Deltoides","Deltoides (Tres cabezas)","Deltoides Anterior","Deltoides Anterior y Lateral, Core","Deltoides Lateral","Deltoides Medial","Deltoides Posterior","Deltoides Posterior, Manguito Rotador","Deltoides, Tríceps","Dorsal Ancho","Dorsal Ancho, Bíceps, Braquial","Dorsal Ancho, Redondo Mayor","Dorsal Ancho, Romboides","Dorsal Ancho, Trapecio, Romboides","Dorsal, Trapecio, Deltoides Posterior","Equilibrio","Erectores Espinales","Erectores Espinales, Glúteo, Core","Estabilidad","Extensores del Antebrazo","Fibras Explosivas","Fibras Explosivas Tren Inferior","Flexores del Antebrazo","Fuerza","Fuerza Agarre","Fuerza Explosiva","Gastrocnemio","Gastrocnemio (Gemelos)","Glúteo Mayor","Glúteo Medio","Glúteo Medio y Mínimo","Glúteos","Glúteos / Core","Glúteos, Isquiotibiales, Core","Glúteos, Isquiotibiales, Lumbar","Hombros","Hombros / Core","Hombros / Pectoral","Hombros / Piernas","Isométrico","Isquiotibiales","Isquiotibiales (Excéntrico)","Isquiotibiales / Core","Isquiotibiales, Erectores Espinales","Isquiotibiales, Glúteo Mayor","Isquiotibiales, Glúteo Mayor, Erectores Espinales","Isquiotibiales, Glúteo Medio","Lumbar / Dorsal","Movilidad","Movilidad / Fuerza","Oblicuos","Oblicuos / Piernas","Oblicuos, Cuadrado Lumbar","Oblicuos, Transverso Abdominal","Pantorrillas","Pectoral","Pectoral / Core","Pectoral / Hombro","Pectoral / Piernas","Pectoral / Tríceps","Pectoral Inferior","Pectoral Inferior, Tríceps","Pectoral Mayor","Pectoral Mayor, Estabilizadores","Pectoral Mayor, Tríceps, Deltoides Anterior","Pectoral Superior","Pectoral Superior, Deltoides Anterior","Potencia","Recto Abdominal","Recto Abdominal, Flexores de Cadera","Recto Abdominal, Transverso","Recuperación","Resistencia","Sóleo","Tibial Anterior","Transverso Abdominal, Coordinación","Transverso, Recto Abdominal","Trapecio Superior","Tren Inferior","Tríceps","Tríceps (Cabeza larga)","Tríceps (Cabeza lateral y medial)","Tríceps / Lumbar","Tríceps, Pectoral Anterior","Tríceps, Pectoral Mayor","Unilateral"],
@@ -341,8 +337,12 @@
                 } else if (char === "," && !inQuotes) {
                     row.push(current.trim());
                     current = "";
-                } else if ((char === "\n" || char === "\r") && !inQuotes) {
-                    if (char === "\r" && nextChar === "\n") i++;
+                } else if ((char === "
+" || char === "
+") && !inQuotes) {
+                    if (char === "
+" && nextChar === "
+") i++;
                     row.push(current.trim());
                     if (row.some(cell => cell !== "")) rows.push(row);
                     row = [];
@@ -363,7 +363,7 @@
             return header
                 .toLowerCase()
                 .normalize("NFD")
-                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/[̀-ͯ]/g, "")
                 .replace(/[^a-z0-9]+/g, "_")
                 .replace(/^_|_$/g, "");
         }
@@ -512,6 +512,15 @@
             }
         };
 
+        function showLinkAlert(msg) {
+            const box = document.getElementById("link-alert");
+            const text = document.getElementById("link-alert-msg");
+            if (box && text) {
+                text.textContent = msg;
+                box.classList.remove("hidden");
+            }
+        }
+
         function encodeData(obj) {
             const compact = {
                 a: obj.atleta,
@@ -525,11 +534,14 @@
                 ]);
             });
             const json = JSON.stringify(compact);
-            return btoa(encodeURIComponent(json).replace(/%([0-9A-F]{2})/g, (match, p1) => String.fromCharCode('0x' + p1)));
+            const base64 = btoa(encodeURIComponent(json).replace(/%([0-9A-F]{2})/g, (_, p1) => String.fromCharCode('0x' + p1)));
+            return base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
         }
 
         function decodeData(str) {
-            const json = decodeURIComponent(atob(str).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+            const clean = str.trim().replace(/-/g, '+').replace(/_/g, '/');
+            const padded = clean + '='.repeat((4 - (clean.length % 4)) % 4);
+            const json = decodeURIComponent(atob(padded).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
             const parsed = JSON.parse(json);
             if (parsed.s) {
                 const full = { atleta: parsed.a || "BENTZON", objetivo: parsed.o || "PERFORMANCE", sesiones: { 1:[], 2:[], 3:[], 4:[], 5:[] } };
@@ -684,13 +696,25 @@
             await syncFromSheet(false);
         }
 
+        function verifyCoachPin(promptMessage = "Ingresa el PIN de entrenador para acceder a la Vista: Editor:") {
+            const enteredPin = prompt(promptMessage);
+            if (enteredPin === null) return false;
+            if (enteredPin.trim() !== COACH_PIN) {
+                alert("PIN incorrecto. Se mantendrá la Vista: Atleta.");
+                return false;
+            }
+            return true;
+        }
+
         function loadState() {
+            isAthleteLinkLocked = false;
             const hash = window.location.hash.substring(1);
             if (hash) {
                 try {
                     const shared = decodeData(hash);
                     appData = shared;
                     isAthleteMode = true;
+                    isAthleteLinkLocked = true;
                     
                     const savedProgress = localStorage.getItem('athlete_progress_' + hash.slice(0, 25));
                     if (savedProgress) {
@@ -706,6 +730,9 @@
                     }
                 } catch (e) {
                     console.error("Error leyendo enlace", e);
+                    isAthleteLinkLocked = false;
+                    isAthleteMode = !verifyCoachPin("El enlace llegó incompleto. Ingresa el PIN de entrenador para editar o cancela para ver en modo atleta:");
+                    showLinkAlert("El enlace abrió incompleto o se cortó al enviarlo (por ejemplo, tras el símbolo '#'). Pide o reenvía el enlace completo.");
                 }
             } else {
                 const localDraft = localStorage.getItem('coach_draft_v4');
@@ -718,6 +745,8 @@
                         if (appData.atleta === "NICO TAPIA") appData.atleta = "BENTZON";
                     }
                 }
+                const unlockedOnLoad = verifyCoachPin("Ingresa el PIN de entrenador para abrir el modo editor (cancela para entrar en vista atleta):");
+                isAthleteMode = !unlockedOnLoad;
             }
 
             document.getElementById('input-atleta').value = appData.atleta;
@@ -731,6 +760,12 @@
             const inputAtleta = document.getElementById('input-atleta');
             const inputObj = document.getElementById('input-objetivo');
             const thActions = document.getElementById('th-actions');
+
+            if (isAthleteLinkLocked) {
+                btnMode.style.display = 'none';
+            } else {
+                btnMode.style.display = '';
+            }
 
             if (isAthleteMode) {
                 builder.style.display = 'none';
@@ -749,6 +784,14 @@
         }
 
         function toggleEditMode() {
+            if (isAthleteLinkLocked) return;
+
+            if (isAthleteMode) {
+                if (!verifyCoachPin("Ingresa el PIN de entrenador para activar la Vista: Editor:")) {
+                    return;
+                }
+            }
+
             isAthleteMode = !isAthleteMode;
             cancelEdit();
             applyModeUI();
@@ -894,9 +937,12 @@
         }
 
         function exportToCSV() {
-            let csvContent = "\uFEFF";
-            csvContent += `Atleta:,${appData.atleta},Objetivo:,${appData.objetivo},Rango:,${document.getElementById('rango-semana').innerText}\n\n`;
-            csvContent += "Sesion,Nombre del Ejercicio,Zona del Cuerpo,Grupo Muscular Principal,Tipo de Ejercicio,Nivel de Complejidad,Equipamiento Requerido,Series,Repeticiones,Carga (Kg/%),Descanso,RPE Registrado,Video YouTube\n";
+            let csvContent = "﻿";
+            csvContent += `Atleta:,${appData.atleta},Objetivo:,${appData.objetivo},Rango:,${document.getElementById('rango-semana').innerText}
+
+`;
+            csvContent += "Sesion,Nombre del Ejercicio,Zona del Cuerpo,Grupo Muscular Principal,Tipo de Ejercicio,Nivel de Complejidad,Equipamiento Requerido,Series,Repeticiones,Carga (Kg/%),Descanso,RPE Registrado,Video YouTube
+";
 
             Object.keys(appData.sesiones).forEach(sesionNum => {
                 const ejercicios = appData.sesiones[sesionNum];
@@ -916,7 +962,8 @@
                         ex.rpe || "",
                         `"${ex.video || ''}"`
                     ].join(",");
-                    csvContent += row + "\n";
+                    csvContent += row + "
+";
                 });
             });
 
@@ -980,7 +1027,7 @@
                     <td class="py-3.5 px-4">
                         <div class="font-black italic text-stone-900 text-sm leading-snug">${item.nombre}</div>
                         ${item.video ? `
-                            <button type="button" onclick="openVideoModal('${item.video.replace(/'/g, "\\'")}', '${item.nombre.replace(/'/g, "\\'")}')" 
+                            <button type="button" onclick="openVideoModal('${item.video.replace(/'/g, "\'")}', '${item.nombre.replace(/'/g, "\'")}')" 
                                     class="mt-1 inline-flex items-center gap-1 bg-red-600 hover:bg-red-700 text-white text-[9px] font-black uppercase italic px-2 py-0.5 rounded shadow-sm transition-colors">
                                 ▶ Ver Video
                             </button>
