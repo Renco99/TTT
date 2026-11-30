@@ -3,30 +3,43 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nico Tapia - Performance Dashboard</title>
+    <title>Performance Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
         body { background-color: #fcfcf9; font-family: 'Inter', sans-serif; }
-        .chart-container { position: relative; width: 100%; height: 250px; }
+        .chart-container { position: relative; width: 100%; height: 220px; }
         .italic-black { font-style: italic; font-weight: 900; text-transform: uppercase; letter-spacing: -0.04em; }
         
         .grid-row {
             display: grid;
-            grid-template-columns: 2.5fr 1fr 1fr 1fr 1fr 1fr;
+            grid-template-columns: 2.5fr 1fr 0.8fr 0.8fr 0.8fr 0.8fr;
             align-items: center;
             text-align: center;
         }
 
-        /* Ajuste de tamaño del input RPE */
+        .data-value {
+            @apply text-lg md:text-xl font-black italic text-stone-900;
+        }
+
+        .badge-label {
+            @apply text-[10px] md:text-[11px] font-black uppercase italic tracking-wider;
+        }
+
         .rpe-input {
-            @apply w-6 h-8 bg-orange-50 border-b-2 border-orange-200 text-center text-xl font-black text-orange-600 focus:outline-none focus:border-orange-500 transition-all rounded-md;
+            @apply w-10 h-8 bg-orange-50 border-b-2 border-orange-300 text-center text-lg md:text-xl font-black text-orange-600 focus:outline-none focus:border-orange-600 transition-all rounded-md;
         }
 
         .card-pro {
-            @apply bg-white rounded-xl border border-stone-200 px-6 py-4 mb-2 transition-all hover:border-stone-400;
+            @apply bg-white rounded-xl border border-stone-200 px-4 md:px-6 py-3.5 mb-2 transition-all hover:border-stone-400 relative group;
+        }
+
+        .day-btn {
+            @apply px-3.5 py-1.5 rounded-lg font-black italic text-xs uppercase transition-all border-2 border-stone-200 text-stone-500 hover:bg-stone-100;
+        }
+        .day-btn.active {
+            @apply border-orange-600 bg-orange-600 text-white shadow-md;
         }
 
         input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
@@ -36,29 +49,73 @@
 
     <div class="max-w-6xl mx-auto px-4 py-6">
         
-        <header class="flex flex-col md:flex-row md:items-end justify-between mb-8 border-b-2 pb-6 border-stone-100">
+        <!-- Header Principal -->
+        <header class="flex flex-col lg:flex-row lg:items-end justify-between mb-6 border-b-2 pb-6 border-stone-200 gap-4">
             <div class="space-y-1">
-                <div class="flex items-center gap-3">
-                    <span class="bg-black text-white text-[10px] font-black px-2 py-0.5 rounded italic uppercase">NICO TAPIA</span>
-                    <span class="text-orange-600 font-black text-[10px] uppercase tracking-widest italic">• PERFORMANCE</span>
+                <div class="flex items-center gap-2">
+                    <input type="text" id="input-atleta" value="NICO TAPIA" onchange="updateMeta()" 
+                           class="bg-black text-white text-[10px] font-black px-2 py-0.5 rounded italic uppercase w-32 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    <input type="text" id="input-objetivo" value="PERFORMANCE" onchange="updateMeta()" 
+                           class="text-orange-600 bg-transparent font-black text-[10px] uppercase tracking-widest italic w-36 focus:outline-none">
                 </div>
-                <h1 class="text-4xl italic-black text-stone-900 leading-none">DASHBOARD</h1>
-                <p id="rango-semana" class="text-stone-400 font-black italic text-xs uppercase mt-1">--/-- — --/--</p>
+                <h1 class="text-4xl italic-black text-stone-900 leading-none">
+                    SESIÓN <span id="sesion-num" class="text-orange-600">#01</span>
+                </h1>
+                <p id="rango-semana" class="text-stone-400 font-black italic text-xs uppercase tracking-widest pt-1">--/-- — --/--</p>
             </div>
-            
-            <div class="bg-stone-900 text-white p-4 rounded-2xl text-center min-w-[150px] shadow-xl border-b-4 border-orange-600">
-                <p class="text-[9px] font-black text-orange-500 uppercase tracking-widest italic">RPE PROMEDIO</p>
-                <div class="text-5xl italic-black" id="weekly-avg">0.0</div>
+
+            <!-- Selector de Sesiones -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button class="day-btn active" onclick="changeSession(1)">S1</button>
+                <button class="day-btn" onclick="changeSession(2)">S2</button>
+                <button class="day-btn" onclick="changeSession(3)">S3</button>
+                <button class="day-btn" onclick="changeSession(4)">S4</button>
+                <button class="day-btn" onclick="changeSession(5)">S5</button>
+            </div>
+
+            <!-- Acciones y RPE Promedio -->
+            <div class="flex items-center gap-3">
+                <div class="flex flex-col gap-1.5" id="coach-controls">
+                    <button onclick="shareLink()" id="btn-share" class="bg-orange-600 hover:bg-orange-700 text-white text-[10px] font-black uppercase italic px-4 py-2 rounded-xl shadow transition-all flex items-center justify-center gap-1.5">
+                        <span>🔗 Copiar Link Atleta</span>
+                    </button>
+                    <button onclick="toggleEditMode()" id="btn-mode" class="bg-stone-200 hover:bg-stone-300 text-stone-700 text-[9px] font-black uppercase italic px-3 py-1 rounded-lg transition-all">
+                        Vista: Editor
+                    </button>
+                </div>
+
+                <div class="bg-stone-900 text-white px-5 py-3 rounded-2xl text-center min-w-[130px] shadow-xl border-b-4 border-orange-600">
+                    <p class="text-[9px] font-black text-orange-500 uppercase tracking-widest italic">RPE PROMEDIO</p>
+                    <div class="text-4xl italic-black" id="weekly-avg">0.0</div>
+                </div>
             </div>
         </header>
 
-        <div class="bg-white rounded-3xl shadow-sm border border-stone-200 p-6 mb-8">
+        <!-- Formulario Agregar Ejercicio (Solo visible en Modo Editor) -->
+        <div id="builder-panel" class="bg-stone-100 border-2 border-dashed border-stone-300 rounded-2xl p-4 mb-6">
+            <p class="text-[10px] font-black uppercase italic text-stone-500 mb-3 tracking-wider">+ Agregar Ejercicio a Sesión #0<span id="form-session-lbl">1</span></p>
+            <form onsubmit="addExercise(event)" class="grid grid-cols-2 md:grid-cols-7 gap-2">
+                <input type="text" id="ex-nombre" placeholder="Ejercicio (ej. Back Squat)" required class="col-span-2 bg-white px-3 py-2 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
+                <input type="text" id="ex-grupo" placeholder="Grupo (ej. Strength)" required class="bg-white px-3 py-2 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
+                <input type="text" id="ex-cat" placeholder="Cat. (ej. Hybrid)" required class="bg-white px-3 py-2 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
+                <input type="text" id="ex-series" placeholder="Series (4)" required class="bg-white px-3 py-2 rounded-lg text-xs font-bold text-center border border-stone-200 focus:outline-none focus:border-orange-500">
+                <input type="text" id="ex-reps" placeholder="Reps (8)" required class="bg-white px-3 py-2 rounded-lg text-xs font-bold text-center border border-stone-200 focus:outline-none focus:border-orange-500">
+                <div class="flex gap-1 col-span-2 md:col-span-1">
+                    <input type="text" id="ex-pausa" placeholder="Pausa (90s)" required class="w-full bg-white px-2 py-2 rounded-lg text-xs font-bold text-center border border-stone-200 focus:outline-none focus:border-orange-500">
+                    <button type="submit" class="bg-black hover:bg-orange-600 text-white font-black px-4 rounded-lg text-sm transition-colors">+</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Gráfico de Rendimiento -->
+        <div class="bg-white rounded-3xl shadow-sm border border-stone-200 p-5 mb-6">
             <div class="chart-container">
                 <canvas id="mainChart"></canvas>
             </div>
         </div>
 
-        <div class="grid-row px-8 mb-4 text-[12px] font-black text-stone-400 uppercase tracking-widest italic">
+        <!-- Encabezados de Tabla -->
+        <div class="grid-row px-4 md:px-8 mb-3 text-[10px] md:text-[11px] font-black text-stone-400 uppercase tracking-widest italic">
             <div class="text-left">Ejercicio</div>
             <div>Categoría</div>
             <div>Series</div>
@@ -67,22 +124,240 @@
             <div class="text-orange-600">RPE</div>
         </div>
 
-        <div id="workout-container" class="space-y-2 pb-20">
-            <p class="text-center py-10 italic text-stone-400">Sincronizando planificación...</p>
-        </div>
+        <!-- Contenedor de Ejercicios -->
+        <div id="workout-container" class="space-y-2 pb-20"></div>
     </div>
 
     <script>
-        const SUPABASE_URL = 'https://shutiqoewzforhebaxsd.supabase.co';
-        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNodXRpcW9ld3pmb3JoZWJheHNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzczMTA1MzAsImV4cCI6MjA5Mjg4NjUzMH0.SHRjH_oeirCQqXU7WIOsnBMadDKHXuUvaTMLjH7a5-A'; 
-        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
         let performanceChart;
+        let currentSession = 1;
+        let isAthleteMode = false;
 
-        async function initDashboard() {
+        // Estructura de datos por defecto si entras por primera vez sin link
+        let appData = {
+            atleta: "NICO TAPIA",
+            objetivo: "PERFORMANCE",
+            sesiones: {
+                1: [
+                    { id: 101, nombre: "Back Squat", grupo: "STRENGTH", cat: "HYBRID", series: "4", reps: "6", pausa: "120s", rpe: "" },
+                    { id: 102, nombre: "Romanian Deadlift", grupo: "STRENGTH", cat: "HYBRID", series: "3", reps: "8", pausa: "90s", rpe: "" }
+                ],
+                2: [], 3: [], 4: [], 5: []
+            }
+        };
+
+        // Codificar y Decodificar datos en Base64 compatible con tildes/UTF-8
+        function encodeData(obj) {
+            const json = JSON.stringify(obj);
+            return btoa(encodeURIComponent(json).replace(/%([0-9A-F]{2})/g, (match, p1) => String.fromCharCode('0x' + p1)));
+        }
+
+        function decodeData(str) {
+            const json = decodeURIComponent(atob(str).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+            return JSON.parse(json);
+        }
+
+        function initDashboard() {
             setWeekRange();
             initChart();
-            await fetchWorkoutData();
+            loadState();
+            renderWorkout();
+        }
+
+        function loadState() {
+            const hash = window.location.hash.substring(1);
+            if (hash) {
+                try {
+                    // Si viene un link compartido, cargamos esa rutina y activamos modo atleta por defecto
+                    const shared = decodeData(hash);
+                    appData = shared;
+                    isAthleteMode = true;
+                    
+                    // Revisar si el atleta ya había guardado sus RPE en su propio teléfono para este link
+                    const savedRpes = localStorage.getItem('rpe_' + hash.slice(0, 25));
+                    if (savedRpes) {
+                        const rpeMap = JSON.parse(savedRpes);
+                        Object.keys(appData.sesiones).forEach(s => {
+                            appData.sesiones[s].forEach(ex => {
+                                if (rpeMap[ex.id]) ex.rpe = rpeMap[ex.id];
+                            });
+                        });
+                    }
+                } catch (e) {
+                    console.error("Error leyendo el enlace", e);
+                }
+            } else {
+                // Si el entrenador abre la página normal, recupera su borrador local
+                const localDraft = localStorage.getItem('coach_draft');
+                if (localDraft) appData = JSON.parse(localDraft);
+            }
+
+            document.getElementById('input-atleta').value = appData.atleta;
+            document.getElementById('input-objetivo').value = appData.objetivo;
+            applyModeUI();
+        }
+
+        function applyModeUI() {
+            const builder = document.getElementById('builder-panel');
+            const btnMode = document.getElementById('btn-mode');
+            const inputAtleta = document.getElementById('input-atleta');
+            const inputObj = document.getElementById('input-objetivo');
+
+            if (isAthleteMode) {
+                builder.style.display = 'none';
+                btnMode.innerText = 'Vista: Atleta (Editar)';
+                inputAtleta.readOnly = true;
+                inputObj.readOnly = true;
+            } else {
+                builder.style.display = 'block';
+                btnMode.innerText = 'Vista: Editor';
+                inputAtleta.readOnly = false;
+                inputObj.readOnly = false;
+            }
+            renderWorkout();
+        }
+
+        function toggleEditMode() {
+            isAthleteMode = !isAthleteMode;
+            applyModeUI();
+        }
+
+        function updateMeta() {
+            appData.atleta = document.getElementById('input-atleta').value;
+            appData.objetivo = document.getElementById('input-objetivo').value;
+            saveDraft();
+        }
+
+        function addExercise(e) {
+            e.preventDefault();
+            const newEx = {
+                id: Date.now(),
+                nombre: document.getElementById('ex-nombre').value,
+                grupo: document.getElementById('ex-grupo').value,
+                cat: document.getElementById('ex-cat').value,
+                series: document.getElementById('ex-series').value,
+                reps: document.getElementById('ex-reps').value,
+                pausa: document.getElementById('ex-pausa').value,
+                rpe: ""
+            };
+
+            appData.sesiones[currentSession].push(newEx);
+            e.target.reset();
+            saveDraft();
+            renderWorkout();
+        }
+
+        function deleteExercise(id) {
+            appData.sesiones[currentSession] = appData.sesiones[currentSession].filter(ex => ex.id !== id);
+            saveDraft();
+            renderWorkout();
+        }
+
+        function updateRpe(id, val) {
+            const exercise = appData.sesiones[currentSession].find(ex => ex.id === id);
+            if (exercise) {
+                exercise.rpe = val;
+                saveDraft();
+                updateChartAndAvg();
+            }
+        }
+
+        function saveDraft() {
+            // Guarda en el navegador del usuario actual
+            localStorage.setItem('coach_draft', JSON.stringify(appData));
+            
+            const hash = window.location.hash.substring(1);
+            if (hash) {
+                const rpeMap = {};
+                Object.keys(appData.sesiones).forEach(s => {
+                    appData.sesiones[s].forEach(ex => {
+                        if (ex.rpe) rpeMap[ex.id] = ex.rpe;
+                    });
+                });
+                localStorage.setItem('rpe_' + hash.slice(0, 25), JSON.stringify(rpeMap));
+            }
+        }
+
+        function shareLink() {
+            // Limpiamos los RPE antes de generar el link para que el atleta lo reciba en blanco
+            const cleanData = JSON.parse(JSON.stringify(appData));
+            Object.keys(cleanData.sesiones).forEach(s => {
+                cleanData.sesiones[s].forEach(ex => ex.rpe = "");
+            });
+
+            const encoded = encodeData(cleanData);
+            const shareUrl = `${window.location.origin}${window.location.pathname}#${encoded}`;
+            
+            navigator.clipboard.writeText(shareUrl).then(() => {
+                const btn = document.getElementById('btn-share');
+                btn.innerHTML = '<span>✅ ¡Link Copiado!</span>';
+                btn.classList.replace('bg-orange-600', 'bg-green-600');
+                setTimeout(() => {
+                    btn.innerHTML = '<span>🔗 Copiar Link Atleta</span>';
+                    btn.classList.replace('bg-green-600', 'bg-orange-600');
+                }, 2500);
+            });
+        }
+
+        function renderWorkout() {
+            const container = document.getElementById('workout-container');
+            const list = appData.sesiones[currentSession] || [];
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="py-16 text-center border-2 border-dashed border-stone-200 rounded-3xl">
+                        <p class="font-black italic text-stone-300 uppercase tracking-widest text-lg">Sesión #0${currentSession} sin ejercicios</p>
+                    </div>`;
+                updateChartAndAvg();
+                return;
+            }
+
+            container.innerHTML = list.map(item => `
+                <div class="card-pro grid-row">
+                    <div class="text-left pr-2">
+                        <span class="badge-label text-orange-600 block mb-0.5">${item.grupo}</span>
+                        <h4 class="text-base md:text-lg font-black italic text-stone-900 leading-tight">${item.nombre}</h4>
+                    </div>
+                    <div class="badge-label text-stone-400">${item.cat}</div>
+                    <div class="data-value">${item.series}</div>
+                    <div class="data-value">${item.reps}</div>
+                    <div class="data-value">${item.pausa}</div>
+                    <div class="flex items-center justify-center gap-2">
+                        <input type="number" min="1" max="10" value="${item.rpe}" 
+                               oninput="updateRpe(${item.id}, this.value)"
+                               class="rpe-input" placeholder="-">
+                        ${!isAthleteMode ? `<button onclick="deleteExercise(${item.id})" class="text-stone-300 hover:text-red-500 font-black text-xs ml-1" title="Eliminar">✕</button>` : ''}
+                    </div>
+                </div>`).join('');
+
+            updateChartAndAvg();
+        }
+
+        function updateChartAndAvg() {
+            const list = appData.sesiones[currentSession] || [];
+            const valid = list.filter(d => parseFloat(d.rpe) > 0);
+            
+            const avg = valid.length 
+                ? (valid.reduce((acc, cur) => acc + parseFloat(cur.rpe), 0) / valid.length).toFixed(1) 
+                : "0.0";
+            
+            document.getElementById('weekly-avg').innerText = avg;
+            
+            performanceChart.data.labels = valid.map(d => d.nombre.substring(0, 12));
+            performanceChart.data.datasets[0].data = valid.map(d => parseFloat(d.rpe));
+            performanceChart.update();
+        }
+
+        function changeSession(num) {
+            currentSession = num;
+            document.getElementById('sesion-num').innerText = `#0${num}`;
+            document.getElementById('form-session-lbl').innerText = num;
+            
+            document.querySelectorAll('.day-btn').forEach((btn, idx) => {
+                btn.classList.toggle('active', (idx + 1) === num);
+            });
+            
+            renderWorkout();
         }
 
         function setWeekRange() {
@@ -96,63 +371,6 @@
             document.getElementById('rango-semana').innerText = `Semana: ${lunes.toLocaleDateString('es-ES', opt)} — ${domingo.toLocaleDateString('es-ES', opt)}`;
         }
 
-        async function fetchWorkoutData() {
-            const container = document.getElementById('workout-container');
-            
-            const { data: plan, error } = await _supabase
-                .from('planificacion')
-                .select(`id, series, repeticiones, descanso, rpe, ejercicios ( nombre )`)
-                .order('id', { ascending: true });
-
-            if (error) {
-                console.error("Error detectado:", error);
-                container.innerHTML = `<div class="p-6 bg-red-50 text-red-500 rounded-xl text-center font-bold text-xs">Error 400: Revisa las columnas de tu tabla en Supabase.</div>`;
-                return;
-            }
-
-            container.innerHTML = plan.map(item => `
-                <div class="card-pro grid-row">
-                    <div class="text-left">
-                        <span class="text-orange-600 text-[8px] font-black uppercase block mb-1">STRENGTH</span>
-                        <h4 class="text-xl font-black italic text-stone-900 leading-tight">
-                            ${item.ejercicios?.nombre || 'Ejercicio'}
-                        </h4>
-                    </div>
-                    <div class="text-stone-300 text-[9px] font-black uppercase italic">HYBRID</div>
-                    <div class="text-2xl font-black italic text-stone-900">${item.series || 0}</div>
-                    <div class="text-2xl font-black italic text-stone-900">${item.repeticiones || 0}</div>
-                    <div class="text-2xl font-black italic text-stone-900">${item.descanso || 0}</div>
-                    <div class="flex justify-center">
-                        <input type="number" value="${item.rpe || ''}" 
-                               oninput="autoSave(${item.id}, this.value)"
-                               class="rpe-input" placeholder="-">
-                    </div>
-                </div>`).join('');
-
-            updateUI(plan);
-        }
-
-        let timeout = null;
-        function autoSave(planId, value) {
-            clearTimeout(timeout);
-            timeout = setTimeout(async () => {
-                const rpeNum = parseInt(value) || 0;
-                await _supabase.from('planificacion').update({ rpe: rpeNum }).eq('id', planId);
-                const { data: updated } = await _supabase.from('planificacion').select('rpe');
-                updateUI(updated);
-            }, 400);
-        }
-
-        function updateUI(data) {
-            const valid = (data || []).filter(d => d.rpe > 0).map(d => d.rpe);
-            const avg = valid.length ? (valid.reduce((a, b) => a + b, 0) / valid.length).toFixed(1) : "0.0";
-            document.getElementById('weekly-avg').innerText = avg;
-            
-            performanceChart.data.labels = valid.map((_, i) => `E${i+1}`);
-            performanceChart.data.datasets[0].data = valid;
-            performanceChart.update();
-        }
-
         function initChart() {
             const ctx = document.getElementById('mainChart').getContext('2d');
             performanceChart = new Chart(ctx, {
@@ -160,10 +378,11 @@
                 data: {
                     labels: [],
                     datasets: [{
+                        label: 'RPE',
                         data: [],
                         borderColor: '#ea580c',
                         backgroundColor: 'rgba(234, 88, 12, 0.1)',
-                        borderWidth: 4, fill: true, tension: 0.4, pointBackgroundColor: '#000', pointRadius: 4
+                        borderWidth: 4, fill: true, tension: 0.4, pointBackgroundColor: '#000', pointRadius: 5
                     }]
                 },
                 options: {
@@ -172,7 +391,7 @@
                     plugins: { legend: { display: false } },
                     scales: { 
                         y: { beginAtZero: true, max: 10, ticks: { font: { weight: 'bold' } } },
-                        x: { grid: { display: false }, ticks: { font: { weight: 'bold' } } }
+                        x: { grid: { display: false }, ticks: { font: { weight: 'bold', size: 10 } } }
                     }
                 }
             });
