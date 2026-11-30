@@ -7,38 +7,17 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
         body { background-color: #fcfcf9; font-family: 'Inter', sans-serif; }
-        .chart-container { position: relative; width: 100%; height: 220px; }
+        .chart-container { position: relative; width: 100%; height: 210px; }
         .italic-black { font-style: italic; font-weight: 900; text-transform: uppercase; letter-spacing: -0.04em; }
-        
-        /* Grid de 7 columnas para incluir Carga */
-        .grid-row {
-            display: grid;
-            grid-template-columns: 2.3fr 0.9fr 0.7fr 0.7fr 0.9fr 0.8fr 0.8fr;
-            align-items: center;
-            text-align: center;
-            gap: 4px;
-        }
-
-        .data-value {
-            @apply text-base md:text-lg font-black italic text-stone-900;
-        }
-
-        .badge-label {
-            @apply text-[10px] md:text-[11px] font-black uppercase italic tracking-wider;
-        }
 
         .load-input {
-            @apply w-16 h-8 bg-stone-100 border-b-2 border-stone-300 text-center text-sm md:text-base font-black italic text-stone-800 focus:outline-none focus:border-orange-600 focus:bg-orange-50 transition-all rounded-md;
+            @apply w-16 h-8 bg-stone-100 border-b-2 border-stone-300 text-center text-xs md:text-sm font-black italic text-stone-800 focus:outline-none focus:border-orange-600 focus:bg-orange-50 transition-all rounded-md;
         }
 
         .rpe-input {
-            @apply w-11 h-8 bg-orange-50 border-b-2 border-orange-300 text-center text-base md:text-lg font-black text-orange-600 focus:outline-none focus:border-orange-600 transition-all rounded-md;
-        }
-
-        .card-pro {
-            @apply bg-white rounded-xl border border-stone-200 px-3 md:px-5 py-3.5 mb-2 transition-all hover:border-stone-400;
+            @apply w-11 h-8 bg-orange-50 border-b-2 border-orange-300 text-center text-sm md:text-base font-black text-orange-600 focus:outline-none focus:border-orange-600 transition-all rounded-md;
         }
 
         .day-btn {
@@ -49,20 +28,26 @@
         }
 
         input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        
+        /* Custom scrollbar for catalog */
+        .catalog-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+        .catalog-scroll::-webkit-scrollbar-track { background: #f5f5f4; border-radius: 8px; }
+        .catalog-scroll::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 8px; }
+        .catalog-scroll::-webkit-scrollbar-thumb:hover { background: #ea580c; }
     </style>
 </head>
 <body class="text-stone-800 antialiased">
 
-    <div class="max-w-6xl mx-auto px-3 md:px-4 py-6">
+    <div class="max-w-7xl mx-auto px-3 md:px-6 py-6">
         
         <!-- Header Principal -->
         <header class="flex flex-col lg:flex-row lg:items-end justify-between mb-6 border-b-2 pb-6 border-stone-200 gap-4">
             <div class="space-y-1">
                 <div class="flex items-center gap-2">
                     <input type="text" id="input-atleta" value="NICO TAPIA" onchange="updateMeta()" 
-                           class="bg-black text-white text-[10px] font-black px-2 py-0.5 rounded italic uppercase w-32 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                           class="bg-black text-white text-[10px] font-black px-2.5 py-0.5 rounded italic uppercase w-36 focus:outline-none focus:ring-2 focus:ring-orange-500">
                     <input type="text" id="input-objetivo" value="PERFORMANCE" onchange="updateMeta()" 
-                           class="text-orange-600 bg-transparent font-black text-[10px] uppercase tracking-widest italic w-36 focus:outline-none">
+                           class="text-orange-600 bg-transparent font-black text-[10px] uppercase tracking-widest italic w-40 focus:outline-none">
                 </div>
                 <h1 class="text-4xl italic-black text-stone-900 leading-none">
                     SESIÓN <span id="sesion-num" class="text-orange-600">#01</span>
@@ -102,52 +87,154 @@
             </div>
         </header>
 
-        <!-- Formulario Agregar / Editar Ejercicio (Modo Editor) -->
-        <div id="builder-panel" class="bg-stone-100 border-2 border-dashed border-stone-300 rounded-2xl p-4 mb-6 transition-all">
-            <div class="flex justify-between items-center mb-3">
-                <p id="form-title" class="text-[10px] font-black uppercase italic text-stone-600 tracking-wider">
-                    + Agregar Ejercicio a Sesión #0<span id="form-session-lbl">1</span>
-                </p>
-                <button type="button" id="btn-cancel-edit" onclick="cancelEdit()" class="hidden text-[10px] font-black uppercase italic text-red-600 hover:underline">
-                    Cancelar edición ✕
-                </button>
-            </div>
+        <!-- Panel Editor: Buscador de Pestaña EJERCICIOS + Formulario -->
+        <div id="builder-panel" class="space-y-4 mb-6">
             
-            <form onsubmit="saveExerciseForm(event)" class="grid grid-cols-2 md:grid-cols-8 gap-2">
-                <!-- Grupo con sugerencias -->
-                <input type="text" id="ex-grupo" list="grupos-list" oninput="updateExerciseSuggestions()" placeholder="Grupo (ej. Piernas)" required 
-                       class="bg-white px-3 py-2 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
-                <datalist id="grupos-list">
-                    <option value="Piernas / Lower">
-                    <option value="Empuje / Push">
-                    <option value="Tracción / Pull">
-                    <option value="Core / Estabilidad">
-                    <option value="Híbrido / Conditioning">
-                    <option value="Potencia / Pliometría">
-                </datalist>
+            <!-- 1. Explorador / Selector idéntico a la pestaña EJERCICIOS -->
+            <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-3">
+                    <div>
+                        <span class="bg-orange-100 text-orange-700 text-[9px] font-black uppercase px-2 py-0.5 rounded italic">Base Maestra • 1.214 Ejercicios</span>
+                        <h2 class="text-sm font-black italic uppercase text-stone-900 mt-1">Seleccionar Ejercicio (Pestaña EJERCICIOS)</h2>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="catalog-count" class="text-[10px] font-black uppercase text-stone-400 italic">Mostrando 1214 ejercicios</span>
+                        <button type="button" onclick="resetCatalogFilters()" class="text-[10px] font-black uppercase italic text-orange-600 hover:underline">Limpiar filtros</button>
+                    </div>
+                </div>
 
-                <!-- Ejercicio con autocompletado dinámico -->
-                <input type="text" id="ex-nombre" list="ejercicios-sugeridos" placeholder="Ejercicio" required 
-                       class="col-span-2 bg-white px-3 py-2 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
-                <datalist id="ejercicios-sugeridos"></datalist>
+                <!-- Filtros por las mismas columnas de EJERCICIOS -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2 mb-3">
+                    <input type="text" id="filter-nombre" oninput="filterCatalog()" placeholder="🔍 Nombre del Ejercicio..." 
+                           class="bg-stone-50 px-3 py-2 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
+                    
+                    <select id="filter-zona" onchange="onZonaFilterChange()" class="bg-stone-50 px-2.5 py-2 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
+                        <option value="">Zona del Cuerpo (Todas)</option>
+                    </select>
 
-                <input type="text" id="ex-cat" placeholder="Cat. (Strength)" required 
-                       class="bg-white px-3 py-2 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
-                <input type="text" id="ex-series" placeholder="Series (4)" required 
-                       class="bg-white px-2 py-2 rounded-lg text-xs font-bold text-center border border-stone-200 focus:outline-none focus:border-orange-500">
-                <input type="text" id="ex-reps" placeholder="Reps (8)" required 
-                       class="bg-white px-2 py-2 rounded-lg text-xs font-bold text-center border border-stone-200 focus:outline-none focus:border-orange-500">
-                <input type="text" id="ex-carga" placeholder="Carga (80kg)" 
-                       class="bg-white px-2 py-2 rounded-lg text-xs font-bold text-center border border-stone-200 focus:outline-none focus:border-orange-500">
-                
-                <div class="flex gap-1 col-span-2 md:col-span-1">
-                    <input type="text" id="ex-pausa" placeholder="Pausa (90s)" required 
-                           class="w-full bg-white px-2 py-2 rounded-lg text-xs font-bold text-center border border-stone-200 focus:outline-none focus:border-orange-500">
-                    <button type="submit" id="btn-submit-ex" class="bg-black hover:bg-orange-600 text-white font-black px-3.5 rounded-lg text-sm transition-colors">
-                        +
+                    <select id="filter-grupo" onchange="filterCatalog()" class="bg-stone-50 px-2.5 py-2 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
+                        <option value="">Grupo Muscular Principal (Todos)</option>
+                    </select>
+
+                    <select id="filter-tipo" onchange="filterCatalog()" class="bg-stone-50 px-2.5 py-2 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
+                        <option value="">Tipo de Ejercicio (Todos)</option>
+                    </select>
+
+                    <select id="filter-nivel" onchange="filterCatalog()" class="bg-stone-50 px-2.5 py-2 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
+                        <option value="">Nivel de Complejidad (Todos)</option>
+                    </select>
+
+                    <select id="filter-equipo" onchange="filterCatalog()" class="bg-stone-50 px-2.5 py-2 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
+                        <option value="">Equipamiento Requerido (Todos)</option>
+                    </select>
+                </div>
+
+                <!-- Tabla interactiva con exactamente las 6 columnas de EJERCICIOS -->
+                <div class="overflow-x-auto max-h-56 catalog-scroll border border-stone-200 rounded-xl">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-stone-900 text-white sticky top-0 z-10 text-[10px] font-black uppercase italic tracking-wider">
+                            <tr>
+                                <th class="py-2.5 px-3">Nombre del Ejercicio</th>
+                                <th class="py-2.5 px-3">Zona del Cuerpo</th>
+                                <th class="py-2.5 px-3">Grupo Muscular Principal</th>
+                                <th class="py-2.5 px-3">Tipo de Ejercicio</th>
+                                <th class="py-2.5 px-3">Nivel de Complejidad</th>
+                                <th class="py-2.5 px-3">Equipamiento Requerido</th>
+                                <th class="py-2.5 px-3 text-center">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="catalog-tbody" class="divide-y divide-stone-100 text-xs">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 2. Formulario de Prescripción (o Ejercicio Adicional Personalizado) -->
+            <div id="form-wrapper" class="bg-stone-100 border-2 border-dashed border-stone-300 rounded-2xl p-4 transition-all">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                    <p id="form-title" class="text-[11px] font-black uppercase italic text-stone-700 tracking-wider">
+                        + Prescribir Ejercicio en Sesión #0<span id="form-session-lbl">1</span> (Selecciona arriba o escribe uno adicional)
+                    </p>
+                    <button type="button" id="btn-cancel-edit" onclick="cancelEdit()" class="hidden text-[10px] font-black uppercase italic text-red-600 hover:underline">
+                        Cancelar edición ✕
                     </button>
                 </div>
-            </form>
+                
+                <form onsubmit="saveExerciseForm(event)" class="space-y-2.5">
+                    <!-- Fila 1: Las 6 columnas exactas de la pestaña EJERCICIOS -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2">
+                        <div>
+                            <label class="block text-[9px] font-black uppercase text-stone-500 mb-0.5">Nombre del Ejercicio *</label>
+                            <input type="text" id="ex-nombre" placeholder="Ej. Sentadilla Libre..." required 
+                                   class="w-full bg-white px-2.5 py-1.5 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-black uppercase text-stone-500 mb-0.5">Zona del Cuerpo *</label>
+                            <input type="text" id="ex-zona" list="dl-zonas" placeholder="Ej. Tren Inferior" required 
+                                   class="w-full bg-white px-2.5 py-1.5 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
+                            <datalist id="dl-zonas"></datalist>
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-black uppercase text-stone-500 mb-0.5">Grupo Muscular Principal *</label>
+                            <input type="text" id="ex-grupo" list="dl-grupos" placeholder="Ej. Cuádriceps" required 
+                                   class="w-full bg-white px-2.5 py-1.5 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
+                            <datalist id="dl-grupos"></datalist>
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-black uppercase text-stone-500 mb-0.5">Tipo de Ejercicio *</label>
+                            <input type="text" id="ex-tipo" list="dl-tipos" placeholder="Ej. Multiarticular" required 
+                                   class="w-full bg-white px-2.5 py-1.5 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
+                            <datalist id="dl-tipos"></datalist>
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-black uppercase text-stone-500 mb-0.5">Nivel de Complejidad *</label>
+                            <input type="text" id="ex-nivel" list="dl-niveles" placeholder="Ej. Medio - Alto" required 
+                                   class="w-full bg-white px-2.5 py-1.5 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
+                            <datalist id="dl-niveles"></datalist>
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-black uppercase text-stone-500 mb-0.5">Equipamiento Requerido *</label>
+                            <input type="text" id="ex-equipo" list="dl-equipos" placeholder="Ej. Barra, Discos" required 
+                                   class="w-full bg-white px-2.5 py-1.5 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
+                            <datalist id="dl-equipos"></datalist>
+                        </div>
+                    </div>
+
+                    <!-- Fila 2: Prescripción (Series, Reps, Carga, Pausa) + Video YouTube Opcional -->
+                    <div class="grid grid-cols-2 sm:grid-cols-6 lg:grid-cols-8 gap-2 items-end pt-1">
+                        <div>
+                            <label class="block text-[9px] font-black uppercase text-stone-500 mb-0.5">Series *</label>
+                            <input type="text" id="ex-series" placeholder="4" required 
+                                   class="w-full bg-white px-2.5 py-1.5 rounded-lg text-xs font-bold text-center border border-stone-200 focus:outline-none focus:border-orange-500">
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-black uppercase text-stone-500 mb-0.5">Repeticiones *</label>
+                            <input type="text" id="ex-reps" placeholder="8-10" required 
+                                   class="w-full bg-white px-2.5 py-1.5 rounded-lg text-xs font-bold text-center border border-stone-200 focus:outline-none focus:border-orange-500">
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-black uppercase text-stone-500 mb-0.5">Carga (Kg / %)</label>
+                            <input type="text" id="ex-carga" placeholder="80kg" 
+                                   class="w-full bg-white px-2.5 py-1.5 rounded-lg text-xs font-bold text-center border border-stone-200 focus:outline-none focus:border-orange-500">
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-black uppercase text-stone-500 mb-0.5">Descanso *</label>
+                            <input type="text" id="ex-pausa" placeholder="90s" required 
+                                   class="w-full bg-white px-2.5 py-1.5 rounded-lg text-xs font-bold text-center border border-stone-200 focus:outline-none focus:border-orange-500">
+                        </div>
+                        <div class="col-span-2 sm:col-span-2 lg:col-span-3">
+                            <label class="block text-[9px] font-black uppercase text-stone-500 mb-0.5">Video de YouTube (Opcional)</label>
+                            <input type="url" id="ex-video" placeholder="https://www.youtube.com/watch?v=..." 
+                                   class="w-full bg-white px-2.5 py-1.5 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
+                        </div>
+                        <div class="col-span-2 sm:col-span-6 lg:col-span-1">
+                            <button type="submit" id="btn-submit-ex" class="w-full bg-black hover:bg-orange-600 text-white font-black uppercase italic py-2 px-3 rounded-lg text-xs transition-colors shadow">
+                                + Agregar
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
         </div>
 
         <!-- Gráfico de Rendimiento -->
@@ -157,86 +244,264 @@
             </div>
         </div>
 
-        <!-- Encabezados de Tabla -->
-        <div class="grid-row px-3 md:px-5 mb-3 text-[10px] md:text-[11px] font-black text-stone-400 uppercase tracking-widest italic">
-            <div class="text-left">Ejercicio</div>
-            <div>Categoría</div>
-            <div>Series</div>
-            <div>Reps</div>
-            <div>Carga</div>
-            <div>Pausa</div>
-            <div class="text-orange-600">RPE</div>
+        <!-- Vista del Entrenado: Tabla con exactamente las mismas columnas de EJERCICIOS + Prescripción -->
+        <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden mb-20">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[1050px]">
+                    <thead>
+                        <tr class="bg-stone-900 text-white text-[10px] font-black uppercase italic tracking-wider">
+                            <th class="py-3.5 px-4">Nombre del Ejercicio</th>
+                            <th class="py-3.5 px-3">Zona del Cuerpo</th>
+                            <th class="py-3.5 px-3">Grupo Muscular Principal</th>
+                            <th class="py-3.5 px-3">Tipo de Ejercicio</th>
+                            <th class="py-3.5 px-3">Nivel de Complejidad</th>
+                            <th class="py-3.5 px-3">Equipamiento Requerido</th>
+                            <th class="py-3.5 px-2 text-center bg-stone-800">Series</th>
+                            <th class="py-3.5 px-2 text-center bg-stone-800">Reps</th>
+                            <th class="py-3.5 px-2 text-center bg-stone-800">Carga</th>
+                            <th class="py-3.5 px-2 text-center bg-stone-800">Descanso</th>
+                            <th class="py-3.5 px-3 text-center bg-orange-600 text-white">RPE</th>
+                            <th id="th-actions" class="py-3.5 px-2 text-center bg-stone-800">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="workout-tbody" class="divide-y divide-stone-200 text-xs">
+                    </tbody>
+                </table>
+            </div>
         </div>
+    </div>
 
-        <!-- Contenedor de Ejercicios -->
-        <div id="workout-container" class="space-y-2 pb-20"></div>
+    <!-- Modal Reproductor de YouTube -->
+    <div id="video-modal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4 backdrop-blur-sm" onclick="closeVideoModal(event)">
+        <div class="bg-stone-900 rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl border border-stone-700" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between px-5 py-3.5 border-b border-stone-800">
+                <div class="flex items-center gap-2">
+                    <span class="bg-red-600 text-white text-[9px] font-black uppercase px-2 py-0.5 rounded italic">YouTube</span>
+                    <h3 id="video-modal-title" class="text-white font-black italic uppercase text-sm truncate">Demostración</h3>
+                </div>
+                <div class="flex items-center gap-3">
+                    <a id="video-external-link" href="#" target="_blank" rel="noopener noreferrer" class="text-orange-400 hover:text-orange-300 text-[10px] font-black uppercase italic">Abrir en YouTube ↗</a>
+                    <button onclick="closeVideoModal()" class="text-stone-400 hover:text-white font-black text-lg leading-none">✕</button>
+                </div>
+            </div>
+            <div class="aspect-video w-full bg-black">
+                <iframe id="youtube-iframe" class="w-full h-full" src="" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+        </div>
     </div>
 
     <script>
+        // Base de datos maestra de la pestaña EJERCICIOS (1,214 ejercicios)
+        const MASTER_DB = {"z":["Core","Full Body","Tren Inferior","Tren Superior","Zona Media"],"g":["Abdominales","Abdominales Inferiores","Abductores","Aductores","Aductores / Core","Aductores / Cuádriceps","Aductores / Glúteos","Aeróbico","Agilidad","Braquiorradial, Bíceps","Bíceps / Antebrazo","Bíceps Braquial","Bíceps Braquial (Cabeza corta)","Bíceps Braquial, Supinador","Cadena Posterior","Cadena Posterior, Trapecios","Cardio","Cardio / Core","Cardio / Potencia","Cardio-Respiratorio","Cardio-Respiratorio, Pectoral, Piernas","Coordinación","Core / Cardio","Core / Cuádriceps","Core / Equilibrio","Core / Hombros","Core / Movilidad","Core / Pectoral","Core / Tríceps","Core Completo","Core Completo, Dorsal Ancho","Core Global","Core Global, Trapecio, Agarre","Core, Estabilidad de Hombro, Cadera","Cuerpo Completo","Cuádriceps","Cuádriceps / Glúteos","Cuádriceps, Core","Cuádriceps, Core, Dorsal Alto","Cuádriceps, Glúteo Mayor","Cuádriceps, Glúteos","Cuádriceps, Glúteos, Cardio","Cuádriceps, Hombros, Core","Cuáádriceps","Deltoides","Deltoides (Tres cabezas)","Deltoides Anterior","Deltoides Anterior y Lateral, Core","Deltoides Lateral","Deltoides Medial","Deltoides Posterior","Deltoides Posterior, Manguito Rotador","Deltoides, Tríceps","Dorsal Ancho","Dorsal Ancho, Bíceps, Braquial","Dorsal Ancho, Redondo Mayor","Dorsal Ancho, Romboides","Dorsal Ancho, Trapecio, Romboides","Dorsal, Trapecio, Deltoides Posterior","Equilibrio","Erectores Espinales","Erectores Espinales, Glúteo, Core","Estabilidad","Extensores del Antebrazo","Fibras Explosivas","Fibras Explosivas Tren Inferior","Flexores del Antebrazo","Fuerza","Fuerza Agarre","Fuerza Explosiva","Gastrocnemio","Gastrocnemio (Gemelos)","Glúteo Mayor","Glúteo Medio","Glúteo Medio y Mínimo","Glúteos","Glúteos / Core","Glúteos, Isquiotibiales, Core","Glúteos, Isquiotibiales, Lumbar","Hombros","Hombros / Core","Hombros / Pectoral","Hombros / Piernas","Isométrico","Isquiotibiales","Isquiotibiales (Excéntrico)","Isquiotibiales / Core","Isquiotibiales, Erectores Espinales","Isquiotibiales, Glúteo Mayor","Isquiotibiales, Glúteo Mayor, Erectores Espinales","Isquiotibiales, Glúteo Medio","Lumbar / Dorsal","Movilidad","Movilidad / Fuerza","Oblicuos","Oblicuos / Piernas","Oblicuos, Cuadrado Lumbar","Oblicuos, Transverso Abdominal","Pantorrillas","Pectoral","Pectoral / Core","Pectoral / Hombro","Pectoral / Piernas","Pectoral / Tríceps","Pectoral Inferior","Pectoral Inferior, Tríceps","Pectoral Mayor","Pectoral Mayor, Estabilizadores","Pectoral Mayor, Tríceps, Deltoides Anterior","Pectoral Superior","Pectoral Superior, Deltoides Anterior","Potencia","Recto Abdominal","Recto Abdominal, Flexores de Cadera","Recto Abdominal, Transverso","Recuperación","Resistencia","Sóleo","Tibial Anterior","Transverso Abdominal, Coordinación","Transverso, Recto Abdominal","Trapecio Superior","Tren Inferior","Tríceps","Tríceps (Cabeza larga)","Tríceps (Cabeza lateral y medial)","Tríceps / Lumbar","Tríceps, Pectoral Anterior","Tríceps, Pectoral Mayor","Unilateral"],"t":["Aeróbico","Aislado","Aislamiento","Aislamiento / Extensión","Aislamiento / Flexión","Aislamiento / Flexión Dorsal","Aislamiento / Peso Corporal","Anti-Extensión","Anti-Extensión / Lumbar","Anti-Flexión Lateral","Anti-Rotación","Bisagra Cadera","Calistenia","Complex","Complex (Sentadilla + Press)","Complex / Estabilidad","Complex / Potencia","Coordinación","Empuje","Empuje (Asistido)","Empuje (Multiarticular)","Empuje Horizontal","Empuje Unilateral","Empuje Vertical","Empuje de Cadera","Equilibrio","Estabilidad","Estabilidad Global","Estabilidad Lumbar","Flexión de Cadera","Fuerza Dinámica","Huerza Resistencia","Híbrido","Híbrido / Fuerza Resistencia","Híbrido / Peso Corporal","Isométrico","Movilidad","Multiarticular","Olímpico","Peso Corporal","Peso Corporal / Flexión","Pliometría","Pliometría / Potencia","Potencia","Potencia / Balístico","Potencia / Olímpico","Resistencia","Salud Articular","Tracción","Tracción (Multiarticular)","Tracción / Extensión","Tracción / Salud Articular","Tracción Horizontal","Tracción Unilateral","Tracción Vertical","Unilateral"],"n":["Alto","Bajo","Bajo - Medio","Medio","Medio - Alto"],"e":["Banco de Extensiones o Disco","Banco, Silla o Superficie Elevada","Banda Elástica","Banda Elástica o Máquina de Abductores","Barra","Barra (Recta o Z) y Discos","Barra Baja, Anillas o TRX","Barra Z, Mancuernas o Polea","Barra de Dominadas","Barra de Dominadas o Banda Elástica","Barra o Banda Elástica","Barra o Kettlebells","Barra o Mancuernas","Barra y Discos","Barra, Banco Plano, Rack","Barra, Banco o Banda Elástica","Barra, Discos, Rack","Barra, Mancuernas o Kettlebell","Barra, Mancuernas o Kettlebells","Barra, Mancuernas o Máquina","Barras Paralelas o Lastre","Cajón Pliométrico","Cajón Pliométrico o Superficie Estable","Chaleco con Peso","Disco","Dos Mancuernas","Fitball","Kettlebell","Kettlebell o Mancuerna","Kettlebell o Mancuerna Pesada","Mancuerna","Mancuerna + Banco","Mancuerna o Kettlebell","Mancuerna(s) o Peso Corporal + Banco","Mancuerna, Kettlebell o Peso Corporal","Mancuerna, Polea o Banda Elástica","Mancuernas","Mancuernas Pesadas o Kettlebells","Mancuernas o Cuerda en Polea","Mancuernas o Máquina Pec Deck","Mancuernas, Banco","Mancuernas, Kettlebells o Peso Corporal","Mancuernas, Polea o Banda Elástica","Mancuernas, Polea o Máquina","Máquina","Máquina Sentado, Barra o Mancuerna","Máquina de Aductores o Polea","Máquina de Extensiones","Máquina de Isquiotibiales","Máquina de Pantorrillas, Mancuerna o Peso Corporal","Máquina de Polea","Máquina de Polea (Barra o Cuerda)","Máquina de Prensa","Peso Corporal","Peso Corporal + Sujeción de tobillos","Peso Corporal + Superficie Elevada para Pies","Peso Corporal o Banda Elástica","Peso Corporal, Disco o Banda Elástica","Polea","Polea o Banda Elástica","Rueda Abdominal","Rueda Abdominal o Barra con Discos","TRX","Trineo con Discos"],"d":[["Sentadilla Libre (Back Squat)",2,39,20,4,16],["Sentadilla Frontal (Front Squat)",2,38,20,0,16],["Sentadilla Goblet",2,37,18,1,32],["Sentadilla Búlgara",2,39,22,3,33],["Estocadas Caminando (Walking Lunges)",2,40,22,2,41],["Prensa de Piernas (Leg Press)",2,35,19,1,52],["Sillón de Extensiones",2,35,2,1,47],["Sentadilla Sissy",2,35,6,4,56],["Peso Muerto Convencional",2,89,49,0,13],["Peso Muerto Rumano (RDL)",2,88,48,3,17],["Hip Thrust (Empuje de Cadera)",2,72,24,2,15],["Buenos Días (Good Mornings)",2,87,48,0,10],["Camilla de Isquiotibiales (Leg Curl)",2,84,2,1,48],["Peso Muerto Unilateral (Single Leg RDL)",2,90,53,4,34],["Nordic Curl (Flexión Nórdica)",2,85,40,0,54],["Extensiones de Cadera en Banco a 45°",2,78,50,1,0],["Elevación de Pantorrilla de Pie",2,71,3,1,49],["Elevación de Pantorrilla Sentado",2,117,3,1,45],["Elevaciones de Talón Invertidas",2,118,5,1,57],["Adducción en Máquina o Polea",2,3,2,1,46],["Abducción con Banda o Máquina",2,74,2,1,3],["Press de Banca Plano",3,108,21,3,14],["Press de Banca con Mancuernas",3,107,21,3,40],["Flexiones de Brazo (Push-ups)",3,108,21,2,56],["Press Militar de Pie",3,47,23,0,12],["Press Push Press",3,52,16,0,11],["Press Arnold",3,45,23,3,36],["Fondos en Paralelas (Dips)",3,105,23,4,20],["Aperturas con Mancuernas / Pec Deck",3,106,2,1,39],["Flexiones de Brazo Declinadas",3,110,21,3,55],["Dominadas (Pull-ups / Chin-ups)",3,54,54,4,9],["Jalón al Pecho (Lat Pulldown)",3,55,54,1,50],["Remo con Barra (Pendlay o 45°)",3,57,52,4,13],["Remo Unilateral con Mancuerna",3,56,52,2,31],["Remo en Polea Baja (Seated Row)",3,56,52,1,50],["Remo Invertido (Australian Pull-ups)",3,58,52,1,6],["Vuelos Laterales (Lateral Raises)",3,49,2,1,42],["Vuelos Posteriores (Pájaros)",3,50,2,1,43],["Face Pulls",3,51,51,1,59],["Encogimientos de Hombros (Shrugs)",3,121,2,1,19],["Curl de Bíceps con Barra",3,11,4,1,5],["Curl de Bíceps Alterno con Mancuerna",3,13,4,1,36],["Curl Martillo (Hammer Curl)",3,9,4,1,38],["Curl Concentrado",3,12,4,1,31],["Curl de Bíceps en Polea Baja",3,11,4,1,50],["Extensiones de Tríceps en Polea Alta",3,125,3,1,51],["Press Francés (Skull Crushers)",3,124,3,3,7],["Extensión de Tríceps Tras nuca",3,124,3,2,35],["Fondos en Banco (Bench Dips)",3,127,23,1,1],["Flexiones Diamante",3,128,21,3,53],["Curl de Antebrazo en Pronación",3,63,3,1,12],["Curl de Antebrazo en Supinación",3,66,4,1,12],["Plancha Frontal (Plank)",4,114,7,1,53],["Rueda Abdominal (Ab Wheel Rollout)",4,30,7,0,61],["Plancha Lateral (Side Plank)",4,96,9,1,53],["Press Pallof",4,97,10,2,59],["Caminata del Granjero (Farmer's Walk)",4,32,27,1,37],["Levantamiento Turco (Turkish Get-Up)",4,33,15,0,28],["Hollow Body Hold",4,120,7,3,53],["Elevaciones de Piernas Colgado (Hanging Leg Raises)",4,113,29,4,8],["Bicho Muerto (Dead Bug)",4,119,8,1,53],["Perro de Caza (Bird Dog)",4,61,28,1,53],["Thruster",1,42,14,4,18],["Kettlebell Swing",1,77,44,3,29],["Man Maker",1,34,13,0,25],["Burpee",1,20,34,2,53],["Clean de Potencia (Power Clean)",1,15,45,0,13],["Saltos al Cajón (Box Jumps)",1,65,42,3,22],["Arrastre de Trineo (Sled Drag/Push)",1,41,33,1,63],["Crunch con Salto con Mancuerna",0,0,1,0,30],["Crunch con Agarre Neutro con Mancuerna",0,0,1,0,30],["Crunch a una Pierna con Mancuerna",0,0,1,3,30],["Crunch con Déficit con Mancuerna",0,0,1,0,30],["Crunch en Banco Declinado con Mancuerna",0,0,1,3,30],["Crunch a una Mano con Mancuerna",0,0,1,0,30],["Crunch en Banco Inclinado con Mancuerna",0,0,1,1,30],["Crunch con Agarre Supino con Mancuerna",0,0,1,1,30],["Crunch Inverso con Mancuerna",0,0,1,1,30],["Crunch Lateral con Mancuerna",0,0,1,0,30],["Crunch con Isometría con Mancuerna",0,0,1,3,30],["Crunch con Bandas con Mancuerna",0,0,1,0,30],["Crunch Lenta con Mancuerna",0,0,1,3,30],["Crunch con Cadenas con Mancuerna",0,0,1,3,30],["Crunch Explosiva con Mancuerna",0,0,1,1,30],["Crunch con Pausa con Mancuerna",0,0,1,0,30],["Crunch Unilateral con Mancuerna",0,0,1,3,30],["Crunch con Agarre Prono con Mancuerna",0,0,1,3,30],["Crunch Cruzada con Mancuerna",0,0,1,1,30],["Crunch con Salto con Barra",0,0,1,1,4],["Crunch con Agarre Neutro con Barra",0,0,1,3,4],["Crunch a una Pierna con Barra",0,0,1,3,4],["Crunch con Déficit con Barra",0,0,1,1,4],["Crunch en Banco Declinado con Barra",0,0,1,3,4],["Crunch a una Mano con Barra",0,0,1,1,4],["Crunch en Banco Inclinado con Barra",0,0,1,3,4],["Crunch con Agarre Supino con Barra",0,0,1,1,4],["Crunch Inverso con Barra",0,0,1,1,4],["Crunch Lateral con Barra",0,0,1,1,4],["Crunch con Isometría con Barra",0,0,1,1,4],["Crunch con Bandas con Barra",0,0,1,3,4],["Crunch Lenta con Barra",0,0,1,1,4],["Crunch con Cadenas con Barra",0,0,1,3,4],["Crunch Explosiva con Barra",0,0,1,3,4],["Crunch con Pausa con Barra",0,0,1,3,4],["Crunch Unilateral con Barra",0,0,1,3,4],["Crunch con Agarre Prono con Barra",0,0,1,1,4],["Crunch Cruzada con Barra",0,0,1,0,4],["Crunch con Salto con Kettlebell",0,0,1,3,27],["Crunch con Agarre Neutro con Kettlebell",0,0,1,0,27],["Crunch a una Pierna con Kettlebell",0,0,1,3,27],["Crunch con Déficit con Kettlebell",0,0,1,0,27],["Crunch en Banco Declinado con Kettlebell",0,0,1,1,27],["Crunch a una Mano con Kettlebell",0,0,1,1,27],["Crunch en Banco Inclinado con Kettlebell",0,0,1,3,27],["Crunch con Agarre Supino con Kettlebell",0,0,1,1,27],["Crunch Inverso con Kettlebell",0,0,1,0,27],["Crunch Lateral con Kettlebell",0,0,1,0,27],["Crunch con Isometría con Kettlebell",0,0,1,0,27],["Crunch con Bandas con Kettlebell",0,0,1,1,27],["Crunch Lenta con Kettlebell",0,0,1,1,27],["Crunch con Cadenas con Kettlebell",0,0,1,1,27],["Crunch Explosiva con Kettlebell",0,0,1,3,27],["Crunch con Pausa con Kettlebell",0,0,1,0,27],["Crunch Unilateral con Kettlebell",0,0,1,1,27],["Crunch con Agarre Prono con Kettlebell",0,0,1,3,27],["Crunch Cruzada con Kettlebell",0,0,1,3,27],["Crunch con Salto con Banda Elástica",0,0,1,3,2],["Crunch con Agarre Neutro con Banda Elástica",0,0,1,0,2],["Crunch a una Pierna con Banda Elástica",0,0,1,0,2],["Crunch con Déficit con Banda Elástica",0,0,1,1,2],["Crunch en Banco Declinado con Banda Elástica",0,0,1,0,2],["Crunch a una Mano con Banda Elástica",0,0,1,3,2],["Crunch en Banco Inclinado con Banda Elástica",0,0,1,1,2],["Crunch con Agarre Supino con Banda Elástica",0,0,1,1,2],["Crunch Inverso con Banda Elástica",0,0,1,1,2],["Crunch Lateral con Banda Elástica",0,0,1,3,2],["Crunch con Isometría con Banda Elástica",0,0,1,0,2],["Crunch con Bandas con Banda Elástica",0,0,1,1,2],["Crunch Lenta con Banda Elástica",0,0,1,3,2],["Crunch con Cadenas con Banda Elástica",0,0,1,1,2],["Crunch Explosiva con Banda Elástica",0,0,1,3,2],["Crunch con Pausa con Banda Elástica",0,0,1,3,2],["Crunch Unilateral con Banda Elástica",0,0,1,3,2],["Crunch con Agarre Prono con Banda Elástica",0,0,1,0,2],["Crunch Cruzada con Banda Elástica",0,0,1,3,2],["Crunch con Salto con Polea",0,0,1,0,58],["Crunch con Agarre Neutro con Polea",0,0,1,1,58],["Crunch a una Pierna con Polea",0,0,1,0,58],["Crunch con Déficit con Polea",0,0,1,3,58],["Crunch en Banco Declinado con Polea",0,0,1,1,58],["Crunch a una Mano con Polea",0,0,1,3,58],["Crunch en Banco Inclinado con Polea",0,0,1,1,58],["Crunch con Agarre Supino con Polea",0,0,1,3,58],["Crunch Inverso con Polea",0,0,1,0,58],["Crunch Lateral con Polea",0,0,1,1,58],["Crunch con Isometría con Polea",0,0,1,3,58],["Crunch con Bandas con Polea",0,0,1,0,58],["Crunch Lenta con Polea",0,0,1,0,58],["Crunch con Cadenas con Polea",0,0,1,1,58],["Crunch Explosiva con Polea",0,0,1,3,58],["Crunch con Pausa con Polea",0,0,1,0,58],["Crunch Unilateral con Polea",0,0,1,3,58],["Crunch con Agarre Prono con Polea",0,0,1,1,58],["Crunch Cruzada con Polea",0,0,1,1,58],["Crunch con Salto con TRX",0,0,1,3,62],["Crunch con Agarre Neutro con TRX",0,0,1,3,62],["Crunch a una Pierna con TRX",0,0,1,3,62],["Crunch con Déficit con TRX",0,0,1,1,62],["Crunch en Banco Declinado con TRX",0,0,1,3,62],["Crunch a una Mano con TRX",0,0,1,0,62],["Crunch en Banco Inclinado con TRX",0,0,1,1,62],["Crunch con Agarre Supino con TRX",0,0,1,1,62],["Crunch Inverso con TRX",0,0,1,3,62],["Crunch Lateral con TRX",0,0,1,1,62],["Crunch con Isometría con TRX",0,0,1,3,62],["Crunch con Bandas con TRX",0,0,1,1,62],["Crunch Lenta con TRX",0,0,1,3,62],["Crunch con Cadenas con TRX",0,0,1,3,62],["Crunch Explosiva con TRX",0,0,1,0,62],["Crunch con Pausa con TRX",0,0,1,0,62],["Crunch Unilateral con TRX",0,0,1,3,62],["Crunch con Agarre Prono con TRX",0,0,1,3,62],["Crunch Cruzada con TRX",0,0,1,0,62],["Crunch con Salto con Fitball",0,0,1,0,26],["Crunch con Agarre Neutro con Fitball",0,0,1,1,26],["Crunch a una Pierna con Fitball",0,0,1,1,26],["Crunch con Déficit con Fitball",0,0,1,1,26],["Crunch en Banco Declinado con Fitball",0,0,1,3,26],["Crunch a una Mano con Fitball",0,0,1,0,26],["Crunch en Banco Inclinado con Fitball",0,0,1,1,26],["Crunch con Agarre Supino con Fitball",0,0,1,3,26],["Crunch Inverso con Fitball",0,0,1,1,26],["Crunch Lateral con Fitball",0,0,1,1,26],["Crunch con Isometría con Fitball",0,0,1,3,26],["Crunch con Bandas con Fitball",0,0,1,1,26],["Crunch Lenta con Fitball",0,0,1,3,26],["Crunch con Cadenas con Fitball",0,0,1,0,26],["Crunch Explosiva con Fitball",0,0,1,0,26],["Crunch con Pausa con Fitball",0,0,1,1,26],["Crunch Unilateral con Fitball",0,0,1,3,26],["Crunch con Agarre Prono con Fitball",0,0,1,3,26],["Crunch Cruzada con Fitball",0,0,1,0,26],["Crunch con Salto con Peso Corporal",0,0,1,3,53],["Crunch con Agarre Neutro con Peso Corporal",0,0,1,1,53],["Crunch a una Pierna con Peso Corporal",0,0,1,0,53],["Crunch con Déficit con Peso Corporal",0,0,1,1,53],["Crunch en Banco Declinado con Peso Corporal",0,0,1,1,53],["Crunch a una Mano con Peso Corporal",0,0,1,3,53],["Crunch en Banco Inclinado con Peso Corporal",0,0,1,3,53],["Crunch con Agarre Supino con Peso Corporal",0,0,1,0,53],["Crunch Inverso con Peso Corporal",0,0,1,0,53],["Crunch Lateral con Peso Corporal",0,0,1,1,53],["Crunch con Isometría con Peso Corporal",0,0,1,1,53],["Crunch con Bandas con Peso Corporal",0,0,1,0,53],["Crunch Lenta con Peso Corporal",0,0,1,0,53],["Crunch con Cadenas con Peso Corporal",0,0,1,0,53],["Crunch Explosiva con Peso Corporal",0,0,1,0,53],["Crunch con Pausa con Peso Corporal",0,0,1,0,53],["Crunch Unilateral con Peso Corporal",0,0,1,0,53],["Crunch con Agarre Prono con Peso Corporal",0,0,1,3,53],["Crunch Cruzada con Peso Corporal",0,0,1,3,53],["Crunch con Salto con Máquina",0,0,1,1,44],["Crunch con Agarre Neutro con Máquina",0,0,1,1,44],["Crunch a una Pierna con Máquina",0,0,1,0,44],["Crunch con Déficit con Máquina",0,0,1,1,44],["Crunch en Banco Declinado con Máquina",0,0,1,1,44],["Crunch a una Mano con Máquina",0,0,1,0,44],["Crunch en Banco Inclinado con Máquina",0,0,1,3,44],["Crunch con Agarre Supino con Máquina",0,0,1,3,44],["Crunch Inverso con Máquina",0,0,1,1,44],["Crunch Lateral con Máquina",0,0,1,0,44],["Crunch con Isometría con Máquina",0,0,1,1,44],["Crunch con Bandas con Máquina",0,0,1,1,44],["Crunch Lenta con Máquina",0,0,1,3,44],["Crunch con Cadenas con Máquina",0,0,1,3,44],["Crunch Explosiva con Máquina",0,0,1,3,44],["Crunch con Pausa con Máquina",0,0,1,3,44],["Crunch Unilateral con Máquina",0,0,1,0,44],["Crunch con Agarre Prono con Máquina",0,0,1,0,44],["Crunch Cruzada con Máquina",0,0,1,1,44],["Crunch con Salto con Disco",0,0,1,1,24],["Crunch con Agarre Neutro con Disco",0,0,1,3,24],["Crunch a una Pierna con Disco",0,0,1,1,24],["Crunch con Déficit con Disco",0,0,1,1,24],["Crunch en Banco Declinado con Disco",0,0,1,0,24],["Crunch a una Mano con Disco",0,0,1,0,24],["Crunch en Banco Inclinado con Disco",0,0,1,3,24],["Crunch con Agarre Supino con Disco",0,0,1,1,24],["Crunch Inverso con Disco",0,0,1,3,24],["Crunch Lateral con Disco",0,0,1,3,24],["Crunch con Isometría con Disco",0,0,1,3,24],["Crunch con Bandas con Disco",0,0,1,0,24],["Crunch Lenta con Disco",0,0,1,0,24],["Crunch con Cadenas con Disco",0,0,1,3,24],["Crunch Explosiva con Disco",0,0,1,0,24],["Crunch con Pausa con Disco",0,0,1,1,24],["Crunch Unilateral con Disco",0,0,1,1,24],["Crunch con Agarre Prono con Disco",0,0,1,1,24],["Crunch Cruzada con Disco",0,0,1,3,24],["Zancada con Salto con Mancuerna",2,35,55,0,30],["Zancada con Agarre Neutro con Mancuerna",2,35,55,0,30],["Zancada a una Pierna con Mancuerna",2,35,55,0,30],["Zancada con Déficit con Mancuerna",2,35,55,0,30],["Zancada en Banco Declinado con Mancuerna",2,35,55,1,30],["Zancada a una Mano con Mancuerna",2,35,55,0,30],["Zancada en Banco Inclinado con Mancuerna",2,35,55,1,30],["Zancada con Agarre Supino con Mancuerna",2,35,55,0,30],["Zancada Inversa con Mancuerna",2,35,55,0,30],["Zancada Lateral con Mancuerna",2,35,55,3,30],["Zancada con Isometría con Mancuerna",2,35,55,1,30],["Zancada con Bandas con Mancuerna",2,35,55,3,30],["Zancada Lenta con Mancuerna",2,35,55,1,30],["Zancada con Cadenas con Mancuerna",2,35,55,3,30],["Zancada Explosiva con Mancuerna",2,35,55,3,30],["Zancada con Pausa con Mancuerna",2,35,55,0,30],["Zancada Unilateral con Mancuerna",2,35,55,0,30],["Zancada con Agarre Prono con Mancuerna",2,35,55,0,30],["Zancada Cruzada con Mancuerna",2,35,55,3,30],["Zancada con Salto con Barra",2,35,55,1,4],["Zancada con Agarre Neutro con Barra",2,35,55,3,4],["Zancada a una Pierna con Barra",2,35,55,0,4],["Zancada con Déficit con Barra",2,35,55,1,4],["Zancada en Banco Declinado con Barra",2,35,55,0,4],["Zancada a una Mano con Barra",2,35,55,3,4],["Zancada en Banco Inclinado con Barra",2,35,55,0,4],["Zancada con Agarre Supino con Barra",2,35,55,0,4],["Zancada Inversa con Barra",2,35,55,3,4],["Zancada Lateral con Barra",2,35,55,1,4],["Zancada con Isometría con Barra",2,35,55,0,4],["Zancada con Bandas con Barra",2,35,55,0,4],["Zancada Lenta con Barra",2,35,55,1,4],["Zancada con Cadenas con Barra",2,35,55,1,4],["Zancada Explosiva con Barra",2,35,55,3,4],["Zancada con Pausa con Barra",2,35,55,0,4],["Zancada Unilateral con Barra",2,35,55,1,4],["Zancada con Agarre Prono con Barra",2,35,55,1,4],["Zancada Cruzada con Barra",2,35,55,1,4],["Zancada con Salto con Kettlebell",2,35,55,3,27],["Zancada con Agarre Neutro con Kettlebell",2,35,55,1,27],["Zancada a una Pierna con Kettlebell",2,35,55,3,27],["Zancada con Déficit con Kettlebell",2,35,55,1,27],["Zancada en Banco Declinado con Kettlebell",2,35,55,3,27],["Zancada a una Mano con Kettlebell",2,35,55,1,27],["Zancada en Banco Inclinado con Kettlebell",2,35,55,1,27],["Zancada con Agarre Supino con Kettlebell",2,35,55,3,27],["Zancada Inversa con Kettlebell",2,35,55,0,27],["Zancada Lateral con Kettlebell",2,35,55,1,27],["Zancada con Isometría con Kettlebell",2,35,55,1,27],["Zancada con Bandas con Kettlebell",2,35,55,1,27],["Zancada Lenta con Kettlebell",2,35,55,3,27],["Zancada con Cadenas con Kettlebell",2,35,55,3,27],["Zancada Explosiva con Kettlebell",2,35,55,0,27],["Zancada con Pausa con Kettlebell",2,35,55,3,27],["Zancada Unilateral con Kettlebell",2,35,55,0,27],["Zancada con Agarre Prono con Kettlebell",2,35,55,0,27],["Zancada Cruzada con Kettlebell",2,35,55,3,27],["Zancada con Salto con Banda Elástica",2,35,55,0,2],["Zancada con Agarre Neutro con Banda Elástica",2,35,55,3,2],["Zancada a una Pierna con Banda Elástica",2,35,55,3,2],["Zancada con Déficit con Banda Elástica",2,35,55,3,2],["Zancada en Banco Declinado con Banda Elástica",2,35,55,3,2],["Zancada a una Mano con Banda Elástica",2,35,55,1,2],["Zancada en Banco Inclinado con Banda Elástica",2,35,55,0,2],["Zancada con Agarre Supino con Banda Elástica",2,35,55,3,2],["Zancada Inversa con Banda Elástica",2,35,55,3,2],["Zancada Lateral con Banda Elástica",2,35,55,3,2],["Zancada con Isometría con Banda Elástica",2,35,55,1,2],["Zancada con Bandas con Banda Elástica",2,35,55,3,2],["Zancada Lenta con Banda Elástica",2,35,55,1,2],["Zancada con Cadenas con Banda Elástica",2,35,55,1,2],["Zancada Explosiva con Banda Elástica",2,35,55,1,2],["Zancada con Pausa con Banda Elástica",2,35,55,1,2],["Zancada Unilateral con Banda Elástica",2,35,55,3,2],["Zancada con Agarre Prono con Banda Elástica",2,35,55,3,2],["Zancada Cruzada con Banda Elástica",2,35,55,1,2],["Zancada con Salto con Polea",2,35,55,3,58],["Zancada con Agarre Neutro con Polea",2,35,55,0,58],["Zancada a una Pierna con Polea",2,35,55,3,58],["Zancada con Déficit con Polea",2,35,55,0,58],["Zancada en Banco Declinado con Polea",2,35,55,1,58],["Zancada a una Mano con Polea",2,35,55,1,58],["Zancada en Banco Inclinado con Polea",2,35,55,3,58],["Zancada con Agarre Supino con Polea",2,35,55,1,58],["Zancada Inversa con Polea",2,35,55,0,58],["Zancada Lateral con Polea",2,35,55,0,58],["Zancada con Isometría con Polea",2,35,55,0,58],["Zancada con Bandas con Polea",2,35,55,1,58],["Zancada Lenta con Polea",2,35,55,1,58],["Zancada con Cadenas con Polea",2,35,55,1,58],["Zancada Explosiva con Polea",2,35,55,3,58],["Zancada con Pausa con Polea",2,35,55,0,58],["Zancada Unilateral con Polea",2,35,55,1,58],["Zancada con Agarre Prono con Polea",2,35,55,3,58],["Zancada Cruzada con Polea",2,35,55,3,58],["Zancada con Salto con TRX",2,35,55,3,62],["Zancada con Agarre Neutro con TRX",2,35,55,0,62],["Zancada a una Pierna con TRX",2,35,55,0,62],["Zancada con Déficit con TRX",2,35,55,1,62],["Zancada en Banco Declinado con TRX",2,35,55,0,62],["Zancada a una Mano con TRX",2,35,55,3,62],["Zancada en Banco Inclinado con TRX",2,35,55,1,62],["Zancada con Agarre Supino con TRX",2,35,55,1,62],["Zancada Inversa con TRX",2,35,55,1,62],["Zancada Lateral con TRX",2,35,55,3,62],["Zancada con Isometría con TRX",2,35,55,0,62],["Zancada con Bandas con TRX",2,35,55,1,62],["Zancada Lenta con TRX",2,35,55,3,62],["Zancada con Cadenas con TRX",2,35,55,1,62],["Zancada Explosiva con TRX",2,35,55,3,62],["Zancada con Pausa con TRX",2,35,55,3,62],["Zancada Unilateral con TRX",2,35,55,3,62],["Zancada con Agarre Prono con TRX",2,35,55,0,62],["Zancada Cruzada con TRX",2,35,55,3,62],["Plancha con Salto con Mancuerna",0,0,35,0,30],["Plancha con Agarre Neutro con Mancuerna",0,0,35,1,30],["Plancha a una Pierna con Mancuerna",0,0,35,0,30],["Plancha con Déficit con Mancuerna",0,0,35,3,30],["Plancha en Banco Declinado con Mancuerna",0,0,35,1,30],["Plancha a una Mano con Mancuerna",0,0,35,3,30],["Plancha en Banco Inclinado con Mancuerna",0,0,35,1,30],["Plancha con Agarre Supino con Mancuerna",0,0,35,3,30],["Plancha Inversa con Mancuerna",0,0,35,0,30],["Plancha Lateral con Mancuerna",0,0,35,1,30],["Plancha con Isometría con Mancuerna",0,0,35,3,30],["Plancha con Bandas con Mancuerna",0,0,35,0,30],["Plancha Lenta con Mancuerna",0,0,35,0,30],["Plancha con Cadenas con Mancuerna",0,0,35,1,30],["Plancha Explosiva con Mancuerna",0,0,35,3,30],["Plancha con Pausa con Mancuerna",0,0,35,0,30],["Plancha Unilateral con Mancuerna",0,0,35,3,30],["Plancha con Agarre Prono con Mancuerna",0,0,35,1,30],["Plancha Cruzada con Mancuerna",0,0,35,1,30],["Plancha con Salto con Barra",0,0,35,3,4],["Plancha con Agarre Neutro con Barra",0,0,35,3,4],["Plancha a una Pierna con Barra",0,0,35,3,4],["Plancha con Déficit con Barra",0,0,35,1,4],["Plancha en Banco Declinado con Barra",0,0,35,3,4],["Plancha a una Mano con Barra",0,0,35,0,4],["Plancha en Banco Inclinado con Barra",0,0,35,1,4],["Plancha con Agarre Supino con Barra",0,0,35,1,4],["Plancha Inversa con Barra",0,0,35,3,4],["Plancha Lateral con Barra",0,0,35,1,4],["Plancha con Isometría con Barra",0,0,35,3,4],["Plancha con Bandas con Barra",0,0,35,1,4],["Plancha Lenta con Barra",0,0,35,3,4],["Plancha con Cadenas con Barra",0,0,35,3,4],["Plancha Explosiva con Barra",0,0,35,0,4],["Plancha con Pausa con Barra",0,0,35,0,4],["Plancha Unilateral con Barra",0,0,35,3,4],["Plancha con Agarre Prono con Barra",0,0,35,3,4],["Plancha Cruzada con Barra",0,0,35,0,4],["Plancha con Salto con Kettlebell",0,0,35,0,27],["Plancha con Agarre Neutro con Kettlebell",0,0,35,1,27],["Plancha a una Pierna con Kettlebell",0,0,35,1,27],["Plancha con Déficit con Kettlebell",0,0,35,1,27],["Plancha en Banco Declinado con Kettlebell",0,0,35,3,27],["Plancha a una Mano con Kettlebell",0,0,35,0,27],["Plancha en Banco Inclinado con Kettlebell",0,0,35,1,27],["Plancha con Agarre Supino con Kettlebell",0,0,35,3,27],["Plancha Inversa con Kettlebell",0,0,35,1,27],["Plancha Lateral con Kettlebell",0,0,35,1,27],["Plancha con Isometría con Kettlebell",0,0,35,3,27],["Plancha con Bandas con Kettlebell",0,0,35,1,27],["Plancha Lenta con Kettlebell",0,0,35,3,27],["Plancha con Cadenas con Kettlebell",0,0,35,0,27],["Plancha Explosiva con Kettlebell",0,0,35,0,27],["Plancha con Pausa con Kettlebell",0,0,35,1,27],["Plancha Unilateral con Kettlebell",0,0,35,3,27],["Plancha con Agarre Prono con Kettlebell",0,0,35,3,27],["Plancha Cruzada con Kettlebell",0,0,35,0,27],["Plancha con Salto con Banda Elástica",0,0,35,3,2],["Plancha con Agarre Neutro con Banda Elástica",0,0,35,1,2],["Plancha a una Pierna con Banda Elástica",0,0,35,0,2],["Plancha con Déficit con Banda Elástica",0,0,35,1,2],["Plancha en Banco Declinado con Banda Elástica",0,0,35,1,2],["Plancha a una Mano con Banda Elástica",0,0,35,3,2],["Plancha en Banco Inclinado con Banda Elástica",0,0,35,3,2],["Plancha con Agarre Supino con Banda Elástica",0,0,35,0,2],["Plancha Inversa con Banda Elástica",0,0,35,0,2],["Plancha Lateral con Banda Elástica",0,0,35,1,2],["Plancha con Isometría con Banda Elástica",0,0,35,1,2],["Plancha con Bandas con Banda Elástica",0,0,35,0,2],["Plancha Lenta con Banda Elástica",0,0,35,0,2],["Plancha con Cadenas con Banda Elástica",0,0,35,0,2],["Plancha Explosiva con Banda Elástica",0,0,35,0,2],["Plancha con Pausa con Banda Elástica",0,0,35,0,2],["Plancha Unilateral con Banda Elástica",0,0,35,0,2],["Plancha con Agarre Prono con Banda Elástica",0,0,35,3,2],["Plancha Cruzada con Banda Elástica",0,0,35,3,2],["Plancha con Salto con Polea",0,0,35,1,58],["Plancha con Agarre Neutro con Polea",0,0,35,1,58],["Plancha a una Pierna con Polea",0,0,35,0,58],["Plancha con Déficit con Polea",0,0,35,1,58],["Plancha en Banco Declinado con Polea",0,0,35,1,58],["Plancha a una Mano con Polea",0,0,35,0,58],["Plancha en Banco Inclinado con Polea",0,0,35,3,58],["Plancha con Agarre Supino con Polea",0,0,35,3,58],["Plancha Inversa con Polea",0,0,35,1,58],["Plancha Lateral con Polea",0,0,35,0,58],["Plancha con Isometría con Polea",0,0,35,1,58],["Plancha con Bandas con Polea",0,0,35,1,58],["Plancha Lenta con Polea",0,0,35,3,58],["Plancha con Cadenas con Polea",0,0,35,3,58],["Plancha Explosiva con Polea",0,0,35,3,58],["Plancha con Pausa con Polea",0,0,35,3,58],["Plancha Unilateral con Polea",0,0,35,0,58],["Plancha con Agarre Prono con Polea",0,0,35,0,58],["Plancha Cruzada con Polea",0,0,35,1,58],["Plancha con Salto con TRX",0,0,35,1,62],["Plancha con Agarre Neutro con TRX",0,0,35,3,62],["Plancha a una Pierna con TRX",0,0,35,1,62],["Plancha con Déficit con TRX",0,0,35,1,62],["Plancha en Banco Declinado con TRX",0,0,35,0,62],["Plancha a una Mano con TRX",0,0,35,0,62],["Plancha en Banco Inclinado con TRX",0,0,35,3,62],["Plancha con Agarre Supino con TRX",0,0,35,1,62],["Plancha Inversa con TRX",0,0,35,3,62],["Plancha Lateral con TRX",0,0,35,3,62],["Sentadilla con Salto con Mancuerna",2,35,37,0,30],["Sentadilla con Agarre Neutro con Mancuerna",2,35,37,3,30],["Sentadilla a una Pierna con Mancuerna",2,35,55,0,30],["Sentadilla con Déficit con Mancuerna",2,35,37,3,30],["Sentadilla en Banco Declinado con Mancuerna",2,35,37,1,30],["Sentadilla a una Mano con Mancuerna",2,35,55,3,30],["Sentadilla en Banco Inclinado con Mancuerna",2,35,37,1,30],["Sentadilla con Agarre Supino con Mancuerna",2,35,37,3,30],["Sentadilla Inversa con Mancuerna",2,35,37,3,30],["Sentadilla Lateral con Mancuerna",2,35,55,1,30],["Sentadilla con Isometría con Mancuerna",2,35,35,1,30],["Sentadilla con Bandas con Mancuerna",2,35,37,3,30],["Sentadilla Lenta con Mancuerna",2,35,37,1,30],["Sentadilla con Cadenas con Mancuerna",2,35,37,3,30],["Sentadilla Explosiva con Mancuerna",2,35,43,0,30],["Sentadilla con Pausa con Mancuerna",2,35,37,3,30],["Sentadilla Unilateral con Mancuerna",2,35,55,0,30],["Sentadilla con Agarre Prono con Mancuerna",2,35,37,3,30],["Sentadilla Cruzada con Mancuerna",2,35,37,3,30],["Sentadilla con Salto con Barra",2,35,37,0,4],["Sentadilla con Agarre Neutro con Barra",2,35,37,3,4],["Sentadilla a una Pierna con Barra",2,35,55,0,4],["Sentadilla con Déficit con Barra",2,35,37,3,4],["Sentadilla en Banco Declinado con Barra",2,35,37,1,4],["Sentadilla a una Mano con Barra",2,35,55,0,4],["Sentadilla en Banco Inclinado con Barra",2,35,37,1,4],["Sentadilla con Agarre Supino con Barra",2,35,37,3,4],["Sentadilla Inversa con Barra",2,35,37,3,4],["Sentadilla Lateral con Barra",2,35,55,3,4],["Sentadilla con Isometría con Barra",2,35,35,3,4],["Sentadilla con Bandas con Barra",2,35,37,0,4],["Sentadilla Lenta con Barra",2,35,37,1,4],["Sentadilla con Cadenas con Barra",2,35,37,0,4],["Sentadilla Explosiva con Barra",2,43,43,0,4],["Sentadilla con Pausa con Barra",2,35,37,3,4],["Sentadilla Unilateral con Barra",2,35,55,0,4],["Sentadilla con Agarre Prono con Barra",2,35,37,3,4],["Sentadilla Cruzada con Barra",2,35,37,3,4],["Sentadilla con Salto con Kettlebell",2,35,43,0,27],["Sentadilla con Agarre Neutro con Kettlebell",2,35,37,1,27],["Sentadilla a una Pierna con Kettlebell",2,35,55,0,27],["Sentadilla con Déficit con Kettlebell",2,35,37,3,27],["Sentadilla en Banco Declinado con Kettlebell",2,35,37,1,27],["Sentadilla a una Mano con Kettlebell",2,35,55,3,27],["Sentadilla en Banco Inclinado con Kettlebell",2,35,37,1,27],["Sentadilla con Agarre Supino con Kettlebell",2,35,37,3,27],["Sentadilla Inversa con Kettlebell",2,35,37,1,27],["Sentadilla Lateral con Kettlebell",2,35,55,1,27],["Sentadilla con Isometría con Kettlebell",2,35,35,1,27],["Sentadilla con Bandas con Kettlebell",2,35,37,3,27],["Sentadilla Lenta con Kettlebell",2,35,37,1,27],["Sentadilla con Cadenas con Kettlebell",2,35,37,3,27],["Sentadilla Explosiva con Kettlebell",2,35,43,0,27],["Sentadilla con Pausa con Kettlebell",2,35,37,3,27],["Sentadilla Unilateral con Kettlebell",2,35,55,0,27],["Sentadilla con Agarre Prono con Kettlebell",2,35,37,3,27],["Sentadilla Cruzada con Kettlebell",2,35,37,1,27],["Sentadilla con Salto con Banda Elástica",2,35,43,3,2],["Sentadilla con Agarre Neutro con Banda Elástica",2,35,37,1,2],["Sentadilla a una Pierna con Banda Elástica",2,35,55,0,2],["Sentadilla con Déficit con Banda Elástica",2,35,37,3,2],["Sentadilla en Banco Declinado con Banda Elástica",2,35,37,1,2],["Sentadilla a una Mano con Banda Elástica",2,35,55,3,2],["Sentadilla en Banco Inclinado con Banda Elástica",2,35,37,1,2],["Sentadilla con Agarre Supino con Banda Elástica",2,35,37,1,2],["Sentadilla Inversa con Banda Elástica",2,35,37,1,2],["Sentadilla Lateral con Banda Elástica",2,35,55,3,2],["Sentadilla con Isometría con Banda Elástica",2,35,35,1,2],["Sentadilla con Bandas con Banda Elástica",2,35,37,1,2],["Sentadilla Lenta con Banda Elástica",2,35,37,1,2],["Sentadilla con Cadenas con Banda Elástica",2,35,37,1,2],["Sentadilla Explosiva con Banda Elástica",2,35,43,3,2],["Sentadilla con Pausa con Banda Elástica",2,35,37,3,2],["Sentadilla Unilateral con Banda Elástica",2,35,55,3,2],["Sentadilla con Agarre Prono con Banda Elástica",2,35,37,3,2],["Sentadilla Cruzada con Banda Elástica",2,35,37,1,2],["Sentadilla con Salto con Polea",2,35,43,0,58],["Sentadilla con Agarre Neutro con Polea",2,35,37,3,58],["Sentadilla a una Pierna con Polea",2,35,55,0,58],["Sentadilla con Déficit con Polea",2,35,37,3,58],["Sentadilla en Banco Declinado con Polea",2,35,37,1,58],["Sentadilla a una Mano con Polea",2,35,55,3,58],["Sentadilla en Banco Inclinado con Polea",2,35,37,1,58],["Sentadilla con Agarre Supino con Polea",2,35,37,1,58],["Sentadilla Inversa con Polea",2,35,37,3,58],["Sentadilla Lateral con Polea",2,35,55,0,58],["Sentadilla con Isometría con Polea",2,35,35,3,58],["Sentadilla con Bandas con Polea",2,35,37,0,58],["Sentadilla Lenta con Polea",2,35,37,1,58],["Sentadilla con Cadenas con Polea",2,35,37,3,58],["Sentadilla Explosiva con Polea",2,35,43,0,58],["Sentadilla con Pausa con Polea",2,35,37,3,58],["Sentadilla Unilateral con Polea",2,35,55,3,58],["Sentadilla con Agarre Prono con Polea",2,35,37,3,58],["Sentadilla Cruzada con Polea",2,35,37,1,58],["Sentadilla con Salto con TRX",2,35,43,3,62],["Sentadilla con Agarre Neutro con TRX",2,35,37,1,62],["Sentadilla a una Pierna con TRX",2,35,55,0,62],["Sentadilla con Déficit con TRX",2,35,37,1,62],["Sentadilla en Banco Declinado con TRX",2,35,37,1,62],["Sentadilla a una Mano con TRX",2,35,55,3,62],["Sentadilla en Banco Inclinado con TRX",2,35,37,1,62],["Sentadilla con Agarre Supino con TRX",2,35,37,1,62],["Sentadilla Inversa con TRX",2,35,37,1,62],["Sentadilla Lateral con TRX",2,35,55,3,62],["Sentadilla con Isometría con TRX",2,35,35,3,62],["Sentadilla con Bandas con TRX",2,35,37,1,62],["Sentadilla Lenta con TRX",2,35,37,1,62],["Sentadilla con Cadenas con TRX",2,35,37,1,62],["Sentadilla Explosiva con TRX",2,35,43,3,62],["Sentadilla con Pausa con TRX",2,35,37,3,62],["Sentadilla Unilateral con TRX",2,35,55,3,62],["Sentadilla con Agarre Prono con TRX",2,35,37,1,62],["Sentadilla Cruzada con TRX",2,35,37,3,62],["Sentadilla con Salto con Fitball",2,35,43,1,26],["Sentadilla con Agarre Neutro con Fitball",2,35,37,1,26],["Sentadilla a una Pierna con Fitball",2,35,55,3,26],["Sentadilla con Déficit con Fitball",2,35,37,1,26],["Sentadilla en Banco Declinado con Fitball",2,35,37,3,26],["Sentadilla a una Mano con Fitball",2,35,55,3,26],["Sentadilla en Banco Inclinado con Fitball",2,35,37,1,26],["Sentadilla con Agarre Supino con Fitball",2,35,37,1,26],["Sentadilla Inversa con Fitball",2,35,37,1,26],["Sentadilla Lateral con Fitball",2,35,55,1,26],["Sentadilla con Isometría con Fitball",2,35,35,1,26],["Sentadilla con Bandas con Fitball",2,35,37,1,26],["Sentadilla Lenta con Fitball",2,35,37,1,26],["Sentadilla con Cadenas con Fitball",2,35,37,1,26],["Sentadilla Explosiva con Fitball",2,35,43,3,26],["Sentadilla con Pausa con Fitball",2,35,37,1,26],["Sentadilla Unilateral con Fitball",2,35,55,3,26],["Sentadilla con Agarre Prono con Fitball",2,35,37,1,26],["Sentadilla Cruzada con Fitball",2,35,37,1,26],["Sentadilla con Salto con Disco",2,35,43,3,24],["Sentadilla con Agarre Neutro con Disco",2,35,37,1,24],["Sentadilla a una Pierna con Disco",2,35,55,3,24],["Sentadilla con Déficit con Disco",2,35,37,3,24],["Sentadilla en Banco Declinado con Disco",2,35,37,1,24],["Sentadilla a una Mano con Disco",2,35,55,3,24],["Sentadilla en Banco Inclinado con Disco",2,35,37,1,24],["Sentadilla con Agarre Supino con Disco",2,35,37,1,24],["Sentadilla Inversa con Disco",2,35,37,1,24],["Sentadilla Lateral con Disco",2,35,55,1,24],["Sentadilla con Isometría con Disco",2,35,35,1,24],["Sentadilla con Bandas con Disco",2,35,37,1,24],["Sentadilla Lenta con Disco",2,35,37,1,24],["Sentadilla con Cadenas con Disco",2,35,37,1,24],["Sentadilla Explosiva con Disco",2,35,43,0,24],["Sentadilla con Pausa con Disco",2,35,37,1,24],["Sentadilla Unilateral con Disco",2,35,55,3,24],["Sentadilla con Agarre Prono con Disco",2,35,37,1,24],["Sentadilla Cruzada con Disco",2,35,37,1,24],["Peso Muerto con Salto con Mancuerna",2,84,43,0,30],["Peso Muerto con Agarre Neutro con Mancuerna",2,84,11,1,30],["Peso Muerto a una Pierna con Mancuerna",2,84,55,0,30],["Peso Muerto con Déficit con Mancuerna",2,84,11,3,30],["Peso Muerto en Banco Declinado con Mancuerna",2,84,11,3,30],["Peso Muerto a una Mano con Mancuerna",2,84,55,3,30],["Peso Muerto en Banco Inclinado con Mancuerna",2,84,11,1,30],["Peso Muerto con Agarre Supino con Mancuerna",2,84,11,3,30],["Peso Muerto Inverso con Mancuerna",2,84,11,3,30],["Peso Muerto Lateral con Mancuerna",2,84,55,1,30],["Peso Muerto con Isometría con Mancuerna",2,84,35,1,30],["Peso Muerto con Bandas con Mancuerna",2,84,11,3,30],["Peso Muerto Lenta con Mancuerna",2,84,11,1,30],["Peso Muerto con Cadenas con Mancuerna",2,84,11,3,30],["Peso Muerto Explosiva con Mancuerna",2,84,43,3,30],["Peso Muerto con Pausa con Mancuerna",2,84,11,3,30],["Peso Muerto Unilateral con Mancuerna",2,84,55,0,30],["Peso Muerto con Agarre Prono con Mancuerna",2,84,11,1,30],["Peso Muerto Cruzada con Mancuerna",2,84,11,3,30],["Peso Muerto con Salto con Barra",2,84,43,0,4],["Peso Muerto con Agarre Neutro con Barra",2,84,11,3,4],["Peso Muerto a una Pierna con Barra",2,84,55,0,4],["Peso Muerto con Déficit con Barra",2,84,11,0,4],["Peso Muerto en Banco Declinado con Barra",2,84,11,3,4],["Peso Muerto a una Mano con Barra",2,84,55,0,4],["Peso Muerto en Banco Inclinado con Barra",2,84,11,1,4],["Peso Muerto con Agarre Supino con Barra",2,84,11,3,4],["Peso Muerto Inverso con Barra",2,84,11,3,4],["Peso Muerto Lateral con Barra",2,84,55,3,4],["Peso Muerto con Isometría con Barra",2,84,35,1,4],["Peso Muerto con Bandas con Barra",2,84,11,0,4],["Peso Muerto Lenta con Barra",2,84,11,1,4],["Peso Muerto con Cadenas con Barra",2,84,11,0,4],["Peso Muerto Explosiva con Barra",2,84,43,0,4],["Peso Muerto con Pausa con Barra",2,84,11,3,4],["Peso Muerto Unilateral con Barra",2,84,55,0,4],["Peso Muerto con Agarre Prono con Barra",2,84,11,3,4],["Peso Muerto Cruzada con Barra",2,84,11,3,4],["Press de Banca con Salto con Mancuerna",3,106,21,0,30],["Press de Banca con Agarre Neutro con Mancuerna",3,106,21,3,30],["Press de Banca a una Mano con Mancuerna",3,106,55,0,30],["Press de Banca con Déficit con Mancuerna",3,106,21,3,30],["Press de Banca en Banco Declinado con Mancuerna",3,106,21,1,30],["Press de Banca en Banco Inclinado con Mancuerna",3,106,21,1,30],["Press de Banca con Agarre Supino con Mancuerna",3,106,21,3,30],["Press de Banca Inverso con Mancuerna",3,106,21,3,30],["Press de Banca con Isometría con Mancuerna",3,106,35,1,30],["Press de Banca con Bandas con Mancuerna",3,106,21,3,30],["Press de Banca Lenta con Mancuerna",3,106,21,1,30],["Press de Banca con Cadenas con Mancuerna",3,106,21,3,30],["Press de Banca Explosivo con Mancuerna",3,106,43,0,30],["Press de Banca con Pausa con Mancuerna",3,106,21,3,30],["Press de Banca Unilateral con Mancuerna",3,106,55,0,30],["Press de Banca con Agarre Prono con Mancuerna",3,106,21,1,30],["Press de Banca Cruzado con Mancuerna",3,106,21,3,30],["Press de Banca con Salto con Barra",3,106,21,0,4],["Press de Banca con Agarre Neutro con Barra",3,106,21,3,4],["Press de Banca con Déficit con Barra",3,106,21,0,4],["Press de Banca en Banco Declinado con Barra",3,106,21,1,4],["Press de Banca en Banco Inclinado con Barra",3,106,21,1,4],["Press de Banca con Agarre Supino con Barra",3,106,21,0,4],["Press de Banca Inverso con Barra",3,106,21,3,4],["Press de Banca con Isometría con Barra",3,106,35,3,4],["Press de Banca con Bandas con Barra",3,106,21,0,4],["Press de Banca Lenta con Barra",3,106,21,1,4],["Press de Banca con Cadenas con Barra",3,106,21,0,4],["Press de Banca Explosivo con Barra",3,106,43,0,4],["Press de Banca con Pausa con Barra",3,106,21,3,4],["Press de Banca con Agarre Prono con Barra",3,106,21,3,4],["Press Militar con Salto con Mancuerna",3,44,23,0,30],["Press Militar con Agarre Neutro con Mancuerna",3,44,23,1,30],["Press Militar a una Mano con Mancuerna",3,44,55,0,30],["Press Militar con Déficit con Mancuerna",3,44,23,3,30],["Press Militar en Banco Declinado con Mancuerna",3,44,23,3,30],["Press Militar en Banco Inclinado con Mancuerna",3,44,23,1,30],["Press Militar con Agarre Supino con Mancuerna",3,44,23,3,30],["Press Militar Inverso con Mancuerna",3,44,23,3,30],["Press Militar con Isometría con Mancuerna",3,44,35,1,30],["Press Militar con Bandas con Mancuerna",3,44,23,3,30],["Press Militar Lenta con Mancuerna",3,44,23,1,30],["Press Militar con Cadenas con Mancuerna",3,44,23,3,30],["Press Militar Explosivo con Mancuerna",3,44,43,3,30],["Press Militar con Pausa con Mancuerna",3,44,23,3,30],["Press Militar Unilateral con Mancuerna",3,44,55,0,30],["Press Militar con Agarre Prono con Mancuerna",3,44,23,1,30],["Press Militar Cruzado con Mancuerna",3,44,23,3,30],["Press Militar con Salto con Barra",3,44,43,0,4],["Press Militar con Agarre Neutro con Barra",3,44,23,3,4],["Press Militar con Déficit con Barra",3,44,23,0,4],["Press Militar en Banco Declinado con Barra",3,44,23,3,4],["Press Militar a una Mano con Barra",3,44,55,0,4],["Press Militar en Banco Inclinado con Barra",3,44,23,1,4],["Press Militar con Agarre Supino con Barra",3,44,23,3,4],["Press Militar Inverso con Barra",3,44,23,3,4],["Press Militar con Isometría con Barra",3,44,35,1,4],["Press Militar con Bandas con Barra",3,44,23,0,4],["Press Militar Lenta con Barra",3,44,23,1,4],["Press Militar con Cadenas con Barra",3,44,23,0,4],["Press Militar Explosivo con Barra",3,44,43,0,4],["Press Militar con Pausa con Barra",3,44,23,3,4],["Press Militar Unilateral con Barra",3,44,55,0,4],["Press Militar con Agarre Prono con Barra",3,44,23,3,4],["Remo con Barra con Salto",3,53,52,0,4],["Remo con Barra con Agarre Neutro",3,53,52,3,4],["Remo con Barra con Déficit",3,53,52,0,4],["Remo con Barra en Banco Declinado",3,53,52,3,4],["Remo con Barra en Banco Inclinado",3,53,52,1,4],["Remo con Barra con Agarre Supino",3,53,52,3,4],["Remo con Barra Inverso",3,53,52,3,4],["Remo con Barra con Isometría",3,53,35,1,4],["Remo con Barra con Bandas",3,53,52,0,4],["Remo con Barra Lenta",3,53,52,1,4],["Remo con Barra con Cadenas",3,53,52,0,4],["Remo con Barra Explosivo",3,53,43,0,4],["Remo con Barra con Pausa",3,53,52,3,4],["Remo con Barra Unilateral",3,53,55,0,4],["Remo con Barra con Agarre Prono",3,53,52,3,4],["Remo con Mancuerna con Salto",3,53,52,0,30],["Remo con Mancuerna con Agarre Neutro",3,53,52,1,30],["Remo con Mancuerna a una Mano",3,53,55,3,30],["Remo con Mancuerna con Déficit",3,53,52,3,30],["Remo con Mancuerna en Banco Declinado",3,53,52,3,30],["Remo con Mancuerna en Banco Inclinado",3,53,52,1,30],["Remo con Mancuerna con Agarre Supino",3,53,52,3,30],["Remo con Mancuerna Inverso",3,53,52,3,30],["Remo con Mancuerna con Isometría",3,53,35,1,30],["Remo con Mancuerna con Bandas",3,53,52,3,30],["Remo con Mancuerna Lenta",3,53,52,1,30],["Remo con Mancuerna con Cadenas",3,53,52,3,30],["Remo con Mancuerna Explosivo",3,53,43,3,30],["Remo con Mancuerna con Pausa",3,53,52,3,30],["Remo con Mancuerna Unilateral",3,53,55,0,30],["Remo con Mancuerna con Agarre Prono",3,53,52,1,30],["Dominada con Salto",3,53,54,0,8],["Dominada con Agarre Neutro",3,53,54,3,8],["Dominada a una Mano",3,53,55,0,8],["Dominada con Déficit",3,53,54,0,8],["Dominada en Banco Declinado",3,53,54,3,8],["Dominada en Banco Inclinado",3,53,54,1,8],["Dominada con Agarre Supino",3,53,54,3,8],["Dominada Inversa",3,53,54,3,8],["Dominada con Isometría",3,53,35,1,8],["Dominada con Bandas",3,53,54,1,8],["Dominada Lenta",3,53,54,1,8],["Dominada con Cadenas",3,53,54,0,8],["Dominada Explosiva",3,53,43,0,8],["Dominada con Pausa",3,53,54,3,8],["Dominada Unilateral",3,53,55,0,8],["Dominada con Agarre Prono",3,53,54,3,8],["Curl de Bíceps con Salto con Mancuerna",3,11,2,0,30],["Curl de Bíceps con Agarre Neutro con Mancuerna",3,11,2,1,30],["Curl de Bíceps a una Mano con Mancuerna",3,11,55,3,30],["Curl de Bíceps con Déficit con Mancuerna",3,11,2,3,30],["Curl de Bíceps en Banco Declinado con Mancuerna",3,11,2,3,30],["Curl de Bíceps en Banco Inclinado con Mancuerna",3,11,2,1,30],["Curl de Bíceps con Agarre Supino con Mancuerna",3,11,2,1,30],["Curl de Bíceps Inverso con Mancuerna",3,11,2,3,30],["Curl de Bíceps con Isometría con Mancuerna",3,11,35,1,30],["Curl de Bíceps con Bandas con Mancuerna",3,11,2,3,30],["Curl de Bíceps Lento con Mancuerna",3,11,2,1,30],["Curl de Bíceps con Cadenas con Mancuerna",3,11,2,3,30],["Curl de Bíceps Explosivo con Mancuerna",3,11,43,3,30],["Curl de Bíceps con Pausa con Mancuerna",3,11,2,3,30],["Curl de Bíceps Unilateral con Mancuerna",3,11,55,0,30],["Curl de Bíceps con Agarre Prono con Mancuerna",3,11,2,1,30],["Curl de Bíceps con Salto con Barra",3,11,2,0,4],["Curl de Bíceps con Agarre Neutro con Barra",3,11,2,3,4],["Curl de Bíceps con Déficit con Barra",3,11,2,0,4],["Curl de Bíceps en Banco Declinado con Barra",3,11,2,3,4],["Curl de Bíceps en Banco Inclinado con Barra",3,11,2,1,4],["Curl de Bíceps con Agarre Supino con Barra",3,11,2,1,4],["Curl de Bíceps Inverso con Barra",3,11,2,3,4],["Curl de Bíceps con Isometría con Barra",3,11,35,1,4],["Curl de Bíceps con Bandas con Barra",3,11,2,0,4],["Curl de Bíceps Lento con Barra",3,11,2,1,4],["Curl de Bíceps con Cadenas con Barra",3,11,2,0,4],["Curl de Bíceps Explosivo con Barra",3,11,43,0,4],["Curl de Bíceps con Pausa con Barra",3,11,2,3,4],["Curl de Bíceps Unilateral con Barra",3,11,55,0,4],["Curl de Bíceps con Agarre Prono con Barra",3,11,2,3,4],["Press Francés con Salto con Mancuerna",3,123,2,0,30],["Press Francés con Agarre Neutro con Mancuerna",3,123,2,1,30],["Press Francés a una Mano con Mancuerna",3,123,55,3,30],["Press Francés con Déficit con Mancuerna",3,123,2,3,30],["Press Francés en Banco Declinado con Mancuerna",3,123,2,3,30],["Press Francés en Banco Inclinado con Mancuerna",3,123,2,1,30],["Press Francés con Agarre Supino con Mancuerna",3,123,2,1,30],["Press Francés Inverso con Mancuerna",3,123,2,3,30],["Press Francés con Isometría con Mancuerna",3,123,35,1,30],["Press Francés con Bandas con Mancuerna",3,123,2,3,30],["Press Francés Lento con Mancuerna",3,123,2,1,30],["Press Francés con Cadenas con Mancuerna",3,123,2,3,30],["Press Francés Explosivo con Mancuerna",3,123,43,3,30],["Press Francés con Pausa con Mancuerna",3,123,2,3,30],["Press Francés Unilateral con Mancuerna",3,123,55,0,30],["Press Francés con Agarre Prono con Mancuerna",3,123,2,1,30],["Press Francés con Salto con Barra",3,123,2,0,4],["Press Francés con Agarre Neutro con Barra",3,123,2,3,4],["Press Francés con Déficit con Barra",3,123,2,0,4],["Press Francés en Banco Declinado con Barra",3,123,2,3,4],["Press Francés en Banco Inclinado con Barra",3,123,2,1,4],["Press Francés con Agarre Supino con Barra",3,123,2,1,4],["Press Francés Inverso con Barra",3,123,2,3,4],["Press Francés con Isometría con Barra",3,123,35,1,4],["Press Francés con Bandas con Barra",3,123,2,0,4],["Press Francés Lento con Barra",3,123,2,1,4],["Press Francés con Cadenas con Barra",3,123,2,0,4],["Press Francés Explosivo con Barra",3,123,43,0,4],["Press Francés con Pausa con Barra",3,123,2,3,4],["Press Francés Unilateral con Barra",3,123,55,0,4],["Press Francés con Agarre Prono con Barra",3,123,2,3,4],["Vuelos Laterales con Salto con Mancuerna",3,48,2,0,30],["Vuelos Laterales con Agarre Neutro con Mancuerna",3,48,2,1,30],["Vuelos Laterales a una Mano con Mancuerna",3,48,55,3,30],["Vuelos Laterales con Déficit con Mancuerna",3,48,2,3,30],["Vuelos Laterales en Banco Declinado con Mancuerna",3,48,2,3,30],["Vuelos Laterales en Banco Inclinado con Mancuerna",3,48,2,1,30],["Vuelos Laterales con Agarre Supino con Mancuerna",3,48,2,1,30],["Vuelos Laterales Inversos con Mancuerna",3,48,2,3,30],["Vuelos Laterales con Isometría con Mancuerna",3,48,35,1,30],["Vuelos Laterales con Bandas con Mancuerna",3,48,2,3,30],["Vuelos Laterales Lentos con Mancuerna",3,48,2,1,30],["Vuelos Laterales con Cadenas con Mancuerna",3,48,2,3,30],["Vuelos Laterales Explosivos con Mancuerna",3,48,43,3,30],["Vuelos Laterales con Pausa con Mancuerna",3,48,2,3,30],["Vuelos Laterales Unilaterales con Mancuerna",3,48,55,0,30],["Vuelos Laterales con Agarre Prono con Mancuerna",3,48,2,1,30],["Jalón al Pecho con Salto con Polea",3,53,54,0,58],["Jalón al Pecho con Agarre Neutro con Polea",3,53,54,1,58],["Jalón al Pecho a una Mano con Polea",3,53,55,3,58],["Jalón al Pecho con Isometría con Polea",3,53,35,1,58],["Jalón al Pecho con Bandas con Polea",3,53,54,3,58],["Jalón al Pecho Lento con Polea",3,53,54,1,58],["Jalón al Pecho Explosivo con Polea",3,53,43,0,58],["Jalón al Pecho con Pausa con Polea",3,53,54,3,58],["Jalón al Pecho Unilateral con Polea",3,53,55,0,58],["Aperturas con Salto con Mancuerna",3,106,2,0,30],["Aperturas con Agarre Neutro con Mancuerna",3,106,2,1,30],["Aperturas a una Mano con Mancuerna",3,106,55,3,30],["Aperturas con Isometría con Mancuerna",3,106,35,1,30],["Aperturas con Bandas con Mancuerna",3,106,2,3,30],["Aperturas Lentas con Mancuerna",3,106,2,1,30],["Aperturas Explosivas con Mancuerna",3,106,43,0,30],["Aperturas con Pausa con Mancuerna",3,106,2,3,30],["Aperturas Unilaterales con Mancuerna",3,106,55,0,30],["Face Pull con Salto con Polea",3,50,47,0,58],["Face Pull con Agarre Neutro con Polea",3,50,47,1,58],["Face Pull con Isometría con Polea",3,50,35,1,58],["Face Pull con Bandas con Polea",3,50,47,1,58],["Face Pull Lento con Polea",3,50,47,1,58],["Face Pull Explosivo con Polea",3,50,43,3,58],["Face Pull con Pausa con Polea",3,50,47,1,58],["Encogimientos con Salto con Barra",3,121,2,0,4],["Encogimientos con Agarre Neutro con Barra",3,121,2,1,4],["Encogimientos con Isometría con Barra",3,121,35,1,4],["Encogimientos con Bandas con Barra",3,121,2,1,4],["Encogimientos Lentos con Barra",3,121,2,1,4],["Encogimientos Explosivos con Barra",3,121,43,3,4],["Encogimientos con Pausa con Barra",3,121,2,1,4],["Encogimientos con Salto con Mancuerna",3,121,2,0,30],["Encogimientos con Agarre Neutro con Mancuerna",3,121,2,1,30],["Encogimientos con Isometría con Mancuerna",3,121,35,1,30],["Encogimientos con Bandas con Mancuerna",3,121,2,1,30],["Encogimientos Lentos con Mancuerna",3,121,2,1,30],["Encogimientos Explosivos con Mancuerna",3,121,43,3,30],["Encogimientos con Pausa con Mancuerna",3,121,2,1,30],["Extensión de Tríceps con Salto con Polea",3,123,2,0,58],["Extensión de Tríceps con Agarre Neutro con Polea",3,123,2,1,58],["Extensión de Tríceps a una Mano con Polea",3,123,55,3,58],["Extensión de Tríceps con Isometría con Polea",3,123,35,1,58],["Extensión de Tríceps con Bandas con Polea",3,123,2,3,58],["Extensión de Tríceps Lenta con Polea",3,123,2,1,58],["Extensión de Tríceps Explosiva con Polea",3,123,43,3,58],["Extensión de Tríceps con Pausa con Polea",3,123,2,3,58],["Extensión de Tríceps Unilateral con Polea",3,123,55,0,58],["Elevación de Pantorrilla con Salto",2,70,2,0,53],["Elevación de Pantorrilla con Agarre Neutro",2,70,2,1,30],["Elevación de Pantorrilla a una Pierna",2,70,55,3,53],["Elevación de Pantorrilla con Isometría",2,70,35,1,44],["Elevación de Pantorrilla con Bandas",2,70,2,1,2],["Elevación de Pantorrilla Lenta",2,70,2,1,4],["Elevación de Pantorrilla Explosiva",2,70,43,0,44],["Elevación de Pantorrilla con Pausa",2,70,2,3,30],["Prensa de Piernas con Salto",2,35,37,0,44],["Prensa de Piernas con Agarre Neutro",2,35,37,1,44],["Prensa de Piernas a una Pierna",2,35,55,3,44],["Prensa de Piernas con Isometría",2,35,35,1,44],["Prensa de Piernas con Bandas",2,35,37,3,44],["Prensa de Piernas Lenta",2,35,37,1,44],["Prensa de Piernas Explosiva",2,35,43,0,44],["Prensa de Piernas con Pausa",2,35,37,3,44],["Sillón de Extensiones con Salto",2,35,2,0,44],["Sillón de Extensiones con Agarre Neutro",2,35,2,1,44],["Sillón de Extensiones a una Pierna",2,35,55,3,44],["Sillón de Extensiones con Isometría",2,35,35,1,44],["Sillón de Extensiones con Bandas",2,35,2,3,44],["Sillón de Extensiones Lento",2,35,2,1,44],["Sillón de Extensiones Explosivo",2,35,43,0,44],["Sillón de Extensiones con Pausa",2,35,2,3,44],["Camilla de Isquiotibiales con Salto",2,84,2,0,44],["Camilla de Isquiotibiales con Agarre Neutro",2,84,2,1,44],["Camilla de Isquiotibiales a una Pierna",2,84,55,3,44],["Camilla de Isquiotibiales con Isometría",2,84,35,1,44],["Camilla de Isquiotibiales con Bandas",2,84,2,3,44],["Camilla de Isquiotibiales Lenta",2,84,2,1,44],["Camilla de Isquiotibiales Explosiva",2,84,43,0,44],["Camilla de Isquiotibiales con Pausa",2,84,2,3,44],["Rueda Abdominal con Salto",0,29,7,0,60],["Rueda Abdominal con Isometría",0,29,35,0,60],["Rueda Abdominal con Bandas",0,29,7,0,2],["Rueda Abdominal Lenta",0,29,7,0,60],["Rueda Abdominal con Pausa",0,29,7,0,60],["Press Pallof con Salto",0,94,10,0,58],["Press Pallof con Isometría",0,94,35,1,58],["Press Pallof con Bandas",0,94,10,1,2],["Press Pallof Lento",0,94,10,1,58],["Press Pallof con Pausa",0,94,10,3,58],["Levantamiento Turco con Salto",0,31,13,0,27],["Levantamiento Turco Lento",0,31,13,0,30],["Levantamiento Turco con Pausa",0,31,13,0,27],["Kettlebell Swing con Salto",1,14,43,0,27],["Kettlebell Swing con una Mano",1,14,55,3,27],["Kettlebell Swing con Bandas",1,14,43,3,2],["Kettlebell Swing Lento",1,14,43,1,27],["Kettlebell Swing Explosivo",1,14,43,0,27],["Kettlebell Swing con Pausa",1,14,43,3,27],["Thruster con Salto",1,34,43,0,4],["Thruster con Mancuernas",1,34,37,3,36],["Thruster con Kettlebell",1,34,37,3,27],["Thruster con Bandas",1,34,37,1,2],["Thruster Lento",1,34,37,1,4],["Thruster con Pausa",1,34,37,0,4],["Burpee con Salto al Cajón",1,19,32,0,21],["Burpee con Mancuernas",1,102,32,3,36],["Burpee con Chaleco Lastrado",1,34,32,0,23],["Burpee Lento",1,34,32,1,53],["Burpee Explosivo",1,34,43,0,53],["Clean de Potencia con Salto",1,14,38,0,4],["Clean de Potencia con Mancuernas",1,14,43,3,36],["Clean de Potencia con Kettlebell",1,14,43,3,27],["Clean de Potencia con Pausa",1,14,38,0,4],["Salto al Cajón con Salto",1,122,41,0,21],["Salto al Cajón con Mancuernas",1,122,41,0,36],["Salto al Cajón con Chaleco Lastrado",1,122,41,0,23],["Salto al Cajón Lento",1,122,41,3,21],["Salto al Cajón Explosivo",1,122,43,0,21],["Arrastre de Trineo con Salto",1,36,32,3,63],["Arrastre de Trineo Lento",1,36,31,1,63],["Arrastre de Trineo Explosivo",1,36,43,0,63],["Trote en el sitio con rodillas altas",1,19,0,1,53],["Salto de cuerda imaginario",1,19,0,1,53],["Jumping Jacks cruzados",1,19,0,1,53],["Escaladores de montaña (Mountain Climbers)",0,112,32,3,53],["Burpee sin flexión",1,34,0,1,53],["Sentadilla con salto explosivo",2,35,43,3,53],["Flexiones de arquero",3,103,12,0,53],["Zancada lateral con desplazamiento",2,6,36,1,53],["Plancha dinámica (Subir y bajar)",0,28,26,3,53],["Paso del oso (Bear Crawl)",1,25,36,3,53],["Salto de patinador (Skater Jumps)",2,73,43,3,53],["Flexiones de brazo en pica",3,46,12,3,53],["Sentadilla cosaca",2,5,36,3,53],["Puente de glúteo a una pierna",2,72,2,1,53],["Flexiones diamante sobre rodillas",3,123,12,1,53],["Abdominales de bicicleta lentos",0,94,39,1,53],["Superman con isometría",0,60,35,1,53],["Saltos de tijera (Power Jacks)",1,19,0,3,53],["Flexiones con toque de hombro",0,27,26,3,53],["Sentadilla isométrica contra pared",2,35,35,1,53],["Estocada inversa con elevación de rodilla",2,35,25,1,53],["Flexiones explosivas (Plyo Push-ups)",3,99,43,0,53],["Dips en suelo para tríceps",3,123,2,1,53],["Caminata de gusano (Inchworm)",1,86,36,1,53],["Sprints en el sitio explosivos",1,19,0,3,53],["Abdominales V-Ups",0,112,12,0,53],["Plancha lateral con elevación de cadera",0,94,26,3,53],["Sentadilla sumo con peso corporal",2,6,12,1,53],["Burpee con salto de rodillas al pecho",1,34,43,0,53],["Flexiones de brazo agarre ancho",3,106,12,1,53],["Puente de glúteo con marcha",0,76,26,1,53],["Zancada de curvatura (Curtsy Lunge)",2,73,12,1,53],["Plancha con toque de pies cruzado",0,26,26,3,53],["Flexiones declinadas (Pies elevados)",3,109,12,3,53],["Sentadilla con toque de suelo y salto",2,35,0,1,53],["Trote lateral con toque de tobillo",1,19,0,1,53],["Flexiones de brazo escalonadas",3,101,12,3,53],["Crunch abdominal tipo mariposa",0,112,39,1,53],["Nadadores para zona lumbar",0,91,36,1,53],["Salto de longitud desde parado",2,14,43,3,53],["Flexiones de brazo con toque de muslo",3,27,17,3,53],["Zancada frontal con giro de tronco",0,95,25,1,53],["Escaladores cruzados (Spider Climbers)",0,94,0,3,53],["Plancha de oso isométrica",0,23,26,3,53],["Salto de cajón imaginario",2,64,43,3,53],["Flexiones diamante (Rango completo)",3,123,12,0,53],["Trote con talones al glúteo",1,19,0,1,53],["Abdominales de tijera verticales",0,1,39,1,53],["Plancha con elevación de extremidades",0,24,26,0,53],["Flexiones hindúes completas",3,81,36,0,53],["Zancada con salto alterno",2,35,43,0,53],["Crunches con piernas elevadas",0,112,39,1,53],["Elevación de pantorrilla a una pierna",2,70,2,1,53],["Sentadilla pistol (Asistida)",2,35,55,0,53],["Shadow Boxing (Boxeo al aire)",1,19,0,1,53],["Flexiones con aplauso explosivas",3,99,43,0,53],["Puente de glúteo isométrico sostenido",2,75,35,1,53],["Plancha con apertura de piernas (Salto)",0,22,0,3,53],["Zancada inversa controlada",2,35,12,1,53],["Abdominales navaja unilateral",0,112,12,3,53],["Trote con boxeo dinámico",1,19,0,3,53],["Flexiones agarre cerrado (Tríceps)",3,123,12,3,53],["Sentadilla con desplazamiento lateral",2,75,0,1,53],["Plancha lateral con giro de tronco",0,94,26,3,53],["Salto de rana (Frog Jumps)",2,35,43,3,53],["Flexiones con desplazamiento lateral",3,100,30,0,53],["Burpee con doble salto vertical",1,19,0,0,53],["Abdominales de tipo Sit-up",0,112,39,1,53],["Zancada lateral elevando rodilla",2,59,17,1,53],["Flexiones esfinge para tríceps",3,123,2,0,53],["Trote con rodillas al pecho explosivo",1,19,43,0,53],["Escaladores pies hacia afuera",0,4,0,3,53],["Puente de glúteo caminando",2,84,26,3,53],["Sentadilla isométrica toque de talón",2,92,12,3,53],["Plancha frontal toque de hombro",0,25,26,3,53],["Flexiones con una sola pierna elevada",3,27,25,0,53],["Abdominales bicicleta rápidos",0,94,0,3,53],["Salto de estocada lateral",2,75,43,0,53],["Shadow boxing con esquiva lateral",1,19,17,3,53],["Flexiones inclinadas manos en banco",3,104,12,1,53],["Sentadilla giro de 180 grados",2,64,43,0,53],["Plancha lateral elevación de pierna",0,73,26,0,53],["Burpee con apertura de piernas (Salto)",1,19,0,3,53],["Flexiones de brazo tipo cobra",3,126,36,3,53],["Caminata lateral en plancha frontal",0,25,26,3,53],["Abdominales con toque de punteras",0,112,39,1,53],["Zancada cruzada hacia atrás",2,75,12,1,53],["Sprints de 10 metros con regreso",1,19,0,0,53],["Flexiones de brazo en V (Hombros)",3,44,12,0,53],["Sentadilla isométrica con abducción",2,73,35,3,53],["Abdominales de escalador en suelo",0,112,39,1,53],["Trote con circunducción de brazos",1,92,0,1,53],["Plancha con rotación de cadera lateral",0,94,26,3,53],["Burpee sin manos (Solo salto y pecho)",1,19,32,0,53],["Flexiones agarre supino (Bíceps)",3,10,12,0,53],["Zancada con salto lateral explosivo",2,75,43,0,53],["Plancha frontal con alcance frontal",0,25,26,3,53],["Sentadilla sumo con pulso bajo",2,3,46,1,53],["Flexiones de brazo tipo T (Rotación)",3,100,26,0,53],["Jumping jacks con sentadilla profunda",1,19,0,3,53],["Flexiones arquero sobre rodillas",3,103,12,3,53],["Abdominales toque talón lateral",0,94,39,1,53],["Salto cuerda una pierna (Imaginario)",2,59,0,3,53],["Sentadilla isométrica elevando talón",2,98,35,3,53],["Flexiones toque de rodilla dinámica",3,27,17,0,53],["Zancada con elevación de brazos",3,92,12,1,53],["Plancha lateral rodilla al pecho",0,94,26,0,53],["Burpee con flexión explosiva",1,34,43,0,53],["Crunch inverso piernas estiradas",0,1,39,3,53],["Trote elevación lateral de pierna",1,21,0,3,53],["Flexiones de brazo escorpión",1,93,32,0,53],["Pistol squat con apoyo de pared",2,35,55,3,53],["Abdominales cruce de piernas crunch",0,112,39,1,53],["Plancha toque de codo a rodilla",0,94,26,0,53],["Zancada en retroceso con salto",2,35,43,0,53],["Shadow boxing con rodillazos",1,19,0,3,53],["Flexiones declinadas toque de hombro",3,25,26,0,53],["Sentadilla isométrica brazos al frente",2,82,35,1,53],["Abdominales V-Ups toque de tobillo",0,112,12,0,53],["Trote suave respiración controlada",1,115,0,1,53],["Flexiones de brazo agarre en V",3,103,12,3,53],["Sentadilla con apertura de brazos",3,92,12,1,53],["Plancha lateral isométrica",0,94,35,1,53],["Zancada lateral explosiva potente",2,75,43,0,53],["Burpee con toque de hombros",1,17,0,0,53],["Flexiones pausa en el fondo",3,99,46,3,53],["Abdominales cruzados en suelo",0,94,39,1,53],["Trote salto vertical cada 10 pasos",1,18,0,3,53],["Sentadilla isométrica a una pierna",2,59,35,0,53],["Flexiones de brazo lagarto",3,92,12,3,53],["Zancada giro de tronco dinámico",0,94,39,1,53],["Plancha frontal toque de cadera",0,94,26,3,53],["Crunch abdominal corto (1/4 rango)",0,112,39,1,53],["Salto cuerda doble (Imaginario)",1,19,0,0,53],["Flexiones una mano suelo (Parcial)",3,129,12,0,53],["Sentadilla salto toque de rodillas",2,111,43,0,53],["Trote de espaldas coordinado",1,21,0,3,53],["Plancha oso desplazamiento lateral",1,25,26,0,53],["Abdominales hollow hold isométrica",0,29,35,3,53],["Flexiones inclinadas una pierna",3,59,12,3,53],["Zancada frontal explosiva regreso",2,35,43,0,53],["Burpee con plancha lateral",1,17,0,0,53],["Wall sit con elevación de rodilla",2,59,35,3,53],["Flexiones de brazo con salto manos",3,111,43,0,53],["Abdominales rotación ruso (Sin peso)",0,94,39,1,53],["Plancha movimiento sierra (Saw plank)",0,25,26,3,53],["Trote pasos cortos y rápidos",1,19,0,1,53],["Flexiones agarre yemas de dedos",3,68,12,0,53],["Zancada lateral con isometría",2,3,35,1,53],["Crunch abdominal brazos estirados",0,112,39,1,53],["Burpee salto lateral sobre línea",1,18,0,0,53],["Shadow boxing pasos laterales",1,7,0,3,53],["Flexiones toque puntera inverso",0,21,12,0,53],["Sentadilla isométrica apertura talón",2,3,35,1,53],["Plancha elevación cadera (Dolphin)",0,80,26,3,53],["Zancada frontal alcance al suelo",2,92,12,1,53],["Abdominales toque tobillo alterno",0,112,39,1,53],["Trote con cambios de sentido",1,8,0,3,53],["Flexiones una sola mano (Apoyada)",3,129,12,0,53],["Sentadilla salto giro 90 grados",2,111,43,3,53],["Plancha lateral toque de tobillo",0,94,26,0,53],["Burpee con doble flexión",1,116,12,0,53],["Abdominales con piernas 90 grados",0,112,39,1,53],["Trote toque suelo cada 5 pasos",1,7,0,1,53],["Flexiones de brazo en V dinámicas",3,79,12,0,53],["Zancada isometría brazos en cruz",3,59,35,3,53],["Crunch lateral suelo (Oblicuos)",0,94,39,1,53],["Sprints 5 metros frenada en seco",1,111,0,0,53],["Plancha movimiento cadera lateral",0,94,26,3,53],["Flexiones empuje desde el suelo",3,69,43,3,53],["Sentadilla toque talón en salto",2,111,43,0,53],["Trote con cruce de brazos frontal",3,16,0,1,53],["Abdominales tipo Dead Bug",0,62,26,1,53],["Zancada retroceso elevación pierna",2,92,12,1,53],["Burpee salto de longitud",1,111,43,0,53],["Flexiones agarre dedos (Apoyados)",3,68,12,0,53],["Sentadilla isometría toque hombro",0,59,35,3,53],["Plancha lateral elevación brazo",0,59,26,1,53],["Trote flexión tronco lateral",1,21,0,3,53],["Abdominales tijera horizontales",0,112,39,1,53],["Flexiones toque muslo lateral",0,21,12,0,53],["Zancada frontal isometría giro",0,94,35,3,53],["Salto cuerda cruce (Imaginario)",1,21,0,0,53],["Sentadilla isométrica rodillas adentro",2,3,35,3,53],["Plancha frontal elevación talones",0,84,26,3,53],["Burpee con pausa en el fondo",1,116,0,0,53],["Crunch toque talón alterno bajo",0,94,39,1,53],["Trote rodillas pecho (Sprint)",1,16,0,0,53],["Flexiones diamante (Arrodillado)",3,123,12,1,53],["Sentadilla salto toque pies aire",2,111,43,0,53],["Plancha salto piernas lateral",0,21,26,3,53],["Abdominales V-Ups una pierna",0,112,12,3,53],["Trote movimiento hombros suave",1,92,0,1,53],["Zancada frontal isometría brazos",3,59,35,3,53],["Flexiones agarre ancho (Arrodillado)",3,99,12,1,53],["Sentadilla isometría toque suelo",2,92,35,1,53],["Plancha lateral isometría giro",0,94,35,0,53],["Burpee salto rodillas pecho (Tuck)",1,111,43,0,53],["Abdominales toque puntera inverso",0,112,39,3,53],["Trote con cambios de ritmo alto",1,116,0,3,53],["Flexiones inclinadas agarre cerrado",3,123,12,1,53],["Sentadilla isometría apertura",2,2,35,3,53],["Plancha frontal toque de codos",0,21,26,3,53],["Zancada salto cambio de piernas",2,111,43,0,53],["Crunch lateral piernas elevadas",0,94,39,3,53],["Salto cuerda pasos laterales",1,7,0,3,53],["Sentadilla isometría brazos cruz",3,83,35,1,53],["Plancha lateral toque mano pie",0,94,26,0,53],["Burpee flexión brazo unilateral",1,67,12,0,53],["Abdominales elevación dinámica",0,112,39,3,53],["Trote talón glúteo explosivo",1,16,0,3,53],["Flexiones hindúes (Arrodillado)",3,92,12,3,53],["Sentadilla isometría elevación",3,83,35,1,53],["Plancha sierra circular dinámica",0,29,26,0,53],["Zancada frontal isometría atrás",3,59,35,3,53],["Crunch abdominal giro tronco",0,94,39,1,53],["Sprints sitio manos suelo",1,16,0,0,53],["Flexiones explosivas una mano",3,111,43,0,53],["Sentadilla isométrica toque rodilla",2,92,35,1,53],["Plancha lateral toque hombro",0,59,26,0,53],["Burpee salto cajón imaginario",1,111,43,0,53],["Abdominales hollow hold dinámico",0,29,35,0,53],["Trote elevación brazos frontal",1,21,0,1,53],["Zancada lateral isometría giro",0,94,35,3,53],["Flexiones agarre prono arrodillado",3,99,12,1,53],["Sentadilla isometría toque tobillo",2,92,35,3,53],["Plancha lateral elevación cadera",0,94,26,3,53],["Burpee salto vertical toque rodilla",1,111,43,0,53],["Abdominales toque puntera giro",0,94,39,3,53],["Trote cambios sentido rápidos",1,8,0,0,53],["Flexiones declinadas cerrado",3,123,12,0,53],["Sentadilla isometría talones",2,98,35,3,53],["Plancha frontal toque de pies",0,59,26,0,53],["Zancada frontal apertura brazos",3,59,12,3,53],["Crunch abdominal isometría giro",0,94,35,3,53]]};
+
+        // Expandir registros del catálogo
+        const CATALOG = MASTER_DB.d.map((r, idx) => ({
+            idx,
+            nombre: r[0],
+            zona: MASTER_DB.z[r[1]],
+            grupo: MASTER_DB.g[r[2]],
+            tipo: MASTER_DB.t[r[3]],
+            nivel: MASTER_DB.n[r[4]],
+            equipo: MASTER_DB.e[r[5]]
+        }));
+
         let performanceChart;
         let currentSession = 1;
         let isAthleteMode = false;
         let editingExerciseId = null;
-
-        // Banco de sugerencias según grupo seleccionado
-        const exerciseBank = {
-            "piernas": ["Back Squat", "Front Squat", "Romanian Deadlift (RDL)", "Bulgarian Split Squat", "Hip Thrust", "Leg Press", "Walking Lunges"],
-            "lower": ["Back Squat", "Front Squat", "Romanian Deadlift (RDL)", "Bulgarian Split Squat", "Hip Thrust", "Trap Bar Deadlift"],
-            "empuje": ["Bench Press", "Overhead Press (OHP)", "Incline Dumbbell Press", "Dips / Fondos", "Push Press", "Landmine Press"],
-            "push": ["Bench Press", "Overhead Press (OHP)", "Incline Dumbbell Press", "Dips / Fondos", "Close-Grip Bench Press"],
-            "traccion": ["Pull-Ups / Dominadas", "Barbell Bent-Over Row", "Lat Pulldown", "Seated Cable Row", "Face Pulls", "Single-Arm DB Row"],
-            "pull": ["Pull-Ups / Dominadas", "Barbell Bent-Over Row", "Pendlay Row", "Chest-Supported Row", "Face Pulls"],
-            "core": ["Plank Weighted", "Hanging Leg Raises", "Pallof Press", "Ab-Wheel Rollout", "Dead Bug", "Copenhagen Plank"],
-            "hibrido": ["SkiErg Intervals", "RowErg 500m Repeats", "Sled Push", "Wall Balls", "Farmers Carry", "Assault Bike Sprint", "Burpee Broad Jumps"],
-            "conditioning": ["SkiErg Intervals", "RowErg", "Sled Push / Pull", "Farmers Carry", "Kettlebell Swings"],
-            "potencia": ["Box Jumps", "Power Clean", "Broad Jumps", "Med Ball Slam", "Trap Bar Jump", "Single-Leg Hop"]
-        };
 
         let appData = {
             atleta: "NICO TAPIA",
             objetivo: "PERFORMANCE",
             sesiones: {
                 1: [
-                    { id: 101, nombre: "Back Squat", grupo: "Piernas / Lower", cat: "STRENGTH", series: "4", reps: "6", carga: "100kg", pausa: "120s", rpe: "" },
-                    { id: 102, nombre: "Sled Push", grupo: "Híbrido / Conditioning", cat: "HYBRID", series: "5", reps: "25m", carga: "80kg", pausa: "90s", rpe: "" }
+                    {
+                        id: 101,
+                        nombre: "Sentadilla Libre (Back Squat)",
+                        zona: "Tren Inferior",
+                        grupo: "Cuádriceps, Glúteo Mayor",
+                        tipo: "Empuje (Multiarticular)",
+                        nivel: "Medio - Alto",
+                        equipo: "Barra, Discos, Rack",
+                        series: "4",
+                        reps: "6",
+                        carga: "100kg",
+                        pausa: "120s",
+                        video: "",
+                        rpe: ""
+                    }
                 ],
                 2: [], 3: [], 4: [], 5: []
             }
         };
 
-        function updateExerciseSuggestions() {
-            const grupoInput = document.getElementById('ex-grupo').value.toLowerCase();
-            const datalist = document.getElementById('ejercicios-sugeridos');
-            datalist.innerHTML = '';
-
-            let matches = [];
-            Object.keys(exerciseBank).forEach(key => {
-                if (grupoInput.includes(key)) {
-                    matches = [...matches, ...exerciseBank[key]];
-                }
-            });
-
-            // Eliminar duplicados y poblar datalist
-            [...new Set(matches)].forEach(exName => {
-                const option = document.createElement('option');
-                option.value = exName;
-                datalist.appendChild(option);
-            });
-        }
-
+        // Codificación / Decodificación compacta para la URL
         function encodeData(obj) {
-            const json = JSON.stringify(obj);
+            const compact = {
+                a: obj.atleta,
+                o: obj.objetivo,
+                s: {}
+            };
+            Object.keys(obj.sesiones).forEach(k => {
+                compact.s[k] = obj.sesiones[k].map(ex => [
+                    ex.id, ex.nombre, ex.zona, ex.grupo, ex.tipo, ex.nivel, ex.equipo,
+                    ex.series, ex.reps, ex.carga || "", ex.pausa, ex.video || ""
+                ]);
+            });
+            const json = JSON.stringify(compact);
             return btoa(encodeURIComponent(json).replace(/%([0-9A-F]{2})/g, (match, p1) => String.fromCharCode('0x' + p1)));
         }
 
         function decodeData(str) {
             const json = decodeURIComponent(atob(str).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
-            return JSON.parse(json);
+            const parsed = JSON.parse(json);
+            if (parsed.s) {
+                const full = { atleta: parsed.a || "ATLETA", objetivo: parsed.o || "PERFORMANCE", sesiones: { 1:[], 2:[], 3:[], 4:[], 5:[] } };
+                Object.keys(parsed.s).forEach(k => {
+                    full.sesiones[k] = parsed.s[k].map(arr => ({
+                        id: arr[0],
+                        nombre: arr[1],
+                        zona: arr[2],
+                        grupo: arr[3],
+                        tipo: arr[4],
+                        nivel: arr[5],
+                        equipo: arr[6],
+                        series: arr[7],
+                        reps: arr[8],
+                        carga: arr[9],
+                        pausa: arr[10],
+                        video: arr[11] || "",
+                        rpe: ""
+                    }));
+                });
+                return full;
+            }
+            return parsed;
+        }
+
+        function initCatalogUI() {
+            const fillSelect = (id, items, defaultLabel) => {
+                const sel = document.getElementById(id);
+                sel.innerHTML = `<option value="">${defaultLabel}</option>` +
+                    items.map(val => `<option value="${val}">${val}</option>`).join('');
+            };
+            const fillDatalist = (id, items) => {
+                document.getElementById(id).innerHTML = items.map(val => `<option value="${val}">`).join('');
+            };
+
+            fillSelect('filter-zona', MASTER_DB.z, 'Zona del Cuerpo (Todas)');
+            fillSelect('filter-grupo', MASTER_DB.g, 'Grupo Muscular Principal (Todos)');
+            fillSelect('filter-tipo', MASTER_DB.t, 'Tipo de Ejercicio (Todos)');
+            fillSelect('filter-nivel', MASTER_DB.n, 'Nivel de Complejidad (Todos)');
+            fillSelect('filter-equipo', MASTER_DB.e, 'Equipamiento Requerido (Todos)');
+
+            fillDatalist('dl-zonas', MASTER_DB.z);
+            fillDatalist('dl-grupos', MASTER_DB.g);
+            fillDatalist('dl-tipos', MASTER_DB.t);
+            fillDatalist('dl-niveles', MASTER_DB.n);
+            fillDatalist('dl-equipos', MASTER_DB.e);
+
+            filterCatalog();
+        }
+
+        function onZonaFilterChange() {
+            const zonaVal = document.getElementById('filter-zona').value;
+            const filteredByZona = zonaVal ? CATALOG.filter(c => c.zona === zonaVal) : CATALOG;
+            
+            const gruposDisponibles = [...new Set(filteredByZona.map(c => c.grupo))].sort();
+            const tiposDisponibles = [...new Set(filteredByZona.map(c => c.tipo))].sort();
+            const equiposDisponibles = [...new Set(filteredByZona.map(c => c.equipo))].sort();
+
+            const updateSelectPreserve = (id, list, label) => {
+                const sel = document.getElementById(id);
+                const prev = sel.value;
+                sel.innerHTML = `<option value="">${label}</option>` + list.map(v => `<option value="${v}">${v}</option>`).join('');
+                if (list.includes(prev)) sel.value = prev;
+            };
+
+            updateSelectPreserve('filter-grupo', gruposDisponibles, 'Grupo Muscular Principal (Todos)');
+            updateSelectPreserve('filter-tipo', tiposDisponibles, 'Tipo de Ejercicio (Todos)');
+            updateSelectPreserve('filter-equipo', equiposDisponibles, 'Equipamiento Requerido (Todos)');
+
+            filterCatalog();
+        }
+
+        function resetCatalogFilters() {
+            document.getElementById('filter-nombre').value = '';
+            document.getElementById('filter-zona').value = '';
+            onZonaFilterChange();
+            document.getElementById('filter-grupo').value = '';
+            document.getElementById('filter-tipo').value = '';
+            document.getElementById('filter-nivel').value = '';
+            document.getElementById('filter-equipo').value = '';
+            filterCatalog();
+        }
+
+        function filterCatalog() {
+            const q = document.getElementById('filter-nombre').value.toLowerCase().trim();
+            const fZona = document.getElementById('filter-zona').value;
+            const fGrupo = document.getElementById('filter-grupo').value;
+            const fTipo = document.getElementById('filter-tipo').value;
+            const fNivel = document.getElementById('filter-nivel').value;
+            const fEquipo = document.getElementById('filter-equipo').value;
+
+            const results = CATALOG.filter(item => {
+                if (q && !item.nombre.toLowerCase().includes(q)) return false;
+                if (fZona && item.zona !== fZona) return false;
+                if (fGrupo && item.grupo !== fGrupo) return false;
+                if (fTipo && item.tipo !== fTipo) return false;
+                if (fNivel && item.nivel !== fNivel) return false;
+                if (fEquipo && item.equipo !== fEquipo) return false;
+                return true;
+            });
+
+            document.getElementById('catalog-count').innerText = `Mostrando ${results.length} de ${CATALOG.length} ejercicios`;
+            
+            const tbody = document.getElementById('catalog-tbody');
+            const slice = results.slice(0, 80); // Render rápido en pantalla
+
+            if (slice.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-stone-400 font-bold italic">No se encontraron coincidencias. Puedes escribir el ejercicio manualmente abajo.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = slice.map(item => `
+                <tr class="hover:bg-orange-50/70 transition-colors cursor-pointer" onclick="selectCatalogExercise(${item.idx})">
+                    <td class="py-2 px-3 font-black text-stone-900">${item.nombre}</td>
+                    <td class="py-2 px-3"><span class="bg-stone-100 text-stone-700 px-2 py-0.5 rounded font-bold text-[11px]">${item.zona}</span></td>
+                    <td class="py-2 px-3 font-semibold text-stone-700">${item.grupo}</td>
+                    <td class="py-2 px-3 text-stone-600">${item.tipo}</td>
+                    <td class="py-2 px-3"><span class="text-orange-600 font-bold text-[11px]">${item.nivel}</span></td>
+                    <td class="py-2 px-3 text-stone-500">${item.equipo}</td>
+                    <td class="py-2 px-3 text-center">
+                        <button type="button" class="bg-black hover:bg-orange-600 text-white text-[10px] font-black uppercase italic px-2.5 py-1 rounded transition-colors">
+                            Elegir
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function selectCatalogExercise(idx) {
+            const item = CATALOG[idx];
+            if (!item) return;
+            document.getElementById('ex-nombre').value = item.nombre;
+            document.getElementById('ex-zona').value = item.zona;
+            document.getElementById('ex-grupo').value = item.grupo;
+            document.getElementById('ex-tipo').value = item.tipo;
+            document.getElementById('ex-nivel').value = item.nivel;
+            document.getElementById('ex-equipo').value = item.equipo;
+
+            const formWrapper = document.getElementById('form-wrapper');
+            formWrapper.classList.add('ring-2', 'ring-orange-500');
+            setTimeout(() => formWrapper.classList.remove('ring-2', 'ring-orange-500'), 700);
+            document.getElementById('ex-series').focus();
         }
 
         function initDashboard() {
             setWeekRange();
             initChart();
+            initCatalogUI();
             loadState();
             renderWorkout();
         }
@@ -249,7 +514,6 @@
                     appData = shared;
                     isAthleteMode = true;
                     
-                    // Recuperar modificaciones locales del atleta (RPE y Carga modificada)
                     const savedProgress = localStorage.getItem('athlete_progress_' + hash.slice(0, 25));
                     if (savedProgress) {
                         const progressMap = JSON.parse(savedProgress);
@@ -266,7 +530,7 @@
                     console.error("Error leyendo enlace", e);
                 }
             } else {
-                const localDraft = localStorage.getItem('coach_draft_v2');
+                const localDraft = localStorage.getItem('coach_draft_v3');
                 if (localDraft) appData = JSON.parse(localDraft);
             }
 
@@ -280,14 +544,17 @@
             const btnMode = document.getElementById('btn-mode');
             const inputAtleta = document.getElementById('input-atleta');
             const inputObj = document.getElementById('input-objetivo');
+            const thActions = document.getElementById('th-actions');
 
             if (isAthleteMode) {
                 builder.style.display = 'none';
+                thActions.style.display = 'none';
                 btnMode.innerText = 'Vista: Atleta (Editar)';
                 inputAtleta.readOnly = true;
                 inputObj.readOnly = true;
             } else {
                 builder.style.display = 'block';
+                thActions.style.display = '';
                 btnMode.innerText = 'Vista: Editor';
                 inputAtleta.readOnly = false;
                 inputObj.readOnly = false;
@@ -310,17 +577,20 @@
         function saveExerciseForm(e) {
             e.preventDefault();
             const payload = {
-                nombre: document.getElementById('ex-nombre').value,
-                grupo: document.getElementById('ex-grupo').value,
-                cat: document.getElementById('ex-cat').value,
-                series: document.getElementById('ex-series').value,
-                reps: document.getElementById('ex-reps').value,
-                carga: document.getElementById('ex-carga').value || '-',
-                pausa: document.getElementById('ex-pausa').value
+                nombre: document.getElementById('ex-nombre').value.trim(),
+                zona: document.getElementById('ex-zona').value.trim(),
+                grupo: document.getElementById('ex-grupo').value.trim(),
+                tipo: document.getElementById('ex-tipo').value.trim(),
+                nivel: document.getElementById('ex-nivel').value.trim(),
+                equipo: document.getElementById('ex-equipo').value.trim(),
+                series: document.getElementById('ex-series').value.trim(),
+                reps: document.getElementById('ex-reps').value.trim(),
+                carga: document.getElementById('ex-carga').value.trim() || '-',
+                pausa: document.getElementById('ex-pausa').value.trim(),
+                video: document.getElementById('ex-video').value.trim()
             };
 
             if (editingExerciseId) {
-                // Actualizar ejercicio existente
                 const index = appData.sesiones[currentSession].findIndex(ex => ex.id === editingExerciseId);
                 if (index !== -1) {
                     appData.sesiones[currentSession][index] = {
@@ -330,7 +600,6 @@
                 }
                 cancelEdit();
             } else {
-                // Crear nuevo ejercicio
                 appData.sesiones[currentSession].push({
                     id: Date.now(),
                     ...payload,
@@ -348,23 +617,25 @@
             if (!ex) return;
 
             editingExerciseId = id;
-            document.getElementById('ex-grupo').value = ex.grupo;
-            updateExerciseSuggestions();
             document.getElementById('ex-nombre').value = ex.nombre;
-            document.getElementById('ex-cat').value = ex.cat;
+            document.getElementById('ex-zona').value = ex.zona;
+            document.getElementById('ex-grupo').value = ex.grupo;
+            document.getElementById('ex-tipo').value = ex.tipo;
+            document.getElementById('ex-nivel').value = ex.nivel;
+            document.getElementById('ex-equipo').value = ex.equipo;
             document.getElementById('ex-series').value = ex.series;
             document.getElementById('ex-reps').value = ex.reps;
             document.getElementById('ex-carga').value = ex.carga === '-' ? '' : ex.carga;
             document.getElementById('ex-pausa').value = ex.pausa;
+            document.getElementById('ex-video').value = ex.video || '';
 
-            // Cambiar estética del formulario a modo edición
-            const panel = document.getElementById('builder-panel');
+            const panel = document.getElementById('form-wrapper');
             panel.classList.replace('bg-stone-100', 'bg-orange-50');
             panel.classList.replace('border-stone-300', 'border-orange-400');
             document.getElementById('form-title').innerText = `✎ Editando: ${ex.nombre}`;
             document.getElementById('btn-cancel-edit').classList.remove('hidden');
             const submitBtn = document.getElementById('btn-submit-ex');
-            submitBtn.innerText = '✓';
+            submitBtn.innerText = '✓ Guardar';
             submitBtn.classList.replace('bg-black', 'bg-orange-600');
             
             panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -372,16 +643,16 @@
 
         function cancelEdit() {
             editingExerciseId = null;
-            const form = document.querySelector('#builder-panel form');
+            const form = document.querySelector('#form-wrapper form');
             if (form) form.reset();
 
-            const panel = document.getElementById('builder-panel');
+            const panel = document.getElementById('form-wrapper');
             panel.classList.replace('bg-orange-50', 'bg-stone-100');
             panel.classList.replace('border-orange-400', 'border-stone-300');
-            document.getElementById('form-title').innerHTML = `+ Agregar Ejercicio a Sesión #0<span id="form-session-lbl">${currentSession}</span>`;
+            document.getElementById('form-title').innerHTML = `+ Prescribir Ejercicio en Sesión #0<span id="form-session-lbl">${currentSession}</span> (Selecciona arriba o escribe uno adicional)`;
             document.getElementById('btn-cancel-edit').classList.add('hidden');
             const submitBtn = document.getElementById('btn-submit-ex');
-            submitBtn.innerText = '+';
+            submitBtn.innerText = '+ Agregar';
             submitBtn.classList.replace('bg-orange-600', 'bg-black');
         }
 
@@ -402,7 +673,7 @@
         }
 
         function saveDraft() {
-            localStorage.setItem('coach_draft_v2', JSON.stringify(appData));
+            localStorage.setItem('coach_draft_v3', JSON.stringify(appData));
             
             const hash = window.location.hash.substring(1);
             if (hash) {
@@ -436,31 +707,207 @@
             });
         }
 
-        // Exportar semana completa a CSV (Excel / Google Sheets)
         function exportToCSV() {
-            let csvContent = "\uFEFF"; // BOM para que Excel lea bien tildes y ñ
-            csvContent += `Atleta:,${appData.atleta},Objetivo:,${appData.objetivo},Rango:,${document.getElementById('rango-semana').innerText}\n\n`;
-            csvContent += "Sesion,Grupo Muscular,Ejercicio,Categoria,Series,Repeticiones,Carga (Kg/%),Pausa,RPE Registrado\n";
+            let csvContent = "﻿";
+            csvContent += `Atleta:,${appData.atleta},Objetivo:,${appData.objetivo},Rango:,${document.getElementById('rango-semana').innerText}
+
+`;
+            csvContent += "Sesion,Nombre del Ejercicio,Zona del Cuerpo,Grupo Muscular Principal,Tipo de Ejercicio,Nivel de Complejidad,Equipamiento Requerido,Series,Repeticiones,Carga (Kg/%),Descanso,RPE Registrado,Video YouTube
+";
 
             Object.keys(appData.sesiones).forEach(sesionNum => {
                 const ejercicios = appData.sesiones[sesionNum];
                 ejercicios.forEach(ex => {
                     const row = [
                         `S${sesionNum}`,
-                        `"${ex.grupo}"`,
                         `"${ex.nombre}"`,
-                        `"${ex.cat}"`,
+                        `"${ex.zona}"`,
+                        `"${ex.grupo}"`,
+                        `"${ex.tipo}"`,
+                        `"${ex.nivel}"`,
+                        `"${ex.equipo}"`,
                         `"${ex.series}"`,
                         `"${ex.reps}"`,
                         `"${ex.carga || '-'}"`,
                         `"${ex.pausa}"`,
-                        ex.rpe || ""
+                        ex.rpe || "",
+                        `"${ex.video || ''}"`
                     ].join(",");
-                    csvContent += row + "\n";
+                    csvContent += row + "
+";
                 });
             });
 
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement("a");
-            link.set
+            link.setAttribute("href", url);
+            link.setAttribute("download", `Planificacion_${appData.atleta.replace(/\s+/g, '_')}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Extraer ID de YouTube de cualquier formato de enlace
+        function extractYouTubeId(url) {
+            if (!url) return null;
+            const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+            const match = url.match(regExp);
+            return match ? match[1] : null;
+        }
+
+        function openVideoModal(url, title) {
+            const videoId = extractYouTubeId(url);
+            document.getElementById('video-modal-title').innerText = title;
+            document.getElementById('video-external-link').href = url;
+            
+            if (videoId) {
+                document.getElementById('youtube-iframe').src = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
+                const modal = document.getElementById('video-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                window.open(url, '_blank', 'noopener,noreferrer');
+            }
+        }
+
+        function closeVideoModal() {
+            const modal = document.getElementById('video-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('youtube-iframe').src = '';
+        }
+
+        function renderWorkout() {
+            const tbody = document.getElementById('workout-tbody');
+            const list = appData.sesiones[currentSession] || [];
+            const colSpan = isAthleteMode ? 11 : 12;
+
+            if (list.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="${colSpan}" class="py-14 text-center font-black italic text-stone-300 uppercase tracking-widest text-base">
+                            Sesión #0${currentSession} sin ejercicios asignados
+                        </td>
+                    </tr>`;
+                updateChartAndAvg();
+                return;
+            }
+
+            tbody.innerHTML = list.map(item => `
+                <tr class="hover:bg-stone-50 transition-colors ${editingExerciseId === item.id ? 'bg-orange-50/60' : ''}">
+                    <td class="py-3.5 px-4">
+                        <div class="font-black italic text-stone-900 text-sm leading-snug">${item.nombre}</div>
+                        ${item.video ? `
+                            <button type="button" onclick="openVideoModal('${item.video.replace(/'/g, "\'")}', '${item.nombre.replace(/'/g, "\'")}')" 
+                                    class="mt-1 inline-flex items-center gap-1 bg-red-600 hover:bg-red-700 text-white text-[9px] font-black uppercase italic px-2 py-0.5 rounded shadow-sm transition-colors">
+                                ▶ Ver Video
+                            </button>
+                        ` : ''}
+                    </td>
+                    <td class="py-3.5 px-3">
+                        <span class="bg-stone-100 text-stone-800 px-2 py-1 rounded font-bold text-[11px] whitespace-nowrap">${item.zona}</span>
+                    </td>
+                    <td class="py-3.5 px-3 font-bold text-stone-700">${item.grupo}</td>
+                    <td class="py-3.5 px-3 font-semibold text-stone-600">${item.tipo}</td>
+                    <td class="py-3.5 px-3">
+                        <span class="text-orange-600 font-black uppercase text-[11px] whitespace-nowrap">${item.nivel}</span>
+                    </td>
+                    <td class="py-3.5 px-3 text-stone-600 font-medium">${item.equipo}</td>
+                    <td class="py-3.5 px-2 text-center font-black italic text-base text-stone-900 bg-stone-50/60">${item.series}</td>
+                    <td class="py-3.5 px-2 text-center font-black italic text-base text-stone-900 bg-stone-50/60">${item.reps}</td>
+                    <td class="py-3.5 px-2 text-center bg-stone-50/60">
+                        <input type="text" value="${item.carga || ''}" 
+                               oninput="updateFieldLive(${item.id}, 'carga', this.value)"
+                               class="load-input" placeholder="-">
+                    </td>
+                    <td class="py-3.5 px-2 text-center font-black italic text-base text-stone-900 bg-stone-50/60">${item.pausa}</td>
+                    <td class="py-3.5 px-3 text-center bg-orange-50/40">
+                        <input type="number" min="1" max="10" value="${item.rpe}" 
+                               oninput="updateFieldLive(${item.id}, 'rpe', this.value)"
+                               class="rpe-input" placeholder="-">
+                    </td>
+                    ${!isAthleteMode ? `
+                        <td class="py-3.5 px-2 text-center">
+                            <div class="flex items-center justify-center gap-2">
+                                <button onclick="startEditExercise(${item.id})" class="text-stone-400 hover:text-orange-600 font-black text-sm" title="Editar">✎</button>
+                                <button onclick="deleteExercise(${item.id})" class="text-stone-300 hover:text-red-500 font-black text-sm" title="Eliminar">✕</button>
+                            </div>
+                        </td>
+                    ` : ''}
+                </tr>
+            `).join('');
+
+            updateChartAndAvg();
+        }
+
+        function updateChartAndAvg() {
+            const list = appData.sesiones[currentSession] || [];
+            const valid = list.filter(d => parseFloat(d.rpe) > 0);
+            
+            const avg = valid.length 
+                ? (valid.reduce((acc, cur) => acc + parseFloat(cur.rpe), 0) / valid.length).toFixed(1) 
+                : "0.0";
+            
+            document.getElementById('weekly-avg').innerText = avg;
+            
+            performanceChart.data.labels = valid.map(d => d.nombre.substring(0, 14));
+            performanceChart.data.datasets[0].data = valid.map(d => parseFloat(d.rpe));
+            performanceChart.update();
+        }
+
+        function changeSession(num) {
+            if (editingExerciseId) cancelEdit();
+            currentSession = num;
+            document.getElementById('sesion-num').innerText = `#0${num}`;
+            const lbl = document.getElementById('form-session-lbl');
+            if (lbl) lbl.innerText = num;
+            
+            document.querySelectorAll('.day-btn').forEach((btn, idx) => {
+                btn.classList.toggle('active', (idx + 1) === num);
+            });
+            
+            renderWorkout();
+        }
+
+        function setWeekRange() {
+            const hoy = new Date();
+            const diaSemana = hoy.getDay(); 
+            const diff = hoy.getDate() - diaSemana + (diaSemana === 0 ? -6 : 1); 
+            const lunes = new Date(hoy.setDate(diff));
+            const domingo = new Date(lunes);
+            domingo.setDate(lunes.getDate() + 6);
+            const opt = { day: 'numeric', month: 'short' };
+            document.getElementById('rango-semana').innerText = `Semana: ${lunes.toLocaleDateString('es-ES', opt)} — ${domingo.toLocaleDateString('es-ES', opt)}`;
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('mainChart').getContext('2d');
+            performanceChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'RPE',
+                        data: [],
+                        borderColor: '#ea580c',
+                        backgroundColor: 'rgba(234, 88, 12, 0.1)',
+                        borderWidth: 4, fill: true, tension: 0.4, pointBackgroundColor: '#000', pointRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { 
+                        y: { beginAtZero: true, max: 10, ticks: { font: { weight: 'bold' } } },
+                        x: { grid: { display: false }, ticks: { font: { weight: 'bold', size: 10 } } }
+                    }
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', initDashboard);
+    </script>
+</body>
+</html>
