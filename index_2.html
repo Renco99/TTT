@@ -49,7 +49,7 @@
         <header class="flex flex-col lg:flex-row lg:items-end justify-between mb-6 border-b-2 pb-6 border-stone-200 gap-4">
             <div class="space-y-1">
                 <div class="flex items-center gap-2">
-                    <input type="text" id="input-atleta" value="KENAI" onchange="updateMeta()" 
+                    <input type="text" id="input-atleta" value="BENTZON" onchange="updateMeta()" 
                            class="bg-black text-white text-[10px] font-black px-2.5 py-0.5 rounded italic uppercase w-36 focus:outline-none focus:ring-2 focus:ring-orange-500">
                     <input type="text" id="input-objetivo" value="PERFORMANCE" onchange="updateMeta()" 
                            class="text-orange-600 bg-transparent font-black text-[10px] uppercase tracking-widest italic w-40 focus:outline-none">
@@ -286,7 +286,7 @@
     </div>
 
     <script>
-        // PIN de acceso para activar la Vista: Editor desde la vista del atleta (cuando no está bloqueado por enlace de atleta)
+        // PIN de acceso para activar la Vista: Editor (al cargar sin enlace de atleta o al cambiar desde vista atleta)
         const COACH_PIN = "2026";
         let isAthleteLinkLocked = false;
 
@@ -338,10 +338,8 @@
                     row.push(current.trim());
                     current = "";
                 } else if ((char === "
-" || char === "
-") && !inQuotes) {
-                    if (char === "
-" && nextChar === "
+" || char === "") && !inQuotes) {
+                    if (char === "" && nextChar === "
 ") i++;
                     row.push(current.trim());
                     if (row.some(cell => cell !== "")) rows.push(row);
@@ -696,6 +694,16 @@
             await syncFromSheet(false);
         }
 
+        function verifyCoachPin(promptMessage = "Ingresa el PIN de entrenador para acceder a la Vista: Editor:") {
+            const enteredPin = prompt(promptMessage);
+            if (enteredPin === null) return false;
+            if (enteredPin.trim() !== COACH_PIN) {
+                alert("PIN incorrecto. Se mantendrá la Vista: Atleta.");
+                return false;
+            }
+            return true;
+        }
+
         function loadState() {
             isAthleteLinkLocked = false;
             const hash = window.location.hash.substring(1);
@@ -721,6 +729,7 @@
                 } catch (e) {
                     console.error("Error leyendo enlace", e);
                     isAthleteLinkLocked = false;
+                    isAthleteMode = !verifyCoachPin("El enlace llegó incompleto. Ingresa el PIN de entrenador para editar o cancela para ver en modo atleta:");
                     showLinkAlert("El enlace abrió incompleto o se cortó al enviarlo (por ejemplo, tras el símbolo '#'). Pide o reenvía el enlace completo.");
                 }
             } else {
@@ -734,6 +743,8 @@
                         if (appData.atleta === "NICO TAPIA") appData.atleta = "BENTZON";
                     }
                 }
+                const unlockedOnLoad = verifyCoachPin("Ingresa el PIN de entrenador para abrir el modo editor (cancela para entrar en vista atleta):");
+                isAthleteMode = !unlockedOnLoad;
             }
 
             document.getElementById('input-atleta').value = appData.atleta;
@@ -774,10 +785,7 @@
             if (isAthleteLinkLocked) return;
 
             if (isAthleteMode) {
-                const enteredPin = prompt("Ingresa el PIN de entrenador para activar la Vista: Editor:");
-                if (enteredPin === null) return;
-                if (enteredPin.trim() !== COACH_PIN) {
-                    alert("PIN incorrecto. Solo el entrenador autorizado puede editar.");
+                if (!verifyCoachPin("Ingresa el PIN de entrenador para activar la Vista: Editor:")) {
                     return;
                 }
             }
