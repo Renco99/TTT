@@ -286,10 +286,6 @@
     </div>
 
     <script>
-        // PIN de acceso para activar la Vista: Editor (al cargar sin enlace de atleta o al cambiar desde vista atleta)
-        const COACH_PIN = "2026";
-        let isAthleteLinkLocked = false;
-
         const MASTER_SHEET_ID = "1fIXlKcX2OCFhqu5f5FCccEypfv_dXaW-ytGSRWiaKVo";
         const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${MASTER_SHEET_ID}/export?format=csv&gid=0`;
         const SHEET_GVIZ_CSV_URL = `https://docs.google.com/spreadsheets/d/${MASTER_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=EJERCICIOS`;
@@ -337,12 +333,8 @@
                 } else if (char === "," && !inQuotes) {
                     row.push(current.trim());
                     current = "";
-                } else if ((char === "
-" || char === "
-") && !inQuotes) {
-                    if (char === "
-" && nextChar === "
-") i++;
+                } else if ((char === "\n" || char === "\r") && !inQuotes) {
+                    if (char === "\r" && nextChar === "\n") i++;
                     row.push(current.trim());
                     if (row.some(cell => cell !== "")) rows.push(row);
                     row = [];
@@ -363,7 +355,7 @@
             return header
                 .toLowerCase()
                 .normalize("NFD")
-                .replace(/[̀-ͯ]/g, "")
+                .replace(/[\u0300-\u036f]/g, "")
                 .replace(/[^a-z0-9]+/g, "_")
                 .replace(/^_|_$/g, "");
         }
@@ -696,25 +688,13 @@
             await syncFromSheet(false);
         }
 
-        function verifyCoachPin(promptMessage = "Ingresa el PIN de entrenador para acceder a la Vista: Editor:") {
-            const enteredPin = prompt(promptMessage);
-            if (enteredPin === null) return false;
-            if (enteredPin.trim() !== COACH_PIN) {
-                alert("PIN incorrecto. Se mantendrá la Vista: Atleta.");
-                return false;
-            }
-            return true;
-        }
-
         function loadState() {
-            isAthleteLinkLocked = false;
             const hash = window.location.hash.substring(1);
             if (hash) {
                 try {
                     const shared = decodeData(hash);
                     appData = shared;
                     isAthleteMode = true;
-                    isAthleteLinkLocked = true;
                     
                     const savedProgress = localStorage.getItem('athlete_progress_' + hash.slice(0, 25));
                     if (savedProgress) {
@@ -730,8 +710,6 @@
                     }
                 } catch (e) {
                     console.error("Error leyendo enlace", e);
-                    isAthleteLinkLocked = false;
-                    isAthleteMode = !verifyCoachPin("El enlace llegó incompleto. Ingresa el PIN de entrenador para editar o cancela para ver en modo atleta:");
                     showLinkAlert("El enlace abrió incompleto o se cortó al enviarlo (por ejemplo, tras el símbolo '#'). Pide o reenvía el enlace completo.");
                 }
             } else {
@@ -745,8 +723,6 @@
                         if (appData.atleta === "NICO TAPIA") appData.atleta = "BENTZON";
                     }
                 }
-                const unlockedOnLoad = verifyCoachPin("Ingresa el PIN de entrenador para abrir el modo editor (cancela para entrar en vista atleta):");
-                isAthleteMode = !unlockedOnLoad;
             }
 
             document.getElementById('input-atleta').value = appData.atleta;
@@ -760,12 +736,6 @@
             const inputAtleta = document.getElementById('input-atleta');
             const inputObj = document.getElementById('input-objetivo');
             const thActions = document.getElementById('th-actions');
-
-            if (isAthleteLinkLocked) {
-                btnMode.style.display = 'none';
-            } else {
-                btnMode.style.display = '';
-            }
 
             if (isAthleteMode) {
                 builder.style.display = 'none';
@@ -784,14 +754,6 @@
         }
 
         function toggleEditMode() {
-            if (isAthleteLinkLocked) return;
-
-            if (isAthleteMode) {
-                if (!verifyCoachPin("Ingresa el PIN de entrenador para activar la Vista: Editor:")) {
-                    return;
-                }
-            }
-
             isAthleteMode = !isAthleteMode;
             cancelEdit();
             applyModeUI();
@@ -937,12 +899,9 @@
         }
 
         function exportToCSV() {
-            let csvContent = "﻿";
-            csvContent += `Atleta:,${appData.atleta},Objetivo:,${appData.objetivo},Rango:,${document.getElementById('rango-semana').innerText}
-
-`;
-            csvContent += "Sesion,Nombre del Ejercicio,Zona del Cuerpo,Grupo Muscular Principal,Tipo de Ejercicio,Nivel de Complejidad,Equipamiento Requerido,Series,Repeticiones,Carga (Kg/%),Descanso,RPE Registrado,Video YouTube
-";
+            let csvContent = "\uFEFF";
+            csvContent += `Atleta:,${appData.atleta},Objetivo:,${appData.objetivo},Rango:,${document.getElementById('rango-semana').innerText}\n\n`;
+            csvContent += "Sesion,Nombre del Ejercicio,Zona del Cuerpo,Grupo Muscular Principal,Tipo de Ejercicio,Nivel de Complejidad,Equipamiento Requerido,Series,Repeticiones,Carga (Kg/%),Descanso,RPE Registrado,Video YouTube\n";
 
             Object.keys(appData.sesiones).forEach(sesionNum => {
                 const ejercicios = appData.sesiones[sesionNum];
@@ -962,8 +921,7 @@
                         ex.rpe || "",
                         `"${ex.video || ''}"`
                     ].join(",");
-                    csvContent += row + "
-";
+                    csvContent += row + "\n";
                 });
             });
 
@@ -1027,7 +985,7 @@
                     <td class="py-3.5 px-4">
                         <div class="font-black italic text-stone-900 text-sm leading-snug">${item.nombre}</div>
                         ${item.video ? `
-                            <button type="button" onclick="openVideoModal('${item.video.replace(/'/g, "\'")}', '${item.nombre.replace(/'/g, "\'")}')" 
+                            <button type="button" onclick="openVideoModal('${item.video.replace(/'/g, "\\'")}', '${item.nombre.replace(/'/g, "\\'")}')" 
                                     class="mt-1 inline-flex items-center gap-1 bg-red-600 hover:bg-red-700 text-white text-[9px] font-black uppercase italic px-2 py-0.5 rounded shadow-sm transition-colors">
                                 ▶ Ver Video
                             </button>
