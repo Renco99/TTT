@@ -581,15 +581,15 @@
           <pre id="apps-script-snippet" class="text-[10px] font-mono text-neutral-300 overflow-x-auto p-2 bg-[#191919] rounded-lg border border-[#2E2E2E]">function doGet(e) {
   try {
     var params = (e &amp;&amp; e.parameter) || {};
-    var action = String(params.action || "get_plan").trim();
-    var deportista = String(params.deportista || params.athlete || "").trim();
+    var action = String(params.action || &quot;get_plan&quot;).trim();
+    var deportista = String(params.deportista || params.athlete || &quot;&quot;).trim();
 
-    if (action !== "get_plan") {
-      return jsonResponse({ ok: false, error: "Acción GET no soportada: " + action });
+    if (action !== &quot;get_plan&quot;) {
+      return jsonResponse({ ok: false, error: &quot;Acción GET no soportada: &quot; + action });
     }
 
     if (!deportista) {
-      return jsonResponse({ ok: false, error: "Falta el parámetro deportista o athlete" });
+      return jsonResponse({ ok: false, error: &quot;Falta el parámetro deportista o athlete&quot; });
     }
 
     var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -603,7 +603,8 @@
       var sh = allSheets[sIdx];
       var shName = sh.getName();
       var shSlug = normalizeSlug(shName);
-      if (shSlug === "planificaciones" || (shSlug.indexOf("plan") === 0 &amp;&amp; shSlug.indexOf(targetSlug) !== -1)) {
+      var sheetAthletePart = shSlug.replace(/^plan(?:ificaciones)?[-_]*/, &quot;&quot;);
+      if (shSlug === &quot;planificaciones&quot; || sheetAthletePart === targetSlug || shSlug === &quot;plan-&quot; + targetSlug) {
         if (!seenSheetNames[shName]) {
           seenSheetNames[shName] = true;
           candidateSheets.push(sh);
@@ -618,100 +619,102 @@
       var data = planSheet.getDataRange().getValues();
       var headers = data[0].map(function(h) { return normalizeHeader(h); });
 
-      var idxTipo = findColIndex(headers, ["tipo", "tiporegistro"], 1);
-      var idxDep = findColIndex(headers, ["deportista", "atleta", "athlete"], 2);
-      var idxFecha = findColIndex(headers, ["fecha_sesion", "fecha"], 3);
-      var idxTitulo = findColIndex(headers, ["titulo_sesion", "titulo"], 4);
-      var idxBloque = findColIndex(headers, ["bloque"], -1);
-      var idxEjercicio = findColIndex(headers, ["ejercicio", "nombre"], -1);
-      var idxZona = findColIndex(headers, ["zona_del_cuerpo", "zona"], -1);
-      var idxTipoEj = findColIndex(headers, ["tipo_de_ejercicio", "grupo_muscular", "grupo"], -1);
-      var idxEquip = findColIndex(headers, ["equipamiento_requerido", "equipamiento", "material"], -1);
-      var idxSerie = findColIndex(headers, ["serie", "series"], -1);
-      var idxRep = findColIndex(headers, ["repeticion", "repeticiones", "reps"], -1);
-      var idxDescanso = findColIndex(headers, ["descanso"], -1);
-      var idxCarga = findColIndex(headers, ["carga", "cargareal"], -1);
-      var idxRealizado = findColIndex(headers, ["realizado_no_realizado", "realizado"], -1);
-      var idxRpe = findColIndex(headers, ["rpe"], -1);
-      var idxJson = findColIndex(headers, ["detalle_json", "ejercicios_json", "json"], -1);
+      var idxTipo = findColIndex(headers, [&quot;tipo&quot;, &quot;tiporegistro&quot;], 1);
+      var idxDep = findColIndex(headers, [&quot;deportista&quot;, &quot;atleta&quot;, &quot;athlete&quot;], 2);
+      var idxFecha = findColIndex(headers, [&quot;fecha_sesion&quot;, &quot;fecha&quot;], 3);
+      var idxTitulo = findColIndex(headers, [&quot;titulo_sesion&quot;, &quot;titulo&quot;], 4);
+      var idxBloque = findColIndex(headers, [&quot;bloque&quot;], -1);
+      var idxEjercicio = findColIndex(headers, [&quot;ejercicio&quot;, &quot;nombre&quot;], -1);
+      var idxZona = findColIndex(headers, [&quot;zona_del_cuerpo&quot;, &quot;zona&quot;], -1);
+      var idxTipoEj = findColIndex(headers, [&quot;tipo_de_ejercicio&quot;, &quot;grupo_muscular&quot;, &quot;grupo&quot;], -1);
+      var idxEquip = findColIndex(headers, [&quot;equipamiento_requerido&quot;, &quot;equipamiento&quot;, &quot;material&quot;], -1);
+      var idxSerie = findColIndex(headers, [&quot;serie&quot;, &quot;series&quot;], -1);
+      var idxRep = findColIndex(headers, [&quot;repeticion&quot;, &quot;repeticiones&quot;, &quot;reps&quot;], -1);
+      var idxDescanso = findColIndex(headers, [&quot;descanso&quot;], -1);
+      var idxCarga = findColIndex(headers, [&quot;carga&quot;, &quot;cargareal&quot;], -1);
+      var idxRealizado = findColIndex(headers, [&quot;realizado_no_realizado&quot;, &quot;realizado&quot;], -1);
+      var idxRpe = findColIndex(headers, [&quot;rpe&quot;], -1);
+      var idxJson = findColIndex(headers, [&quot;detalle_json&quot;, &quot;ejercicios_json&quot;, &quot;json&quot;], -1);
 
-      var isDedicatedAthleteSheet = (normalizeSlug(planSheet.getName()) !== "planificaciones");
+      var isDedicatedAthleteSheet = (normalizeSlug(planSheet.getName()) !== &quot;planificaciones&quot;);
 
       for (var i = 1; i &lt; data.length; i++) {
         var row = data[i];
-        var tipoVal = idxTipo &gt;= 0 ? String(row[idxTipo] || "").trim().toUpperCase() : "PLANIFICACION";
-        var depVal = idxDep &gt;= 0 ? String(row[idxDep] || "").trim() : "";
+        var tipoVal = idxTipo &gt;= 0 ? String(row[idxTipo] || &quot;&quot;).trim().toUpperCase() : &quot;PLANIFICACION&quot;;
+        var depVal = idxDep &gt;= 0 ? String(row[idxDep] || &quot;&quot;).trim() : &quot;&quot;;
+        var depSlug = normalizeSlug(depVal);
         var matchesAthlete = isDedicatedAthleteSheet ||
-                             (depVal &amp;&amp; (normalizeSlug(depVal) === targetSlug || depVal.toLowerCase() === deportista.toLowerCase()));
+                             (depSlug &amp;&amp; depSlug === targetSlug) ||
+                             (depVal &amp;&amp; depVal.toLowerCase() === deportista.toLowerCase());
 
         if (!matchesAthlete) continue;
-        if (tipoVal &amp;&amp; tipoVal.indexOf("PLAN") !== 0 &amp;&amp; tipoVal !== "SESION") continue;
+        if (tipoVal &amp;&amp; tipoVal.indexOf(&quot;PLAN&quot;) !== 0 &amp;&amp; tipoVal !== &quot;SESION&quot;) continue;
 
-        var fechaSesion = formatDateValue(idxFecha &gt;= 0 ? row[idxFecha] : "");
-        var tituloSesion = String((idxTitulo &gt;= 0 ? row[idxTitulo] : "") || ("Sesión " + fechaSesion)).trim();
-        var key = (fechaSesion || "sin-fecha") + "__" + tituloSesion;
+        var fechaSesion = formatDateValue(idxFecha &gt;= 0 ? row[idxFecha] : &quot;&quot;);
+        var tituloSesion = String((idxTitulo &gt;= 0 ? row[idxTitulo] : &quot;&quot;) || (&quot;Sesión &quot; + fechaSesion)).trim();
+        var key = (fechaSesion || &quot;sin-fecha&quot;) + &quot;__&quot; + tituloSesion;
 
         if (!sesionesMap[key]) {
           sesionesMap[key] = {
             fecha: fechaSesion,
             titulo: tituloSesion,
-            notas: "",
+            notas: &quot;&quot;,
             published: true,
             updatedAt: formatDateValue(row[0]) || new Date().toISOString(),
             ejercicios: []
           };
         }
 
-        var nombreEj = idxEjercicio &gt;= 0 ? String(row[idxEjercicio] || "").trim() : "";
+        var nombreEj = idxEjercicio &gt;= 0 ? String(row[idxEjercicio] || &quot;&quot;).trim() : &quot;&quot;;
         if (nombreEj) {
-          var bloqueVal = idxBloque &gt;= 0 ? String(row[idxBloque] || "A").trim() : "A";
-          var realizadoRaw = idxRealizado &gt;= 0 ? String(row[idxRealizado] || "").trim().toLowerCase() : "";
-          var isDone = (realizadoRaw === "realizado" || realizadoRaw === "true" || realizadoRaw === "si" || realizadoRaw === "sí" || realizadoRaw === "1" || realizadoRaw === "✓");
+          var bloqueVal = idxBloque &gt;= 0 ? String(row[idxBloque] || &quot;A&quot;).trim() : &quot;A&quot;;
+          var realizadoRaw = idxRealizado &gt;= 0 ? String(row[idxRealizado] || &quot;&quot;).trim().toLowerCase() : &quot;&quot;;
+          var isDone = (realizadoRaw === &quot;realizado&quot; || realizadoRaw === &quot;true&quot; || realizadoRaw === &quot;si&quot; || realizadoRaw === &quot;sí&quot; || realizadoRaw === &quot;1&quot; || realizadoRaw === &quot;✓&quot;);
 
           sesionesMap[key].ejercicios.push({
-            uid: "row-" + cIdx + "-" + i + "-" + sesionesMap[key].ejercicios.length,
-            type: "exercise",
-            bloque: bloqueVal || "A",
+            uid: &quot;row-&quot; + cIdx + &quot;-&quot; + i + &quot;-&quot; + sesionesMap[key].ejercicios.length,
+            type: &quot;exercise&quot;,
+            bloque: bloqueVal || &quot;A&quot;,
             nombre: nombreEj,
-            zona: idxZona &gt;= 0 ? String(row[idxZona] || "Full Body").trim() : "Full Body",
-            grupo: idxTipoEj &gt;= 0 ? String(row[idxTipoEj] || "General").trim() : "General",
-            equipamiento: idxEquip &gt;= 0 ? String(row[idxEquip] || "Libre").trim() : "Libre",
-            materialReal: idxEquip &gt;= 0 ? String(row[idxEquip] || "Libre").trim() : "Libre",
-            series: idxSerie &gt;= 0 ? String(row[idxSerie] || "3").trim() : "3",
-            reps: idxRep &gt;= 0 ? String(row[idxRep] || "10").trim() : "10",
-            descanso: idxDescanso &gt;= 0 ? String(row[idxDescanso] || "75s").trim() : "75s",
-            carga: idxCarga &gt;= 0 ? String(row[idxCarga] || "A definir").trim() : "A definir",
-            cargaReal: idxCarga &gt;= 0 ? String(row[idxCarga] || "A definir").trim() : "A definir",
+            zona: idxZona &gt;= 0 ? String(row[idxZona] || &quot;Full Body&quot;).trim() : &quot;Full Body&quot;,
+            grupo: idxTipoEj &gt;= 0 ? String(row[idxTipoEj] || &quot;General&quot;).trim() : &quot;General&quot;,
+            equipamiento: idxEquip &gt;= 0 ? String(row[idxEquip] || &quot;Libre&quot;).trim() : &quot;Libre&quot;,
+            materialReal: idxEquip &gt;= 0 ? String(row[idxEquip] || &quot;Libre&quot;).trim() : &quot;Libre&quot;,
+            series: idxSerie &gt;= 0 ? String(row[idxSerie] || &quot;3&quot;).trim() : &quot;3&quot;,
+            reps: idxRep &gt;= 0 ? String(row[idxRep] || &quot;10&quot;).trim() : &quot;10&quot;,
+            descanso: idxDescanso &gt;= 0 ? String(row[idxDescanso] || &quot;75s&quot;).trim() : &quot;75s&quot;,
+            carga: idxCarga &gt;= 0 ? String(row[idxCarga] || &quot;A definir&quot;).trim() : &quot;A definir&quot;,
+            cargaReal: idxCarga &gt;= 0 ? String(row[idxCarga] || &quot;A definir&quot;).trim() : &quot;A definir&quot;,
             realizado: isDone,
-            rpe: idxRpe &gt;= 0 &amp;&amp; row[idxRpe] !== "" ? Number(row[idxRpe]) : 8
+            rpe: idxRpe &gt;= 0 &amp;&amp; row[idxRpe] !== &quot;&quot; ? Number(row[idxRpe]) : 8
           });
         } else if (idxJson &gt;= 0 &amp;&amp; row[idxJson]) {
           try {
-            var parsedList = typeof row[idxJson] === "string" ? JSON.parse(row[idxJson]) : row[idxJson];
+            var parsedList = typeof row[idxJson] === &quot;string&quot; ? JSON.parse(row[idxJson]) : row[idxJson];
             if (Array.isArray(parsedList)) {
               parsedList.forEach(function(item) {
-                if (item &amp;&amp; item.type === "block") {
+                if (item &amp;&amp; item.type === &quot;block&quot;) {
                   sesionesMap[key].ejercicios.push(item);
                 } else if (item) {
                   sesionesMap[key].ejercicios.push({
-                    uid: item.uid || ("json-" + i + "-" + sesionesMap[key].ejercicios.length),
-                    type: "exercise",
-                    bloque: item.bloque || "A",
-                    nombre: item.nombre || "",
-                    zona: item.zona || "Full Body",
-                    grupo: item.grupo || "General",
-                    equipamiento: item.equipamiento || "Libre",
-                    materialReal: item.materialReal || item.equipamiento || "Libre",
-                    series: item.series || "3",
-                    reps: item.reps || "10",
-                    descanso: item.descanso || "75s",
-                    carga: item.carga || "A definir",
-                    cargaReal: item.cargaReal || item.carga || "A definir",
+                    uid: item.uid || (&quot;json-&quot; + i + &quot;-&quot; + sesionesMap[key].ejercicios.length),
+                    type: &quot;exercise&quot;,
+                    bloque: item.bloque || &quot;A&quot;,
+                    nombre: item.nombre || &quot;&quot;,
+                    zona: item.zona || &quot;Full Body&quot;,
+                    grupo: item.grupo || &quot;General&quot;,
+                    equipamiento: item.equipamiento || &quot;Libre&quot;,
+                    materialReal: item.materialReal || item.equipamiento || &quot;Libre&quot;,
+                    series: item.series || &quot;3&quot;,
+                    reps: item.reps || &quot;10&quot;,
+                    descanso: item.descanso || &quot;75s&quot;,
+                    carga: item.carga || &quot;A definir&quot;,
+                    cargaReal: item.cargaReal || item.carga || &quot;A definir&quot;,
                     realizado: Boolean(item.realizado),
                     rpe: item.rpe !== undefined ? Number(item.rpe) : 8,
-                    tempo: item.tempo || "",
-                    notas: item.notas || "",
-                    youtube: item.youtube || ""
+                    tempo: item.tempo || &quot;&quot;,
+                    notas: item.notas || &quot;&quot;,
+                    youtube: item.youtube || &quot;&quot;
                   });
                 }
               });
@@ -741,18 +744,18 @@
 function doPost(e) {
   try {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var rawBody = (e &amp;&amp; e.postData &amp;&amp; e.postData.contents) ? e.postData.contents : "{}";
+    var rawBody = (e &amp;&amp; e.postData &amp;&amp; e.postData.contents) ? e.postData.contents : &quot;{}&quot;;
     var data = JSON.parse(rawBody);
 
-    var tipoRegistro = String(data.tipoRegistro || "").trim().toUpperCase();
-    var isPlan = (tipoRegistro === "PLANIFICACION");
-    var baseTabName = isPlan ? "Planificaciones" : "Historial_Entrenamientos";
-    var deportistaName = String(data.deportista || data.athleteId || "General").trim();
+    var tipoRegistro = String(data.tipoRegistro || &quot;&quot;).trim().toUpperCase();
+    var isPlan = (tipoRegistro === &quot;PLANIFICACION&quot;);
+    var baseTabName = isPlan ? &quot;Planificaciones&quot; : &quot;Historial_Entrenamientos&quot;;
+    var deportistaName = String(data.deportista || data.athleteId || &quot;General&quot;).trim();
     var athleteTag = sanitizeTabSuffix(deportistaName);
 
-    // Pestaña dedicada por deportista: ej. "Planificaciones - Nico Tapia" o "Historial - Nico Tapia"
-    var prefixShort = isPlan ? "Plan" : "Historial";
-    var athleteTabName = (prefixShort + " - " + athleteTag).substring(0, 99);
+    // Pestaña dedicada por deportista: ej. &quot;Planificaciones - Nico Tapia&quot; o &quot;Historial - Nico Tapia&quot;
+    var prefixShort = isPlan ? &quot;Plan&quot; : &quot;Historial&quot;;
+    var athleteTabName = (prefixShort + &quot; - &quot; + athleteTag).substring(0, 99);
 
     var generalSheet = getOrCreateStructuredSheet(ss, baseTabName);
     var athleteSheet = getOrCreateStructuredSheet(ss, athleteTabName);
@@ -764,7 +767,7 @@ function doPost(e) {
     }
 
     return jsonResponse({
-      status: "ok",
+      status: &quot;ok&quot;,
       ok: true,
       pestanaGeneral: baseTabName,
       pestanaDeportista: athleteTabName,
@@ -772,46 +775,46 @@ function doPost(e) {
     });
 
   } catch (err) {
-    return jsonResponse({ status: "error", ok: false, error: err.message });
+    return jsonResponse({ status: &quot;error&quot;, ok: false, error: err.message });
   }
 }
 
 function buildStructuredRows(data, isPlan) {
   var timestamp = new Date();
-  var tipoLabel = isPlan ? "PLANIFICACION" : "HISTORIAL_ENTRENAMIENTO";
-  var deportista = String(data.deportista || data.athleteId || "").trim();
-  var fechaSesion = String(data.fecha || "").trim();
-  var tituloSesion = String(data.titulo || "").trim();
-  var rpePromedio = data.rpePromedio !== undefined &amp;&amp; data.rpePromedio !== null ? String(data.rpePromedio) : "";
+  var tipoLabel = isPlan ? &quot;PLANIFICACION&quot; : &quot;HISTORIAL_ENTRENAMIENTO&quot;;
+  var deportista = String(data.deportista || data.athleteId || &quot;&quot;).trim();
+  var fechaSesion = String(data.fecha || &quot;&quot;).trim();
+  var tituloSesion = String(data.titulo || &quot;&quot;).trim();
+  var rpePromedio = data.rpePromedio !== undefined &amp;&amp; data.rpePromedio !== null ? String(data.rpePromedio) : &quot;&quot;;
 
   var rawItems = Array.isArray(data.ejercicios) ? data.ejercicios : [];
-  var currentBlock = "A";
+  var currentBlock = &quot;A&quot;;
   var rows = [];
 
   for (var i = 0; i &lt; rawItems.length; i++) {
     var item = rawItems[i];
     if (!item) continue;
 
-    if (item.type === "block") {
-      currentBlock = String(item.code || item.titulo || "A").trim();
+    if (item.type === &quot;block&quot;) {
+      currentBlock = String(item.code || item.titulo || &quot;A&quot;).trim();
       continue;
     }
 
-    var bloqueCol = String(item.bloque || currentBlock || "A").trim();
-    var ejercicioCol = String(item.nombre || item.ejercicio || "").trim();
+    var bloqueCol = String(item.bloque || currentBlock || &quot;A&quot;).trim();
+    var ejercicioCol = String(item.nombre || item.ejercicio || &quot;&quot;).trim();
     if (!ejercicioCol) continue;
 
-    var zonaCol = String(item.zona || item.zonaDelCuerpo || "Full Body").trim();
-    var tipoEjCol = String(item.grupo || item.tipoEjercicio || "General").trim();
-    var equipCol = String(item.materialReal || item.equipamiento || "").trim();
-    var serieCol = String(item.series || item.serie || "").trim();
-    var repCol = String(item.reps || item.repeticion || "").trim();
-    var descansoCol = String(item.descanso || "").trim();
-    var cargaCol = String(item.cargaReal !== undefined ? item.cargaReal : (item.carga || "")).trim();
+    var zonaCol = String(item.zona || item.zonaDelCuerpo || &quot;Full Body&quot;).trim();
+    var tipoEjCol = String(item.grupo || item.tipoEjercicio || &quot;General&quot;).trim();
+    var equipCol = String(item.materialReal || item.equipamiento || &quot;&quot;).trim();
+    var serieCol = String(item.series || item.serie || &quot;&quot;).trim();
+    var repCol = String(item.reps || item.repeticion || &quot;&quot;).trim();
+    var descansoCol = String(item.descanso || &quot;&quot;).trim();
+    var cargaCol = String(item.cargaReal !== undefined ? item.cargaReal : (item.carga || &quot;&quot;)).trim();
 
     var realizadoFlag = isPlan ? Boolean(item.realizado) : true;
-    var realizadoCol = realizadoFlag ? "Realizado" : "No realizado";
-    var rpeCol = item.rpe !== undefined &amp;&amp; item.rpe !== null &amp;&amp; item.rpe !== "" ? String(item.rpe) : "";
+    var realizadoCol = realizadoFlag ? &quot;Realizado&quot; : &quot;No realizado&quot;;
+    var rpeCol = item.rpe !== undefined &amp;&amp; item.rpe !== null &amp;&amp; item.rpe !== &quot;&quot; ? String(item.rpe) : &quot;&quot;;
 
     rows.push([
       timestamp,
@@ -839,23 +842,23 @@ function buildStructuredRows(data, isPlan) {
 
 function getStructuredHeaders() {
   return [
-    "Timestamp",
-    "Tipo",
-    "Deportista",
-    "Fecha_Sesion",
-    "Titulo_Sesion",
-    "RPE_Promedio",
-    "BLOQUE",
-    "EJERCICIO",
-    "Zona del Cuerpo",
-    "Tipo de Ejercicio",
-    "Equipamiento Requerido",
-    "SERIE",
-    "REPETICION",
-    "DESCANSO",
-    "carga",
-    "realizado/no realizado",
-    "RPE"
+    &quot;Timestamp&quot;,
+    &quot;Tipo&quot;,
+    &quot;Deportista&quot;,
+    &quot;Fecha_Sesion&quot;,
+    &quot;Titulo_Sesion&quot;,
+    &quot;RPE_Promedio&quot;,
+    &quot;BLOQUE&quot;,
+    &quot;EJERCICIO&quot;,
+    &quot;Zona del Cuerpo&quot;,
+    &quot;Tipo de Ejercicio&quot;,
+    &quot;Equipamiento Requerido&quot;,
+    &quot;SERIE&quot;,
+    &quot;REPETICION&quot;,
+    &quot;DESCANSO&quot;,
+    &quot;carga&quot;,
+    &quot;realizado/no realizado&quot;,
+    &quot;RPE&quot;
   ];
 }
 
@@ -875,9 +878,9 @@ function getOrCreateStructuredSheet(ss, sheetName) {
 
 function formatHeaderRow(sheet, numCols) {
   var range = sheet.getRange(1, 1, 1, numCols);
-  range.setFontWeight("bold");
-  range.setBackground("#12261A");
-  range.setFontColor("#FFFFFF");
+  range.setFontWeight(&quot;bold&quot;);
+  range.setBackground(&quot;#12261A&quot;);
+  range.setFontColor(&quot;#FFFFFF&quot;);
   sheet.setFrozenRows(1);
 }
 
@@ -896,7 +899,7 @@ function findAthleteSheet(ss, basePrefix, deportista) {
     if (normName.indexOf(normalizeSlug(basePrefix)) === 0 &amp;&amp; normName.indexOf(slug) !== -1) {
       return sheets[i];
     }
-    if (normName.indexOf("plan") === 0 &amp;&amp; normName.indexOf(slug) !== -1) {
+    if (normName.indexOf(&quot;plan&quot;) === 0 &amp;&amp; normName.indexOf(slug) !== -1) {
       return sheets[i];
     }
   }
@@ -904,27 +907,27 @@ function findAthleteSheet(ss, basePrefix, deportista) {
 }
 
 function sanitizeTabSuffix(name) {
-  return String(name || "Deportista")
-    .replace(/[\\\/\?\*\[\]:]/g, "")
-    .trim() || "Deportista";
+  return String(name || &quot;Deportista&quot;)
+    .replace(/[\\\/\?\*\[\]:]/g, &quot;&quot;)
+    .trim() || &quot;Deportista&quot;;
 }
 
 function normalizeSlug(str) {
-  return String(str || "")
+  return String(str || &quot;&quot;)
     .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
+    .normalize(&quot;NFD&quot;)
+    .replace(/[\u0300-\u036f]/g, &quot;&quot;)
+    .replace(/[^a-z0-9]+/g, &quot;-&quot;)
+    .replace(/^-|-$/g, &quot;&quot;);
 }
 
 function normalizeHeader(h) {
-  return String(h || "")
+  return String(h || &quot;&quot;)
     .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^_|_$/g, "");
+    .normalize(&quot;NFD&quot;)
+    .replace(/[\u0300-\u036f]/g, &quot;&quot;)
+    .replace(/[^a-z0-9]+/g, &quot;_&quot;)
+    .replace(/^_|_$/g, &quot;&quot;);
 }
 
 function findColIndex(headers, candidates, fallbackIdx) {
@@ -936,10 +939,10 @@ function findColIndex(headers, candidates, fallbackIdx) {
 }
 
 function formatDateValue(val) {
-  if (!val) return "";
-  if (Object.prototype.toString.call(val) === "[object Date]" &amp;&amp; !isNaN(val.getTime())) {
-    var tz = Session.getScriptTimeZone() || "America/Santiago";
-    return Utilities.formatDate(val, tz, "yyyy-MM-dd");
+  if (!val) return &quot;&quot;;
+  if (Object.prototype.toString.call(val) === &quot;[object Date]&quot; &amp;&amp; !isNaN(val.getTime())) {
+    var tz = Session.getScriptTimeZone() || &quot;America/Santiago&quot;;
+    return Utilities.formatDate(val, tz, &quot;yyyy-MM-dd&quot;);
   }
   var s = String(val).trim();
   var match = s.match(/^(\d{4}-\d{2}-\d{2})/);
@@ -2356,12 +2359,11 @@ function jsonResponse(obj) {
               <div>
                 <label class="block text-[10px] font-mono text-neutral-400 mb-0.5">Video YouTube (URL o ID)</label>
                 <div class="flex gap-1.5">
-                  <input type="text" value="${escapeAttr(item.youtube || '')}" oninput="updateExercisePrescription('${item.uid}', 'youtube', this.value)" placeholder="https://youtube.com/watch?v=..." class="w-full bg-[#191919] border border-[#2E2E2E] rounded-lg px-2.5 py-1 font-mono text-neutral-200 outline-none focus:border-[#2EA043]" />
-                  ${item.youtube ? `
-                    <button type="button" onclick="openVideoModal('${escapeAttr(item.youtube)}', '${escapeAttr(item.nombre)}')" class="px-2 py-1 rounded-lg bg-[#191919] hover:bg-[#262626] border border-[#2E2E2E] text-[#3FB950]" title="Ver video">
-                      <i data-lucide="play" class="w-3.5 h-3.5"></i>
-                    </button>
-                  ` : ''}
+                  <input type="text" value="${escapeAttr(item.youtube || '')}" oninput="updateExercisePrescription('${item.uid}', 'youtube', this.value)" onchange="renderSessionBuilder()" placeholder="https://youtube.com/watch?v=... o youtu.be/..." class="w-full bg-[#191919] border border-[#2E2E2E] rounded-lg px-2.5 py-1 font-mono text-neutral-200 outline-none focus:border-[#2EA043]" />
+                  <button type="button" onclick="openVideoModalForExercise('${item.uid}')" class="px-2.5 py-1 rounded-lg bg-[#191919] hover:bg-[#262626] border border-[#2E2E2E] text-[#3FB950] flex items-center gap-1 shrink-0" title="Probar / Ver video">
+                    <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                    <span class="text-[10px] font-mono">${item.youtube ? 'Ver' : 'Test'}</span>
+                  </button>
                 </div>
               </div>
             </div>
@@ -2412,82 +2414,76 @@ function jsonResponse(obj) {
 
     async function fetchPlanFromGoogleSheets(athleteId, athleteName) {
       if (!state.webhookUrl) return false;
-      const queryAthlete = athleteName || athleteId;
-      if (!queryAthlete) return false;
+      const candidates = [...new Set([athleteName, athleteId].map(x => String(x || '').trim()).filter(Boolean))];
+      if (candidates.length === 0) return false;
 
-      const separator = state.webhookUrl.includes('?') ? '&' : '?';
-      const url = `${state.webhookUrl}${separator}action=get_plan&deportista=${encodeURIComponent(queryAthlete)}&_ts=${Date.now()}`;
-
-      try {
-        const resp = await fetch(url, { method: 'GET', cache: 'no-store' });
-        if (!resp.ok) return false;
-        const data = await resp.json();
-        if (!data || data.ok === false || !Array.isArray(data.sesiones) || data.sesiones.length === 0) {
-          return false;
+      let allRemoteSessions = [];
+      for (const queryAthlete of candidates) {
+        const separator = state.webhookUrl.includes('?') ? '&' : '?';
+        const url = `${state.webhookUrl}${separator}action=get_plan&deportista=${encodeURIComponent(queryAthlete)}&_ts=${Date.now()}`;
+        try {
+          const resp = await fetch(url, { method: 'GET', cache: 'no-store' });
+          if (!resp.ok) continue;
+          const data = await resp.json();
+          if (data && data.ok !== false && Array.isArray(data.sesiones) && data.sesiones.length > 0) {
+            allRemoteSessions = allRemoteSessions.concat(data.sesiones);
+          }
+        } catch (err) {
+          console.warn('Error consultando planificación para', queryAthlete, err.message);
         }
-
-        let updatedAny = false;
-        data.sesiones.forEach(remoteSes => {
-          if (!remoteSes || !remoteSes.fecha) return;
-          const key = `${athleteId}__${remoteSes.fecha}`;
-          const existing = state.sessions[key];
-          const remoteNormalized = normalizeSessionItems(remoteSes.ejercicios || []);
-          const remoteExercises = remoteNormalized.filter(i => i.type !== 'block');
-          if (remoteExercises.length === 0) return;
-
-          // Preservar estado local si el usuario ya editó localmente más recientemente
-          if (existing && existing.updatedAt && remoteSes.updatedAt && String(existing.updatedAt) > String(remoteSes.updatedAt)) {
-            return;
-          }
-
-          // Preservar marcas de realizado/cargaReal/rpe locales si coinciden nombre y fecha
-          if (existing && Array.isArray(existing.ejercicios)) {
-            const localByName = {};
-            existing.ejercicios.forEach(localItem => {
-              if (localItem && localItem.type !== 'block' && localItem.nombre) {
-                localByName[localItem.nombre.toLowerCase().trim()] = localItem;
-              }
-            });
-            remoteNormalized.forEach(rItem => {
-              if (rItem && rItem.type !== 'block' && rItem.nombre) {
-                const match = localByName[rItem.nombre.toLowerCase().trim()];
-                if (match) {
-                  if (match.realizado) rItem.realizado = true;
-                  if (match.cargaReal && (!rItem.cargaReal || rItem.cargaReal === rItem.carga)) rItem.cargaReal = match.cargaReal;
-                  if (match.rpe !== undefined) rItem.rpe = match.rpe;
-                }
-              }
-            });
-          }
-
-          state.sessions[key] = {
-            athleteId,
-            date: remoteSes.fecha,
-            titulo: remoteSes.titulo || (existing ? existing.titulo : `Sesión ${remoteSes.fecha}`),
-            notas: remoteSes.notas || (existing ? existing.notas : ''),
-            published: true,
-            updatedAt: remoteSes.updatedAt || new Date().toISOString(),
-            ejercicios: remoteNormalized
-          };
-          updatedAny = true;
-        });
-
-        if (updatedAny) {
-          const currentKey = `${athleteId}__${state.athleteSelectedDate}`;
-          if (!state.sessions[currentKey] || !state.sessions[currentKey].published) {
-            const validRemote = data.sesiones.filter(s => s && s.fecha).sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)));
-            if (validRemote.length > 0) {
-              state.athleteSelectedDate = validRemote[validRemote.length - 1].fecha;
-              expandedAthleteDates.add(state.athleteSelectedDate);
-            }
-          }
-          saveState(false);
-        }
-        return updatedAny;
-      } catch (err) {
-        console.warn('No se pudo leer planificación desde doGet:', err.message);
-        return false;
       }
+
+      if (allRemoteSessions.length === 0) return false;
+
+      let updatedAny = false;
+      allRemoteSessions.forEach(remoteSes => {
+        if (!remoteSes || !remoteSes.fecha) return;
+        const key = `${athleteId}__${remoteSes.fecha}`;
+        const existing = state.sessions[key];
+        const remoteNormalized = normalizeSessionItems(remoteSes.ejercicios || []);
+        const remoteExercises = remoteNormalized.filter(i => i.type !== 'block');
+        if (remoteExercises.length === 0) return;
+
+        if (existing && Array.isArray(existing.ejercicios)) {
+          const localByName = {};
+          existing.ejercicios.forEach(localItem => {
+            if (localItem && localItem.type !== 'block' && localItem.nombre) {
+              localByName[localItem.nombre.toLowerCase().trim()] = localItem;
+            }
+          });
+          remoteNormalized.forEach(rItem => {
+            if (rItem && rItem.type !== 'block' && rItem.nombre) {
+              const match = localByName[rItem.nombre.toLowerCase().trim()];
+              if (match) {
+                if (match.realizado) rItem.realizado = true;
+                if (match.cargaReal && (!rItem.cargaReal || rItem.cargaReal === rItem.carga)) rItem.cargaReal = match.cargaReal;
+                if (match.rpe !== undefined) rItem.rpe = match.rpe;
+              }
+            }
+          });
+        }
+
+        state.sessions[key] = {
+          athleteId,
+          date: remoteSes.fecha,
+          titulo: remoteSes.titulo || (existing ? existing.titulo : `Sesión ${remoteSes.fecha}`),
+          notas: remoteSes.notas || (existing ? existing.notas : ''),
+          published: true,
+          updatedAt: remoteSes.updatedAt || new Date().toISOString(),
+          ejercicios: remoteNormalized
+        };
+        updatedAny = true;
+      });
+
+      if (updatedAny) {
+        const assignedDates = getAssignedSessionsForAthlete(athleteId).map(s => s.date);
+        if (assignedDates.length > 0 && !assignedDates.includes(state.athleteSelectedDate)) {
+          state.athleteSelectedDate = assignedDates[assignedDates.length - 1];
+          expandedAthleteDates.add(state.athleteSelectedDate);
+        }
+        saveState(false);
+      }
+      return updatedAny;
     }
 
     // -------------------------------------------------------------------------
@@ -2549,10 +2545,14 @@ function jsonResponse(obj) {
       renderAthleteWorkoutWorkspace();
 
       if (state.webhookUrl && !state._fetchingPlan) {
+        const beforeKey = `${ath.id}__${state.athleteSelectedDate}`;
+        const beforeSig = JSON.stringify(state.sessions[beforeKey] || {});
         state._fetchingPlan = true;
         fetchPlanFromGoogleSheets(ath.id, ath.nombre).then(changed => {
           state._fetchingPlan = false;
-          if (changed) {
+          const afterKey = `${ath.id}__${state.athleteSelectedDate}`;
+          const afterSig = JSON.stringify(state.sessions[afterKey] || {});
+          if (changed && beforeSig !== afterSig) {
             renderAthleteStreak();
             renderAthleteAssignedDates();
             renderAthleteWorkoutWorkspace();
@@ -2818,7 +2818,7 @@ function jsonResponse(obj) {
         }
 
         const isDone = Boolean(item.realizado);
-        const expandByDefault = !firstExerciseRendered;
+        const expandByDefault = expandedAthleteCardUids.has(item.uid) || (!firstExerciseRendered && expandedAthleteCardUids.size === 0);
         firstExerciseRendered = true;
 
         return `
@@ -2961,12 +2961,19 @@ function jsonResponse(obj) {
       lucide.createIcons();
     }
 
+    const expandedAthleteCardUids = new Set();
+
     function toggleAthleteCardExpand(uid) {
       const body = document.getElementById(`ath-body-${uid}`);
       const chev = document.getElementById(`chevron-${uid}`);
       if (!body) return;
       const isHidden = body.classList.contains('hidden');
       body.classList.toggle('hidden');
+      if (isHidden) {
+        expandedAthleteCardUids.add(uid);
+      } else {
+        expandedAthleteCardUids.delete(uid);
+      }
       if (chev) chev.classList.toggle('rotate-180', isHidden);
     }
 
@@ -3096,21 +3103,33 @@ function jsonResponse(obj) {
     // -------------------------------------------------------------------------
     function extractYouTubeEmbedUrl(url) {
       if (!url) return '';
-      const regExp = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
-      const match = url.match(regExp);
+      const trimmed = String(url).trim();
+      const regExp = /(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|v\/)|youtu\.be\/|youtube-nocookie\.com\/embed\/)([a-zA-Z0-9_-]{11})/;
+      const match = trimmed.match(regExp);
       if (match && match[1]) {
         return `https://www.youtube.com/embed/${match[1]}?autoplay=1`;
       }
-      if (/^[a-zA-Z0-9_-]{11}$/.test(url.trim())) {
-        return `https://www.youtube.com/embed/${url.trim()}?autoplay=1`;
+      if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) {
+        return `https://www.youtube.com/embed/${trimmed}?autoplay=1`;
       }
-      return url;
+      return '';
+    }
+
+    function openVideoModalForExercise(uid) {
+      const session = ensureCurrentCoachSession();
+      const ex = session.ejercicios.find(e => e.uid === uid && e.type !== 'block');
+      if (!ex || !(ex.youtube || '').trim()) {
+        showToast('Pega primero un enlace o ID de YouTube en el campo del ejercicio.', 'warning');
+        return;
+      }
+      openVideoModal(ex.youtube.trim(), ex.nombre || 'Video Demostrativo');
     }
 
     function openVideoModal(url, title) {
-      const embedUrl = extractYouTubeEmbedUrl(url);
+      const cleanUrl = String(url || '').trim();
+      const embedUrl = extractYouTubeEmbedUrl(cleanUrl);
       if (!embedUrl) {
-        showToast('URL de video no válida.', 'warning');
+        showToast('URL de video de YouTube no válida.', 'warning');
         return;
       }
       document.getElementById('modal-video-title').textContent = title || 'Video Demostrativo';
