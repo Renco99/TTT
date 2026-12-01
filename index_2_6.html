@@ -324,44 +324,42 @@
         }
 
         function parseCSV(text) {
-            const rows = [];
-            let row = [];
-            let current = "";
-            let inQuotes = false;
+    const rows = [];
+    let row = [];
+    let current = "";
+    let inQuotes = false;
 
-            for (let i = 0; i < text.length; i++) {
-                const char = text[i];
-                const nextChar = text[i + 1];
+    for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        const nextChar = text[i + 1];
 
-                if (char === '"') {
-                    if (inQuotes && nextChar === '"') {
-                        current += '"';
-                        i++;
-                    } else {
-                        inQuotes = !inQuotes;
-                    }
-                } else if (char === "," && !inQuotes) {
-                    row.push(current.trim());
-                    current = "";
-                } else if ((char === "" || char === "
-") && !inQuotes) {
-                    if (char === "" && nextChar === "
-") i++;
-                    row.push(current.trim());
-                    if (row.some(cell => cell !== "")) rows.push(row);
-                    row = [];
-                    current = "";
-                } else {
-                    current += char;
-                }
+        if (char === '"') {
+            if (inQuotes && nextChar === '"') {
+                current += '"';
+                i++;
+            } else {
+                inQuotes = !inQuotes;
             }
-
-            if (current.length > 0 || row.length > 0) {
-                row.push(current.trim());
-                if (row.some(cell => cell !== "")) rows.push(row);
-            }
-            return rows;
+        } else if (char === "," && !inQuotes) {
+            row.push(current.trim());
+            current = "";
+        } else if ((char === "\r" || char === "\n") && !inQuotes) {
+            if (char === "\r" && nextChar === "\n") i++;
+            row.push(current.trim());
+            if (row.some(cell => cell !== "")) rows.push(row);
+            row = [];
+            current = "";
+        } else {
+            current += char;
         }
+    }
+
+    if (current.length > 0 || row.length > 0) {
+        row.push(current.trim());
+        if (row.some(cell => cell !== "")) rows.push(row);
+    }
+    return rows;
+}
 
         function normalizeKey(header) {
             return header
@@ -1202,45 +1200,41 @@
         }
 
         function exportToCSV() {
-            let csvContent = "﻿";
-            csvContent += `Atleta:,${appData.atleta},Objetivo:,${appData.objetivo},Rango:,${document.getElementById('rango-semana').innerText}
+    let csvContent = "\uFEFF";
+    csvContent += `Atleta:,${appData.atleta},Objetivo:,${appData.objetivo},Rango:,${document.getElementById('rango-semana').innerText}\n\n`;
+    csvContent += "Sesion,Nombre del Ejercicio,Zona del Cuerpo,Grupo Muscular Principal,Tipo de Ejercicio,Nivel de Complejidad,Equipamiento Requerido,Series,Repeticiones,Carga (Kg/%),Descanso,RPE Registrado,Video YouTube\n";
 
-`;
-            csvContent += "Sesion,Nombre del Ejercicio,Zona del Cuerpo,Grupo Muscular Principal,Tipo de Ejercicio,Nivel de Complejidad,Equipamiento Requerido,Series,Repeticiones,Carga (Kg/%),Descanso,RPE Registrado,Video YouTube
-";
+    Object.keys(appData.sesiones).forEach(sesionNum => {
+        const ejercicios = appData.sesiones[sesionNum];
+        ejercicios.forEach(ex => {
+            const row = [
+                `S${sesionNum}`,
+                `"${String(ex.nombre || '').replace(/"/g, '""')}"`,
+                `"${String(ex.zona || '').replace(/"/g, '""')}"`,
+                `"${String(ex.grupo || '').replace(/"/g, '""')}"`,
+                `"${String(ex.tipo || '').replace(/"/g, '""')}"`,
+                `"${String(ex.nivel || '').replace(/"/g, '""')}"`,
+                `"${String(ex.equipo || '').replace(/"/g, '""')}"`,
+                `"${String(ex.series || '').replace(/"/g, '""')}"`,
+                `"${String(ex.reps || '').replace(/"/g, '""')}"`,
+                `"${String(ex.carga || '-') .replace(/"/g, '""')}"`,
+                `"${String(ex.pausa || '').replace(/"/g, '""')}"`,
+                ex.rpe || "",
+                `"${String(ex.video || '').replace(/"/g, '""')}"`
+            ].join(",");
+            csvContent += row + "\n";
+        });
+    });
 
-            Object.keys(appData.sesiones).forEach(sesionNum => {
-                const ejercicios = appData.sesiones[sesionNum];
-                ejercicios.forEach(ex => {
-                    const row = [
-                        `S${sesionNum}`,
-                        `"${ex.nombre}"`,
-                        `"${ex.zona}"`,
-                        `"${ex.grupo}"`,
-                        `"${ex.tipo}"`,
-                        `"${ex.nivel}"`,
-                        `"${ex.equipo}"`,
-                        `"${ex.series}"`,
-                        `"${ex.reps}"`,
-                        `"${ex.carga || '-'}"`,
-                        `"${ex.pausa}"`,
-                        ex.rpe || "",
-                        `"${ex.video || ''}"`
-                    ].join(",");
-                    csvContent += row + "
-";
-                });
-            });
-
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement("a");
-            link.setAttribute("href", url);
-            link.setAttribute("download", `Planificacion_${appData.atleta.replace(/\s+/g, '_')}.csv`);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-        }
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", `Planificacion_${appData.atleta.replace(/\s+/g, '_')}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
 
         function extractYouTubeId(url) {
             if (!url) return null;
@@ -1296,11 +1290,11 @@
                     <td class="py-3.5 px-4">
                         <div class="font-black italic text-stone-900 text-sm leading-snug">${item.nombre}</div>
                         ${item.video ? `
-                            <button type="button" onclick="openVideoModal('${item.video.replace(/'/g, "\'")}', '${item.nombre.replace(/'/g, "\'")}')" 
-                                    class="mt-1 inline-flex items-center gap-1 bg-red-600 hover:bg-red-700 text-white text-[9px] font-black uppercase italic px-2 py-0.5 rounded shadow-sm transition-colors">
-                                ▶ Ver Video
-                            </button>
-                        ` : ''}
+    <button type="button" onclick="openVideoModal(decodeURIComponent('${encodeURIComponent(item.video)}'), decodeURIComponent('${encodeURIComponent(item.nombre)}'))" 
+            class="mt-1 inline-flex items-center gap-1 bg-red-600 hover:bg-red-700 text-white text-[9px] font-black uppercase italic px-2 py-0.5 rounded shadow-sm transition-colors">
+        ▶ Ver Video
+    </button>
+` : ''}
                     </td>
                     <td class="py-3.5 px-3">
                         <span class="bg-stone-100 text-stone-800 px-2 py-1 rounded font-bold text-[11px] whitespace-nowrap">${item.zona}</span>
