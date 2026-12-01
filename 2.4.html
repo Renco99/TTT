@@ -2991,134 +2991,139 @@ function jsonResponse(obj) {
         </span>`;
       }).join('');
 
+      const sessionBlocks = buildSessionBlocks(items);
+      ensureAthleteBlockExpansionState(key, sessionBlocks);
+
       let firstExerciseRendered = false;
-      const cardsHtml = items.map((item, idx) => {
-        if (item.type === 'block') {
-          const accent = BLOCK_ACCENT_STYLES[item.accent] || BLOCK_ACCENT_STYLES.emerald;
-          let blockDone = 0;
-          let blockTotal = 0;
-          for (let j = idx + 1; j < items.length; j++) {
-            if (items[j].type === 'block') break;
-            blockTotal++;
-            if (items[j].realizado) blockDone++;
-          }
+      const cardsHtml = sessionBlocks.map(blk => {
+        const accent = BLOCK_ACCENT_STYLES[blk.accent] || BLOCK_ACCENT_STYLES.emerald;
+        const blockTotal = blk.exercises.length;
+        const blockDone = blk.exercises.filter(e => e.realizado).length;
+        const isBlockOpen = expandedAthleteBlockKeys.has(blk.key);
+
+        const exCardsHtml = blk.exercises.map(item => {
+          const isDone = Boolean(item.realizado);
+          const expandByDefault = expandedAthleteCardUids.has(item.uid) || (!firstExerciseRendered && expandedAthleteCardUids.size === 0);
+          firstExerciseRendered = true;
 
           return `
-            <div class="pt-2">
-              <div class="px-4 py-3 rounded-2xl border ${accent.border} ${accent.bg} flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5">
-                  <span class="w-2.5 h-2.5 rounded-full ${accent.dot}"></span>
-                  <div>
-                    <h4 class="text-sm font-extrabold text-[#E2DAC2] tracking-tight">${escapeAttr(item.titulo)}</h4>
-                    ${item.subtitulo ? `<p class="text-[11px] text-[#E2DAC2]/90">${escapeAttr(item.subtitulo)}</p>` : ''}
+            <div id="ath-card-${item.uid}" class="bg-[#1E2626] border border-[#3A4747] rounded-2xl transition-all overflow-hidden ${isDone ? 'exercise-done-card' : ''}">
+              <div class="p-4 flex items-center justify-between gap-3 cursor-pointer select-none" onclick="toggleAthleteCardExpand('${item.uid}')">
+                <div class="flex items-center gap-3 min-w-0">
+                  <button type="button" onclick="event.stopPropagation(); toggleExerciseDone('${item.uid}')" class="w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 transition-all ${
+                    isDone
+                      ? 'bg-[#4FBBBC] border-[#3FB950] text-black shadow-md shadow-[#4FBBBC]/30'
+                      : 'bg-[#2A3434] border-[#3A4747] hover:border-[#4FBBBC] text-transparent'
+                  }" title="Marcar como realizado">
+                    <i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>
+                  </button>
+
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#2A3434] text-[#4FBBBC] border border-[#3A4747]">Bloque ${escapeAttr(item.bloque || blk.code)}</span>
+                      <span class="text-[11px] font-mono text-neutral-400">${escapeAttr(item.series)} × ${escapeAttr(item.reps)}</span>
+                      <span class="text-[11px] font-mono text-[#E2DAC2] bg-[#2A3434] px-2 py-0.5 rounded">${escapeAttr(item.cargaReal || item.carga)}</span>
+                      ${isDone ? `<span class="text-[10px] font-mono font-bold text-[#4FBBBC]">✓ REALIZADO (RPE ${escapeAttr(item.rpe)})</span>` : ''}
+                    </div>
+                    <h4 class="text-sm sm:text-base font-bold text-[#E2DAC2] mt-1 truncate">${escapeAttr(item.nombre)}</h4>
                   </div>
                 </div>
-                <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
-                  ${item.rondas ? `<span class="px-2 py-0.5 rounded bg-[#181F1F]/85 border border-[#3A4747] text-[#E2DAC2]">${escapeAttr(item.rondas)}</span>` : ''}
-                  ${item.descansoBloque ? `<span class="px-2 py-0.5 rounded bg-[#181F1F]/85 border border-[#3A4747] text-[#E2DAC2]/90">${escapeAttr(item.descansoBloque)}</span>` : ''}
-                  ${blockTotal > 0 ? `<span class="px-2.5 py-0.5 rounded font-bold ${blockDone === blockTotal ? 'bg-[#4FBBBC] text-black' : 'bg-[#181F1F] text-[#4FBBBC] border border-[#4FBBBC]/45'}">${blockDone}/${blockTotal}</span>` : ''}
+
+                <div class="flex items-center gap-2 shrink-0">
+                  ${String(item.youtube || '').trim() ? `
+                    <button type="button" onclick="event.stopPropagation(); openVideoModal('${escapeAttr(String(item.youtube).trim())}', '${escapeAttr(item.nombre)}')" class="px-2.5 py-1.5 rounded-lg bg-[#2A3434] hover:bg-[#EC4624]/20 text-[#E2DAC2] hover:text-[#EC4624] border border-[#3A4747] text-xs font-medium flex items-center gap-1 transition-colors" title="Ver video de YouTube">
+                      <i data-lucide="youtube" class="w-4 h-4 text-[#EC4624]"></i>
+                      <i data-lucide="play" class="w-3 h-3 text-[#4FBBBC]"></i>
+                      <span class="hidden sm:inline">Video</span>
+                    </button>
+                  ` : ''}
+                  <div class="p-1.5 rounded-lg bg-[#2A3434] text-neutral-400">
+                    <i id="chevron-${item.uid}" data-lucide="chevron-down" class="w-4 h-4 transition-transform ${expandByDefault ? 'rotate-180' : ''}"></i>
+                  </div>
+                </div>
+              </div>
+
+              <div id="ath-body-${item.uid}" class="${expandByDefault ? '' : 'hidden'} px-4 pb-4 pt-2 border-t border-[#3A4747]/80 space-y-4">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                  <div class="bg-[#181F1F]/80 border border-[#3A4747] rounded-xl p-2.5">
+                    <span class="text-[10px] font-mono text-neutral-400 block">Series × Reps</span>
+                    <strong class="text-[#E2DAC2] font-mono">${escapeAttr(item.series)} × ${escapeAttr(item.reps)}</strong>
+                  </div>
+                  <div class="bg-[#181F1F]/80 border border-[#3A4747] rounded-xl p-2.5">
+                    <span class="text-[10px] font-mono text-neutral-400 block">Tempo</span>
+                    <strong class="text-[#E2DAC2] font-mono">${escapeAttr(item.tempo || 'Controlado')}</strong>
+                  </div>
+                  <div class="bg-[#181F1F]/80 border border-[#3A4747] rounded-xl p-2.5">
+                    <span class="text-[10px] font-mono text-neutral-400 block">Descanso</span>
+                    <strong class="text-[#E2DAC2] font-mono">${escapeAttr(item.descanso || '90s')}</strong>
+                  </div>
+                  <div class="bg-[#181F1F]/80 border border-[#3A4747] rounded-xl p-2.5">
+                    <span class="text-[10px] font-mono text-neutral-400 block">Grupo Muscular</span>
+                    <strong class="text-[#E2DAC2] truncate block">${escapeAttr(item.grupo)}</strong>
+                  </div>
+                </div>
+
+                ${item.notas ? `
+                  <div class="bg-[#181F1F]/80 border border-[#3A4747] rounded-xl p-3 text-xs text-[#E2DAC2]/90 flex items-start gap-2">
+                    <i data-lucide="info" class="w-4 h-4 text-[#4FBBBC] shrink-0 mt-0.5"></i>
+                    <p>${escapeAttr(item.notas)}</p>
+                  </div>
+                ` : ''}
+
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end pt-1">
+                  <div class="sm:col-span-3">
+                    <label class="block text-[10px] font-mono uppercase text-neutral-400 mb-1">Carga Real Utilizada</label>
+                    <input type="text" value="${escapeAttr(item.cargaReal || item.carga)}" oninput="updateAthleteExecution('${item.uid}', 'cargaReal', this.value)" class="w-full bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl px-3 py-2 text-xs font-mono font-bold text-[#E2DAC2] outline-none" />
+                  </div>
+                  <div class="sm:col-span-4">
+                    <label class="block text-[10px] font-mono uppercase text-neutral-400 mb-1">Material / Implemento Usado</label>
+                    <input type="text" value="${escapeAttr(item.materialReal || item.equipamiento)}" oninput="updateAthleteExecution('${item.uid}', 'materialReal', this.value)" class="w-full bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl px-3 py-2 text-xs text-[#E2DAC2] outline-none" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-[10px] font-mono uppercase text-neutral-400 mb-1">RPE (1 - 10)</label>
+                    <select onchange="updateAthleteExecution('${item.uid}', 'rpe', Number(this.value))" class="w-full bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl px-2.5 py-2 text-xs font-mono font-bold text-[#4FBBBC] outline-none">
+                      ${[1,2,3,4,5,6,7,8,9,10].map(n =>
+                        `<option value="${n}" ${Number(item.rpe) === n ? 'selected' : ''}>RPE ${n}</option>`
+                      ).join('')}
+                    </select>
+                  </div>
+                  <div class="sm:col-span-3">
+                    <button type="button" onclick="toggleExerciseDone('${item.uid}')" class="w-full py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all ${
+                      isDone
+                        ? 'bg-[#4FBBBC] text-black shadow-lg shadow-[#4FBBBC]/25'
+                        : 'bg-[#2A3434] hover:bg-[#4FBBBC]/15 text-[#E2DAC2] border border-[#4FBBBC]/65'
+                    }">
+                      <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                      <span>${isDone ? 'Realizado ✓' : 'Marcar Realizado'}</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
           `;
-        }
-
-        const isDone = Boolean(item.realizado);
-        const expandByDefault = expandedAthleteCardUids.has(item.uid) || (!firstExerciseRendered && expandedAthleteCardUids.size === 0);
-        firstExerciseRendered = true;
+        }).join('');
 
         return `
-          <div id="ath-card-${item.uid}" class="bg-[#222A2A] border border-[#3A4747] rounded-2xl transition-all overflow-hidden ${isDone ? 'exercise-done-card' : ''}">
-            <div class="p-4 flex items-center justify-between gap-3 cursor-pointer select-none" onclick="toggleAthleteCardExpand('${item.uid}')">
-              <div class="flex items-center gap-3 min-w-0">
-                <button type="button" onclick="event.stopPropagation(); toggleExerciseDone('${item.uid}')" class="w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 transition-all ${
-                  isDone
-                    ? 'bg-[#4FBBBC] border-[#3FB950] text-black shadow-md shadow-[#4FBBBC]/30'
-                    : 'bg-[#2A3434] border-[#3A4747] hover:border-[#4FBBBC] text-transparent'
-                }" title="Marcar como realizado">
-                  <i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>
-                </button>
-
+          <div class="rounded-2xl border ${accent.border} bg-[#222A2A]/95 overflow-hidden shadow-md">
+            <button type="button" onclick="toggleAthleteBlock('${blk.key}')" class="w-full px-4 py-3.5 ${accent.bg} hover:brightness-105 flex flex-wrap items-center justify-between gap-2 text-left transition-all">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <i data-lucide="${isBlockOpen ? 'chevron-down' : 'chevron-right'}" class="w-4 h-4 text-[#E2DAC2] shrink-0"></i>
+                <span class="w-2.5 h-2.5 rounded-full ${accent.dot} shrink-0"></span>
                 <div class="min-w-0">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#2A3434] text-[#4FBBBC] border border-[#3A4747]">Bloque ${escapeAttr(item.bloque)}</span>
-                    <span class="text-[11px] font-mono text-neutral-400">${escapeAttr(item.series)} × ${escapeAttr(item.reps)}</span>
-                    <span class="text-[11px] font-mono text-[#E2DAC2] bg-[#2A3434] px-2 py-0.5 rounded">${escapeAttr(item.cargaReal || item.carga)}</span>
-                    ${isDone ? `<span class="text-[10px] font-mono font-bold text-[#4FBBBC]">✓ REALIZADO (RPE ${escapeAttr(item.rpe)})</span>` : ''}
-                  </div>
-                  <h4 class="text-sm sm:text-base font-bold text-[#E2DAC2] mt-1 truncate">${escapeAttr(item.nombre)}</h4>
+                  <h4 class="text-sm sm:text-base font-extrabold text-[#E2DAC2] tracking-tight truncate">${escapeAttr(blk.titulo)}</h4>
+                  ${blk.subtitulo ? `<p class="text-[11px] text-[#E2DAC2]/85 truncate">${escapeAttr(blk.subtitulo)}</p>` : ''}
                 </div>
               </div>
-
-              <div class="flex items-center gap-2 shrink-0">
-                ${String(item.youtube || '').trim() ? `
-                  <button type="button" onclick="event.stopPropagation(); openVideoModal('${escapeAttr(String(item.youtube).trim())}', '${escapeAttr(item.nombre)}')" class="px-2.5 py-1.5 rounded-lg bg-[#2A3434] hover:bg-[#EC4624]/20 text-[#E2DAC2] hover:text-[#EC4624] border border-[#3A4747] text-xs font-medium flex items-center gap-1 transition-colors" title="Ver video de YouTube">
-                    <i data-lucide="youtube" class="w-4 h-4 text-[#EC4624]"></i>
-                    <i data-lucide="play" class="w-3 h-3 text-[#4FBBBC]"></i>
-                    <span class="hidden sm:inline">Video</span>
-                  </button>
-                ` : ''}
-                <div class="p-1.5 rounded-lg bg-[#2A3434] text-neutral-400">
-                  <i id="chevron-${item.uid}" data-lucide="chevron-down" class="w-4 h-4 transition-transform ${expandByDefault ? 'rotate-180' : ''}"></i>
-                </div>
+              <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono shrink-0">
+                ${blk.rondas ? `<span class="px-2 py-0.5 rounded bg-[#181F1F]/85 border border-[#3A4747] text-[#E2DAC2]">${escapeAttr(blk.rondas)}</span>` : ''}
+                ${blk.descansoBloque ? `<span class="px-2 py-0.5 rounded bg-[#181F1F]/85 border border-[#3A4747] text-[#E2DAC2]/90">${escapeAttr(blk.descansoBloque)}</span>` : ''}
+                ${blockTotal > 0 ? `<span class="px-2.5 py-0.5 rounded font-bold ${blockDone === blockTotal ? 'bg-[#4FBBBC] text-black' : 'bg-[#181F1F] text-[#4FBBBC] border border-[#4FBBBC]/45'}">${blockDone}/${blockTotal}</span>` : ''}
+                <span class="text-[10px] uppercase text-neutral-300 hidden sm:inline">${isBlockOpen ? 'Ocultar' : 'Desplegar'}</span>
               </div>
-            </div>
+            </button>
 
-            <div id="ath-body-${item.uid}" class="${expandByDefault ? '' : 'hidden'} px-4 pb-4 pt-2 border-t border-[#3A4747]/80 space-y-4">
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                <div class="bg-[#181F1F]/80 border border-[#3A4747] rounded-xl p-2.5">
-                  <span class="text-[10px] font-mono text-neutral-400 block">Series × Reps</span>
-                  <strong class="text-[#E2DAC2] font-mono">${escapeAttr(item.series)} × ${escapeAttr(item.reps)}</strong>
-                </div>
-                <div class="bg-[#181F1F]/80 border border-[#3A4747] rounded-xl p-2.5">
-                  <span class="text-[10px] font-mono text-neutral-400 block">Tempo</span>
-                  <strong class="text-[#E2DAC2] font-mono">${escapeAttr(item.tempo || 'Controlado')}</strong>
-                </div>
-                <div class="bg-[#181F1F]/80 border border-[#3A4747] rounded-xl p-2.5">
-                  <span class="text-[10px] font-mono text-neutral-400 block">Descanso</span>
-                  <strong class="text-[#E2DAC2] font-mono">${escapeAttr(item.descanso || '90s')}</strong>
-                </div>
-                <div class="bg-[#181F1F]/80 border border-[#3A4747] rounded-xl p-2.5">
-                  <span class="text-[10px] font-mono text-neutral-400 block">Grupo Muscular</span>
-                  <strong class="text-[#E2DAC2] truncate block">${escapeAttr(item.grupo)}</strong>
-                </div>
-              </div>
-
-              ${item.notas ? `
-                <div class="bg-[#181F1F]/80 border border-[#3A4747] rounded-xl p-3 text-xs text-[#E2DAC2]/90 flex items-start gap-2">
-                  <i data-lucide="info" class="w-4 h-4 text-[#4FBBBC] shrink-0 mt-0.5"></i>
-                  <p>${escapeAttr(item.notas)}</p>
-                </div>
-              ` : ''}
-
-              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end pt-1">
-                <div class="sm:col-span-3">
-                  <label class="block text-[10px] font-mono uppercase text-neutral-400 mb-1">Carga Real Utilizada</label>
-                  <input type="text" value="${escapeAttr(item.cargaReal || item.carga)}" oninput="updateAthleteExecution('${item.uid}', 'cargaReal', this.value)" class="w-full bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl px-3 py-2 text-xs font-mono font-bold text-[#E2DAC2] outline-none" />
-                </div>
-                <div class="sm:col-span-4">
-                  <label class="block text-[10px] font-mono uppercase text-neutral-400 mb-1">Material / Implemento Usado</label>
-                  <input type="text" value="${escapeAttr(item.materialReal || item.equipamiento)}" oninput="updateAthleteExecution('${item.uid}', 'materialReal', this.value)" class="w-full bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl px-3 py-2 text-xs text-[#E2DAC2] outline-none" />
-                </div>
-                <div class="sm:col-span-2">
-                  <label class="block text-[10px] font-mono uppercase text-neutral-400 mb-1">RPE (1 - 10)</label>
-                  <select onchange="updateAthleteExecution('${item.uid}', 'rpe', Number(this.value))" class="w-full bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl px-2.5 py-2 text-xs font-mono font-bold text-[#4FBBBC] outline-none">
-                    ${[1,2,3,4,5,6,7,8,9,10].map(n =>
-                      `<option value="${n}" ${Number(item.rpe) === n ? 'selected' : ''}>RPE ${n}</option>`
-                    ).join('')}
-                  </select>
-                </div>
-                <div class="sm:col-span-3">
-                  <button type="button" onclick="toggleExerciseDone('${item.uid}')" class="w-full py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all ${
-                    isDone
-                      ? 'bg-[#4FBBBC] text-black shadow-lg shadow-[#4FBBBC]/25'
-                      : 'bg-[#2A3434] hover:bg-[#4FBBBC]/15 text-[#E2DAC2] border border-[#4FBBBC]/65'
-                  }">
-                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-                    <span>${isDone ? 'Realizado ✓' : 'Marcar Realizado'}</span>
-                  </button>
-                </div>
-              </div>
+            <div class="${isBlockOpen ? '' : 'hidden'} p-3.5 sm:p-4 space-y-3 border-t ${accent.border}">
+              ${exCardsHtml || '<p class="text-xs text-neutral-400">Sin ejercicios en este bloque.</p>'}
             </div>
           </div>
         `;
@@ -3143,8 +3148,20 @@ function jsonResponse(obj) {
 
           <div class="p-4 sm:p-5 space-y-3">
             ${session.notas ? `<p class="text-xs text-[#E2DAC2]/90 bg-[#2A3434] border border-[#3A4747] rounded-xl px-3.5 py-2.5"><strong class="text-[#4FBBBC]">Nota del Coach:</strong> ${escapeAttr(session.notas)}</p>` : ''}
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-              ${previewBullets}
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+                ${previewBullets}
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="setAllAthleteBlocksExpanded(true)" class="px-2.5 py-1 rounded-lg bg-[#2A3434] hover:bg-[#4FBBBC]/15 border border-[#3A4747] hover:border-[#4FBBBC]/60 text-[11px] font-mono text-[#E2DAC2] hover:text-[#4FBBBC] flex items-center gap-1 transition-colors">
+                  <i data-lucide="chevrons-down-up" class="w-3.5 h-3.5"></i>
+                  <span>Desplegar todo</span>
+                </button>
+                <button type="button" onclick="setAllAthleteBlocksExpanded(false)" class="px-2.5 py-1 rounded-lg bg-[#2A3434] hover:bg-[#323E3E] border border-[#3A4747] text-[11px] font-mono text-neutral-300 hover:text-[#E2DAC2] flex items-center gap-1 transition-colors">
+                  <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5"></i>
+                  <span>Cerrar todo</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -3169,6 +3186,83 @@ function jsonResponse(obj) {
     }
 
     const expandedAthleteCardUids = new Set();
+    const expandedAthleteBlockKeys = new Set();
+    let athleteBlocksInitializedForKey = '';
+
+    function buildSessionBlocks(items) {
+      const blocks = [];
+      let currentBlock = null;
+      let autoBlockIdx = 0;
+
+      for (const item of items) {
+        if (!item) continue;
+        if (item.type === 'block') {
+          autoBlockIdx++;
+          const blockKey = item.uid || `blk-${autoBlockIdx}`;
+          currentBlock = {
+            key: blockKey,
+            code: (item.code || String.fromCharCode(64 + autoBlockIdx)).trim(),
+            titulo: (item.titulo || `Bloque ${item.code || autoBlockIdx}`).trim(),
+            subtitulo: item.subtitulo || '',
+            rondas: item.rondas || '',
+            descansoBloque: item.descansoBloque || '',
+            accent: item.accent || 'emerald',
+            exercises: []
+          };
+          blocks.push(currentBlock);
+        } else {
+          const itemBlkLabel = (item.bloque || 'A').trim();
+          if (!currentBlock) {
+            autoBlockIdx++;
+            currentBlock = {
+              key: `grp-${itemBlkLabel.toLowerCase()}-${autoBlockIdx}`,
+              code: itemBlkLabel,
+              titulo: itemBlkLabel.toLowerCase().startsWith('bloque') ? itemBlkLabel : `Bloque ${itemBlkLabel}`,
+              subtitulo: '',
+              rondas: '',
+              descansoBloque: '',
+              accent: ['emerald', 'amber', 'sky', 'violet'][(autoBlockIdx - 1) % 4],
+              exercises: []
+            };
+            blocks.push(currentBlock);
+          }
+          currentBlock.exercises.push(item);
+        }
+      }
+      return blocks;
+    }
+
+    function ensureAthleteBlockExpansionState(sessionKey, blocks) {
+      if (blocks.length === 0) return;
+      if (athleteBlocksInitializedForKey !== sessionKey) {
+        athleteBlocksInitializedForKey = sessionKey;
+        expandedAthleteBlockKeys.clear();
+        // Open first block by default for immediate clarity; user can toggle any or all
+        expandedAthleteBlockKeys.add(blocks[0].key);
+      }
+    }
+
+    function toggleAthleteBlock(blockKey) {
+      if (expandedAthleteBlockKeys.has(blockKey)) {
+        expandedAthleteBlockKeys.delete(blockKey);
+      } else {
+        expandedAthleteBlockKeys.add(blockKey);
+      }
+      renderAthleteWorkoutWorkspace();
+    }
+
+    function setAllAthleteBlocksExpanded(expandAll) {
+      const key = `${state.selectedAthleteViewId}__${state.athleteSelectedDate}`;
+      const session = state.sessions[key];
+      if (!session || !Array.isArray(session.ejercicios)) return;
+      const blocks = buildSessionBlocks(normalizeSessionItems(session.ejercicios));
+      athleteBlocksInitializedForKey = key;
+      expandedAthleteBlockKeys.clear();
+      if (expandAll) {
+        blocks.forEach(b => expandedAthleteBlockKeys.add(b.key));
+      }
+      renderAthleteWorkoutWorkspace();
+    }
 
     function toggleAthleteCardExpand(uid) {
       const body = document.getElementById(`ath-body-${uid}`);
