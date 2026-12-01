@@ -751,9 +751,10 @@ function doPost(e) {
     var isPlan = (tipoRegistro === &quot;PLANIFICACION&quot;);
     var baseTabName = isPlan ? &quot;Planificaciones&quot; : &quot;Historial_Entrenamientos&quot;;
     var deportistaName = String(data.deportista || data.athleteId || &quot;General&quot;).trim();
+    var fechaSesion = String(data.fecha || &quot;&quot;).trim();
     var athleteTag = sanitizeTabSuffix(deportistaName);
 
-    // Pestaña dedicada por deportista: ej. &quot;Planificaciones - Nico Tapia&quot; o &quot;Historial - Nico Tapia&quot;
+    // Pestaña dedicada por deportista: ej. &quot;Plan - Nico Tapia&quot; o &quot;Historial - Nico Tapia&quot;
     var prefixShort = isPlan ? &quot;Plan&quot; : &quot;Historial&quot;;
     var athleteTabName = (prefixShort + &quot; - &quot; + athleteTag).substring(0, 99);
 
@@ -761,6 +762,12 @@ function doPost(e) {
     var athleteSheet = getOrCreateStructuredSheet(ss, athleteTabName);
 
     var rowsToAppend = buildStructuredRows(data, isPlan);
+
+    if (isPlan &amp;&amp; fechaSesion) {
+      replaceExistingPlanRowsForSession(generalSheet, deportistaName, fechaSesion);
+      replaceExistingPlanRowsForSession(athleteSheet, deportistaName, fechaSesion);
+    }
+
     if (rowsToAppend.length &gt; 0) {
       appendRowsToSheet(generalSheet, rowsToAppend);
       appendRowsToSheet(athleteSheet, rowsToAppend);
@@ -771,7 +778,8 @@ function doPost(e) {
       ok: true,
       pestanaGeneral: baseTabName,
       pestanaDeportista: athleteTabName,
-      filasGuardadas: rowsToAppend.length
+      filasGuardadas: rowsToAppend.length,
+      reemplazado: Boolean(isPlan &amp;&amp; fechaSesion)
     });
 
   } catch (err) {
@@ -779,65 +787,48 @@ function doPost(e) {
   }
 }
 
-function buildStructuredRows(data, isPlan) {
-  var timestamp = new Date();
-  var tipoLabel = isPlan ? &quot;PLANIFICACION&quot; : &quot;HISTORIAL_ENTRENAMIENTO&quot;;
-  var deportista = String(data.deportista || data.athleteId || &quot;&quot;).trim();
-  var fechaSesion = String(data.fecha || &quot;&quot;).trim();
-  var tituloSesion = String(data.titulo || &quot;&quot;).trim();
-  var rpePromedio = data.rpePromedio !== undefined &amp;&amp; data.rpePromedio !== null ? String(data.rpePromedio) : &quot;&quot;;
+function replaceExistingPlanRowsForSession(sheet, deportistaName, fechaSesion) {
+  if (!sheet || sheet.getLastRow() &lt; 2) return;
+  var targetSlug = normalizeSlug(deportistaName);
+  var targetFecha = formatDateValue(fechaSesion);
+  var data = sheet.getDataRange().getValues();
+  var headers = data[0].map(function(h) { return normalizeHeader(h); });
 
-  var rawItems = Array.isArray(data.ejercicios) ? data.ejercicios : [];
-  var currentBlock = &quot;A&quot;;
-  var rows = [];
+  var idxTipo = findColIndex(headers, [&quot;tipo&quot;, &quot;tiporegistro&quot;], 1);
+  var idxDep = findColIndex(headers, [&quot;deportista&quot;, &quot;atleta&quot;, &quot;athlete&quot;], 2);
+  var idxFecha = findColIndex(headers, [&quot;fecha_sesion&quot;, &quot;fecha&quot;], 3);
 
-  for (var i = 0; i &lt; rawItems.length; i++) {
-    var item = rawItems[i];
-    if (!item) continue;
+  var keptRows = [];
+  var removedCount = 0;
 
-    if (item.type === &quot;block&quot;) {
-      currentBlock = String(item.code || item.titulo || &quot;A&quot;).trim();
-      continue;
+  for (var i = 1; i &lt; data.length; i++) {
+    var row = data[i];
+    var tipoVal = idxTipo &gt;= 0 ? String(row[idxTipo] || &quot;&quot;).trim().toUpperCase() : &quot;PLANIFICACION&quot;;
+    var depVal = idxDep &gt;= 0 ? String(row[idxDep] || &quot;&quot;).trim() : &quot;&quot;;
+    var depSlug = normalizeSlug(depVal);
+    var rowFecha = formatDateValue(idxFecha &gt;= 0 ? row[idxFecha] : &quot;&quot;);
+
+    var isSamePlanSession = (tipoVal.indexOf(&quot;PLAN&quot;) === 0 || tipoVal === &quot;SESION&quot;) &amp;&amp;
+                              rowFecha === targetFecha &amp;&amp;
+                              (!depSlug || depSlug === targetSlug || depVal.toLowerCase() === String(deportistaName || &quot;&quot;).toLowerCase());
+
+    if (isSamePlanSession) {
+      removedCount++;
+    } else {
+      keptRows.push(row);
     }
-
-    var bloqueCol = String(item.bloque || currentBlock || &quot;A&quot;).trim();
-    var ejercicioCol = String(item.nombre || item.ejercicio || &quot;&quot;).trim();
-    if (!ejercicioCol) continue;
-
-    var zonaCol = String(item.zona || item.zonaDelCuerpo || &quot;Full Body&quot;).trim();
-    var tipoEjCol = String(item.grupo || item.tipoEjercicio || &quot;General&quot;).trim();
-    var equipCol = String(item.materialReal || item.equipamiento || &quot;&quot;).trim();
-    var serieCol = String(item.series || item.serie || &quot;&quot;).trim();
-    var repCol = String(item.reps || item.repeticion || &quot;&quot;).trim();
-    var descansoCol = String(item.descanso || &quot;&quot;).trim();
-    var cargaCol = String(item.cargaReal !== undefined ? item.cargaReal : (item.carga || &quot;&quot;)).trim();
-
-    var realizadoFlag = isPlan ? Boolean(item.realizado) : true;
-    var realizadoCol = realizadoFlag ? &quot;Realizado&quot; : &quot;No realizado&quot;;
-    var rpeCol = item.rpe !== undefined &amp;&amp; item.rpe !== null &amp;&amp; item.rpe !== &quot;&quot; ? String(item.rpe) : &quot;&quot;;
-
-    rows.push([
-      timestamp,
-      tipoLabel,
-      deportista,
-      fechaSesion,
-      tituloSesion,
-      rpePromedio,
-      bloqueCol,
-      ejercicioCol,
-      zonaCol,
-      tipoEjCol,
-      equipCol,
-      serieCol,
-      repCol,
-      descansoCol,
-      cargaCol,
-      realizadoCol,
-      rpeCol
-    ]);
   }
 
-  return rows;
+  if (removedCount &gt; 0) {
+    var lastRow = sheet.getLastRow();
+    var numCols = sheet.getLastColumn();
+    if (lastRow &gt;= 2) {
+      sheet.getRange(2, 1, lastRow - 1, numCols).clearContent();
+    }
+    if (keptRows.length &gt; 0) {
+      sheet.getRange(2, 1, keptRows.length, keptRows[0].length).setValues(keptRows);
+    }
+  }
 }
 
 function getStructuredHeaders() {
@@ -2417,7 +2408,7 @@ function jsonResponse(obj) {
       const candidates = [...new Set([athleteName, athleteId].map(x => String(x || '').trim()).filter(Boolean))];
       if (candidates.length === 0) return false;
 
-      let allRemoteSessions = [];
+      const byDateMap = {};
       for (const queryAthlete of candidates) {
         const separator = state.webhookUrl.includes('?') ? '&' : '?';
         const url = `${state.webhookUrl}${separator}action=get_plan&deportista=${encodeURIComponent(queryAthlete)}&_ts=${Date.now()}`;
@@ -2426,23 +2417,32 @@ function jsonResponse(obj) {
           if (!resp.ok) continue;
           const data = await resp.json();
           if (data && data.ok !== false && Array.isArray(data.sesiones) && data.sesiones.length > 0) {
-            allRemoteSessions = allRemoteSessions.concat(data.sesiones);
+            data.sesiones.forEach(ses => {
+              if (!ses || !ses.fecha) return;
+              const normItems = normalizeSessionItems(ses.ejercicios || []);
+              if (normItems.filter(i => i.type !== 'block').length === 0) return;
+              if (!byDateMap[ses.fecha] || normItems.length >= byDateMap[ses.fecha].ejercicios.length) {
+                byDateMap[ses.fecha] = {
+                  ...ses,
+                  ejercicios: normItems
+                };
+              }
+            });
           }
         } catch (err) {
           console.warn('Error consultando planificación para', queryAthlete, err.message);
         }
       }
 
-      if (allRemoteSessions.length === 0) return false;
+      const remoteDates = Object.keys(byDateMap);
+      if (remoteDates.length === 0) return false;
 
       let updatedAny = false;
-      allRemoteSessions.forEach(remoteSes => {
-        if (!remoteSes || !remoteSes.fecha) return;
-        const key = `${athleteId}__${remoteSes.fecha}`;
+      remoteDates.forEach(fecha => {
+        const remoteSes = byDateMap[fecha];
+        const key = `${athleteId}__${fecha}`;
         const existing = state.sessions[key];
         const remoteNormalized = normalizeSessionItems(remoteSes.ejercicios || []);
-        const remoteExercises = remoteNormalized.filter(i => i.type !== 'block');
-        if (remoteExercises.length === 0) return;
 
         if (existing && Array.isArray(existing.ejercicios)) {
           const localByName = {};
@@ -2465,8 +2465,8 @@ function jsonResponse(obj) {
 
         state.sessions[key] = {
           athleteId,
-          date: remoteSes.fecha,
-          titulo: remoteSes.titulo || (existing ? existing.titulo : `Sesión ${remoteSes.fecha}`),
+          date: fecha,
+          titulo: remoteSes.titulo || (existing ? existing.titulo : `Sesión ${fecha}`),
           notas: remoteSes.notas || (existing ? existing.notas : ''),
           published: true,
           updatedAt: remoteSes.updatedAt || new Date().toISOString(),
