@@ -337,10 +337,8 @@
                 } else if (char === "," && !inQuotes) {
                     row.push(current.trim());
                     current = "";
-                } else if ((char === "
-" || char === "") && !inQuotes) {
-                    if (char === "" && nextChar === "
-") i++;
+                } else if ((char === "\r" || char === "\n") && !inQuotes) {
+                    if (char === "\r" && nextChar === "\n") i++;
                     row.push(current.trim());
                     if (row.some(cell => cell !== "")) rows.push(row);
                     row = [];
@@ -396,6 +394,99 @@
             }).filter(item => item.nombre.length > 0);
         }
 
+        function parseExercisesFromGvizJson(respText) {
+            const match = respText.match(/google\.visualization\.Query\.setResponse\(([\s\S]+)\);?\s*$/);
+            if (!match) return [];
+            const payload = JSON.parse(match[1]);
+            if (!payload.table || !Array.isArray(payload.table.rows)) return [];
+
+            const cols = (payload.table.cols || []).map((c, idx) =>
+                normalizeKey(c.label || c.id || `col_${idx}`)
+            );
+
+            return payload.table.rows.map(r => {
+                const cells = r.c || [];
+                const rec = {};
+                cols.forEach((colName, idx) => {
+                    const cellObj = cells[idx];
+                    const val = cellObj ? (cellObj.v ?? cellObj.f ?? "") : "";
+                    rec[colName] = String(val);
+                });
+
+                const nombre = cleanCell(rec.nombre_del_ejercicio || rec.nombre || rec.ejercicio);
+                const zona = cleanCell(rec.zona_del_cuerpo || rec.zona || rec.categoria) || "General";
+                const grupo = cleanCell(rec.grupo_muscular_principal || rec.grupo_muscular || rec.grupo) || "General";
+                const tipo = cleanCell(rec.tipo_de_ejercicio || rec.tipo) || "General";
+                const nivel = cleanCell(rec.nivel_de_complejidad || rec.nivel) || "Medio";
+                const equipo = cleanCell(rec.equipamiento_requerido || rec.implementos || rec.equipo) || "Peso Corporal";
+
+                return { nombre, zona, grupo, tipo, nivel, equipo };
+            }).filter(item => item.nombre.length > 0);
+        }
+
+        function loadExercisesViaJsonp() {
+            return new Promise((resolve, reject) => {
+                const cbName = "__gvizSheetCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+                const script = document.createElement("script");
+                const timer = setTimeout(() => {
+                    cleanup();
+                    reject(new Error("Tiempo de espera agotado al consultar Google Sheets."));
+                }, 7000);
+
+                function cleanup() {
+                    clearTimeout(timer);
+                    delete window[cbName];
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                }
+
+                window[cbName] = function(resp) {
+                    cleanup();
+                    try {
+                        if (!resp || resp.status === "error") {
+                            const msg = resp && resp.errors && resp.errors[0] ? resp.errors[0].detailed_message : "Error de consulta en Google Sheets";
+                            reject(new Error(msg));
+                            return;
+                        }
+                        const cols = (resp.table && resp.table.cols ? resp.table.cols : []).map((c, idx) =>
+                            normalizeKey(c.label || c.id || `col_${idx}`)
+                        );
+                        const rows = ((resp.table && resp.table.rows) || []).map(r => {
+                            const cells = r.c || [];
+                            const rec = {};
+                            cols.forEach((colName, idx) => {
+                                const cellObj = cells[idx];
+                                const val = cellObj ? (cellObj.v ?? cellObj.f ?? "") : "";
+                                rec[colName] = String(val);
+                            });
+                            const nombre = cleanCell(rec.nombre_del_ejercicio || rec.nombre || rec.ejercicio);
+                            const zona = cleanCell(rec.zona_del_cuerpo || rec.zona || rec.categoria) || "General";
+                            const grupo = cleanCell(rec.grupo_muscular_principal || rec.grupo_muscular || rec.grupo) || "General";
+                            const tipo = cleanCell(rec.tipo_de_ejercicio || rec.tipo) || "General";
+                            const nivel = cleanCell(rec.nivel_de_complejidad || rec.nivel) || "Medio";
+                            const equipo = cleanCell(rec.equipamiento_requerido || rec.implementos || rec.equipo) || "Peso Corporal";
+                            return { nombre, zona, grupo, tipo, nivel, equipo };
+                        }).filter(item => item.nombre.length > 0);
+
+                        if (!rows.length) {
+                            reject(new Error("La hoja no devolvió ejercicios."));
+                            return;
+                        }
+                        resolve(rows);
+                    } catch (err) {
+                        reject(err);
+                    }
+                };
+
+                script.onerror = () => {
+                    cleanup();
+                    reject(new Error("No se pudo cargar el script desde Google Sheets."));
+                };
+
+                script.src = `https://docs.google.com/spreadsheets/d/${MASTER_SHEET_ID}/gviz/tq?sheet=EJERCICIOS&tqx=responseHandler:${cbName}&_t=${Date.now()}`;
+                document.body.appendChild(script);
+            });
+        }
+
         async function loadExercisesFromSheet(csvUrl = SHEET_CSV_URL) {
             const candidateUrls = [csvUrl, SHEET_GVIZ_CSV_URL].filter(Boolean);
             let lastError = null;
@@ -407,11 +498,15 @@
                     if (!res.ok) {
                         throw new Error(`HTTP ${res.status}`);
                     }
-                    const csvText = await res.text();
-                    if (/^\s*<!doctype html|<html/i.test(csvText)) {
+                    const text = await res.text();
+                    if (text.includes("google.visualization.Query.setResponse")) {
+                        const jsonpRows = parseExercisesFromGvizJson(text);
+                        if (jsonpRows.length) return jsonpRows;
+                    }
+                    if (/^\s*<!doctype html|<html/i.test(text)) {
                         throw new Error("El documento no es público o aún no está publicado en la web como CSV.");
                     }
-                    const rows = parseExercisesFromCSV(csvText);
+                    const rows = parseExercisesFromCSV(text);
                     if (!rows.length) {
                         throw new Error("La hoja CSV no devolvió filas válidas.");
                     }
@@ -421,7 +516,11 @@
                 }
             }
 
-            throw new Error(lastError ? lastError.message : "No se pudo obtener el CSV desde Google Sheets.");
+            try {
+                return await loadExercisesViaJsonp();
+            } catch (jsonpErr) {
+                throw new Error(jsonpErr.message || (lastError ? lastError.message : "No se pudo obtener datos desde Google Sheets."));
+            }
         }
 
         async function syncFromSheet(showAlertIfMissing = false) {
@@ -743,8 +842,7 @@
                         if (appData.atleta === "NICO TAPIA") appData.atleta = "BENTZON";
                     }
                 }
-                const unlockedOnLoad = verifyCoachPin("Ingresa el PIN de entrenador para abrir el modo editor (cancela para entrar en vista atleta):");
-                isAthleteMode = !unlockedOnLoad;
+                isAthleteMode = false;
             }
 
             document.getElementById('input-atleta').value = appData.atleta;
@@ -939,8 +1037,7 @@
             csvContent += `Atleta:,${appData.atleta},Objetivo:,${appData.objetivo},Rango:,${document.getElementById('rango-semana').innerText}
 
 `;
-            csvContent += "Sesion,Nombre del Ejercicio,Zona del Cuerpo,Grupo Muscular Principal,Tipo de Ejercicio,Nivel de Complejidad,Equipamiento Requerido,Series,Repeticiones,Carga (Kg/%),Descanso,RPE Registrado,Video YouTube
-";
+            csvContent += "Sesion,Nombre del Ejercicio,Zona del Cuerpo,Grupo Muscular Principal,Tipo de Ejercicio,Nivel de Complejidad,Equipamiento Requerido,Series,Repeticiones,Carga (Kg/%),Descanso,RPE Registrado,Video YouTube\n";
 
             Object.keys(appData.sesiones).forEach(sesionNum => {
                 const ejercicios = appData.sesiones[sesionNum];
@@ -960,8 +1057,7 @@
                         ex.rpe || "",
                         `"${ex.video || ''}"`
                     ].join(",");
-                    csvContent += row + "
-";
+                    csvContent += row + "\n";
                 });
             });
 
