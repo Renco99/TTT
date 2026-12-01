@@ -2993,6 +2993,7 @@ function jsonResponse(obj) {
 
       const sessionBlocks = buildSessionBlocks(items);
       ensureAthleteBlockExpansionState(key, sessionBlocks);
+      syncBlockAutoCollapseOnCompletion(sessionBlocks);
 
       let firstExerciseRendered = false;
       const cardsHtml = sessionBlocks.map(blk => {
@@ -3104,7 +3105,7 @@ function jsonResponse(obj) {
         }).join('');
 
         return `
-          <div class="rounded-2xl border ${accent.border} bg-[#222A2A]/95 overflow-hidden shadow-md">
+          <div id="ath-block-${blk.key}" class="scroll-mt-20 rounded-2xl border ${accent.border} bg-[#222A2A]/95 overflow-hidden shadow-md">
             <button type="button" onclick="toggleAthleteBlock('${blk.key}')" class="w-full px-4 py-3.5 ${accent.bg} hover:brightness-105 flex flex-wrap items-center justify-between gap-2 text-left transition-all">
               <div class="flex items-center gap-2.5 min-w-0">
                 <i data-lucide="${isBlockOpen ? 'chevron-down' : 'chevron-right'}" class="w-4 h-4 text-[#E2DAC2] shrink-0"></i>
@@ -3187,49 +3188,115 @@ function jsonResponse(obj) {
 
     const expandedAthleteCardUids = new Set();
     const expandedAthleteBlockKeys = new Set();
+    const manuallyCollapsedBlockKeys = new Set();
+    const completedAutoCollapsedBlockKeys = new Set();
     let athleteBlocksInitializedForKey = '';
+
+    function normalizeBlockToken(rawVal) {
+      return String(rawVal || '')
+        .trim()
+        .replace(/^bloque\s+/i, '')
+        .trim()
+        .toUpperCase();
+    }
 
     function buildSessionBlocks(items) {
       const blocks = [];
+      const blockByCode = new Map();
       let currentBlock = null;
       let autoBlockIdx = 0;
+      const accents = ['emerald', 'amber', 'sky', 'violet'];
+
+      function getOrCreateImplicitBlock(rawCode) {
+        const cleanCode = normalizeBlockToken(rawCode) || String.fromCharCode(65 + (autoBlockIdx % 26));
+        const mapKey = `code:${cleanCode.toLowerCase()}`;
+        if (blockByCode.has(mapKey)) {
+          return blockByCode.get(mapKey);
+        }
+        autoBlockIdx++;
+        const newBlk = {
+          key: `blk-auto-${cleanCode.toLowerCase()}-${autoBlockIdx}`,
+          code: cleanCode,
+          titulo: `Bloque ${cleanCode}`,
+          subtitulo: '',
+          rondas: '',
+          descansoBloque: '',
+          accent: accents[(autoBlockIdx - 1) % accents.length],
+          exercises: []
+        };
+        blockByCode.set(mapKey, newBlk);
+        blocks.push(newBlk);
+        return newBlk;
+      }
 
       for (const item of items) {
         if (!item) continue;
         if (item.type === 'block') {
           autoBlockIdx++;
-          const blockKey = item.uid || `blk-${autoBlockIdx}`;
-          currentBlock = {
-            key: blockKey,
-            code: (item.code || String.fromCharCode(64 + autoBlockIdx)).trim(),
-            titulo: (item.titulo || `Bloque ${item.code || autoBlockIdx}`).trim(),
-            subtitulo: item.subtitulo || '',
-            rondas: item.rondas || '',
-            descansoBloque: item.descansoBloque || '',
-            accent: item.accent || 'emerald',
-            exercises: []
-          };
-          blocks.push(currentBlock);
-        } else {
-          const itemBlkLabel = (item.bloque || 'A').trim();
-          if (!currentBlock) {
-            autoBlockIdx++;
+          const cleanCode = normalizeBlockToken(item.code || item.titulo) || String.fromCharCode(65 + ((autoBlockIdx - 1) % 26));
+          const mapKey = `code:${cleanCode.toLowerCase()}`;
+          const existing = blockByCode.get(mapKey);
+
+          if (existing) {
+            existing.titulo = (item.titulo || existing.titulo || `Bloque ${cleanCode}`).trim();
+            if (item.subtitulo) existing.subtitulo = item.subtitulo;
+            if (item.rondas) existing.rondas = item.rondas;
+            if (item.descansoBloque) existing.descansoBloque = item.descansoBloque;
+            if (item.accent) existing.accent = item.accent;
+            currentBlock = existing;
+          } else {
+            const blockKey = item.uid || `blk-${cleanCode.toLowerCase()}-${autoBlockIdx}`;
             currentBlock = {
-              key: `grp-${itemBlkLabel.toLowerCase()}-${autoBlockIdx}`,
-              code: itemBlkLabel,
-              titulo: itemBlkLabel.toLowerCase().startsWith('bloque') ? itemBlkLabel : `Bloque ${itemBlkLabel}`,
-              subtitulo: '',
-              rondas: '',
-              descansoBloque: '',
-              accent: ['emerald', 'amber', 'sky', 'violet'][(autoBlockIdx - 1) % 4],
+              key: blockKey,
+              code: cleanCode,
+              titulo: (item.titulo || `Bloque ${cleanCode}`).trim(),
+              subtitulo: item.subtitulo || '',
+              rondas: item.rondas || '',
+              descansoBloque: item.descansoBloque || '',
+              accent: item.accent || accents[(autoBlockIdx - 1) % accents.length],
               exercises: []
             };
+            blockByCode.set(mapKey, currentBlock);
             blocks.push(currentBlock);
           }
-          currentBlock.exercises.push(item);
+        } else {
+          const itemBlkRaw = String(item.bloque || '').trim();
+          const itemBlkNorm = normalizeBlockToken(itemBlkRaw);
+          let targetBlock = currentBlock;
+
+          if (itemBlkNorm && (!currentBlock || currentBlock.code.toUpperCase() !== itemBlkNorm)) {
+            targetBlock = getOrCreateImplicitBlock(itemBlkNorm);
+            currentBlock = targetBlock;
+          } else if (!targetBlock) {
+            targetBlock = getOrCreateImplicitBlock(itemBlkNorm || 'A');
+            currentBlock = targetBlock;
+          }
+
+          targetBlock.exercises.push(item);
         }
       }
       return blocks;
+    }
+
+    function syncBlockAutoCollapseOnCompletion(blocks) {
+      blocks.forEach(blk => {
+        if (!blk || blk.exercises.length === 0) return;
+        const doneCount = blk.exercises.filter(e => Boolean(e.realizado)).length;
+        const isAllDone = doneCount === blk.exercises.length;
+
+        if (isAllDone) {
+          if (!completedAutoCollapsedBlockKeys.has(blk.key)) {
+            completedAutoCollapsedBlockKeys.add(blk.key);
+            expandedAthleteBlockKeys.delete(blk.key);
+          }
+        } else {
+          // If an exercise is unchecked later, allow the block to be opened again
+          completedAutoCollapsedBlockKeys.delete(blk.key);
+          if (!manuallyCollapsedBlockKeys.has(blk.key)) {
+            expandedAthleteBlockKeys.add(blk.key);
+          }
+        }
+      });
     }
 
     function ensureAthleteBlockExpansionState(sessionKey, blocks) {
@@ -3237,16 +3304,26 @@ function jsonResponse(obj) {
       if (athleteBlocksInitializedForKey !== sessionKey) {
         athleteBlocksInitializedForKey = sessionKey;
         expandedAthleteBlockKeys.clear();
-        // Open first block by default for immediate clarity; user can toggle any or all
-        expandedAthleteBlockKeys.add(blocks[0].key);
+        manuallyCollapsedBlockKeys.clear();
+        completedAutoCollapsedBlockKeys.clear();
+
+        // Open non-completed blocks by default (or first block if all are done)
+        const pendingBlocks = blocks.filter(b => !(b.exercises.length > 0 && b.exercises.every(e => Boolean(e.realizado))));
+        if (pendingBlocks.length > 0) {
+          pendingBlocks.forEach(b => expandedAthleteBlockKeys.add(b.key));
+        } else {
+          blocks.forEach(b => completedAutoCollapsedBlockKeys.add(b.key));
+        }
       }
     }
 
     function toggleAthleteBlock(blockKey) {
       if (expandedAthleteBlockKeys.has(blockKey)) {
         expandedAthleteBlockKeys.delete(blockKey);
+        manuallyCollapsedBlockKeys.add(blockKey);
       } else {
         expandedAthleteBlockKeys.add(blockKey);
+        manuallyCollapsedBlockKeys.delete(blockKey);
       }
       renderAthleteWorkoutWorkspace();
     }
@@ -3258,8 +3335,17 @@ function jsonResponse(obj) {
       const blocks = buildSessionBlocks(normalizeSessionItems(session.ejercicios));
       athleteBlocksInitializedForKey = key;
       expandedAthleteBlockKeys.clear();
+      manuallyCollapsedBlockKeys.clear();
+
       if (expandAll) {
-        blocks.forEach(b => expandedAthleteBlockKeys.add(b.key));
+        blocks.forEach(b => {
+          expandedAthleteBlockKeys.add(b.key);
+          completedAutoCollapsedBlockKeys.delete(b.key);
+        });
+      } else {
+        blocks.forEach(b => {
+          manuallyCollapsedBlockKeys.add(b.key);
+        });
       }
       renderAthleteWorkoutWorkspace();
     }
@@ -3295,9 +3381,54 @@ function jsonResponse(obj) {
       const ex = session.ejercicios.find(e => e.uid === uid && e.type !== 'block');
       if (!ex) return;
       ex.realizado = !ex.realizado;
+
+      const blocks = buildSessionBlocks(normalizeSessionItems(session.ejercicios));
+      ensureAthleteBlockExpansionState(key, blocks);
+      const parentIndex = blocks.findIndex(b => b.exercises.some(item => item.uid === uid));
+      const parentBlock = parentIndex >= 0 ? blocks[parentIndex] : null;
+      let nextBlockToScroll = null;
+
+      if (parentBlock && parentBlock.exercises.length > 0) {
+        const allDoneInBlock = parentBlock.exercises.every(item => Boolean(item.realizado));
+        if (allDoneInBlock && ex.realizado) {
+          completedAutoCollapsedBlockKeys.add(parentBlock.key);
+          expandedAthleteBlockKeys.delete(parentBlock.key);
+
+          const remainingBlocks = blocks.slice(parentIndex + 1);
+          const nextBlock =
+            remainingBlocks.find(b => b.exercises.some(item => !item.realizado)) ||
+            remainingBlocks[0] ||
+            null;
+
+          if (nextBlock) {
+            expandedAthleteBlockKeys.add(nextBlock.key);
+            manuallyCollapsedBlockKeys.delete(nextBlock.key);
+            completedAutoCollapsedBlockKeys.delete(nextBlock.key);
+            nextBlockToScroll = nextBlock;
+            showToast(`Bloque ${parentBlock.code} completado → Avanzando a ${nextBlock.titulo}.`, 'success');
+          } else {
+            showToast(`Bloque ${parentBlock.code} completado — ¡último bloque finalizado!`, 'success');
+          }
+        } else if (!allDoneInBlock) {
+          completedAutoCollapsedBlockKeys.delete(parentBlock.key);
+          if (!manuallyCollapsedBlockKeys.has(parentBlock.key)) {
+            expandedAthleteBlockKeys.add(parentBlock.key);
+          }
+        }
+      }
+
       saveState();
       renderAthleteAssignedDates();
       renderAthleteWorkoutWorkspace();
+
+      if (nextBlockToScroll) {
+        requestAnimationFrame(() => {
+          const nextEl = document.getElementById(`ath-block-${nextBlockToScroll.key}`);
+          if (nextEl) {
+            nextEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      }
     }
 
     async function finishWorkoutSession() {
