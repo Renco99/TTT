@@ -594,7 +594,7 @@
 
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var targetSlug = normalizeSlug(deportista);
-    var sesionesMap = {};
+    var sesionesByDate = {};
 
     var candidateSheets = [];
     var seenSheetNames = {};
@@ -612,8 +612,14 @@
       }
     }
 
-    for (var cIdx = 0; cIdx &lt; candidateSheets.length; cIdx++) {
-      var planSheet = candidateSheets[cIdx];
+    // Prefer dedicated athlete sheet if present so we don&#x27;t double-read general + dedicated sheets
+    var dedicatedSheets = candidateSheets.filter(function(s) {
+      return normalizeSlug(s.getName()) !== &quot;planificaciones&quot;;
+    });
+    var sheetsToRead = dedicatedSheets.length &gt; 0 ? dedicatedSheets : candidateSheets;
+
+    for (var cIdx = 0; cIdx &lt; sheetsToRead.length; cIdx++) {
+      var planSheet = sheetsToRead[cIdx];
       if (!planSheet || planSheet.getLastRow() &lt; 2) continue;
 
       var data = planSheet.getDataRange().getValues();
@@ -651,11 +657,11 @@
         if (tipoVal &amp;&amp; tipoVal.indexOf(&quot;PLAN&quot;) !== 0 &amp;&amp; tipoVal !== &quot;SESION&quot;) continue;
 
         var fechaSesion = formatDateValue(idxFecha &gt;= 0 ? row[idxFecha] : &quot;&quot;);
+        if (!fechaSesion) continue;
         var tituloSesion = String((idxTitulo &gt;= 0 ? row[idxTitulo] : &quot;&quot;) || (&quot;Sesión &quot; + fechaSesion)).trim();
-        var key = (fechaSesion || &quot;sin-fecha&quot;) + &quot;__&quot; + tituloSesion;
 
-        if (!sesionesMap[key]) {
-          sesionesMap[key] = {
+        if (!sesionesByDate[fechaSesion]) {
+          sesionesByDate[fechaSesion] = {
             fecha: fechaSesion,
             titulo: tituloSesion,
             notas: &quot;&quot;,
@@ -663,6 +669,11 @@
             updatedAt: formatDateValue(row[0]) || new Date().toISOString(),
             ejercicios: []
           };
+        } else {
+          sesionesByDate[fechaSesion].titulo = tituloSesion;
+          if (row[0]) {
+            sesionesByDate[fechaSesion].updatedAt = formatDateValue(row[0]) || sesionesByDate[fechaSesion].updatedAt;
+          }
         }
 
         var nombreEj = idxEjercicio &gt;= 0 ? String(row[idxEjercicio] || &quot;&quot;).trim() : &quot;&quot;;
@@ -671,8 +682,8 @@
           var realizadoRaw = idxRealizado &gt;= 0 ? String(row[idxRealizado] || &quot;&quot;).trim().toLowerCase() : &quot;&quot;;
           var isDone = (realizadoRaw === &quot;realizado&quot; || realizadoRaw === &quot;true&quot; || realizadoRaw === &quot;si&quot; || realizadoRaw === &quot;sí&quot; || realizadoRaw === &quot;1&quot; || realizadoRaw === &quot;✓&quot;);
 
-          sesionesMap[key].ejercicios.push({
-            uid: &quot;row-&quot; + cIdx + &quot;-&quot; + i + &quot;-&quot; + sesionesMap[key].ejercicios.length,
+          upsertExerciseItem(sesionesByDate[fechaSesion].ejercicios, {
+            uid: &quot;row-&quot; + cIdx + &quot;-&quot; + i,
             type: &quot;exercise&quot;,
             bloque: bloqueVal || &quot;A&quot;,
             nombre: nombreEj,
@@ -686,18 +697,20 @@
             carga: idxCarga &gt;= 0 ? String(row[idxCarga] || &quot;A definir&quot;).trim() : &quot;A definir&quot;,
             cargaReal: idxCarga &gt;= 0 ? String(row[idxCarga] || &quot;A definir&quot;).trim() : &quot;A definir&quot;,
             realizado: isDone,
+            estadoRealizado: isDone ? &quot;realizado&quot; : &quot;no realizado&quot;,
             rpe: idxRpe &gt;= 0 &amp;&amp; row[idxRpe] !== &quot;&quot; ? Number(row[idxRpe]) : 8
           });
         } else if (idxJson &gt;= 0 &amp;&amp; row[idxJson]) {
           try {
             var parsedList = typeof row[idxJson] === &quot;string&quot; ? JSON.parse(row[idxJson]) : row[idxJson];
             if (Array.isArray(parsedList)) {
-              parsedList.forEach(function(item) {
+              parsedList.forEach(function(item, pIdx) {
                 if (item &amp;&amp; item.type === &quot;block&quot;) {
-                  sesionesMap[key].ejercicios.push(item);
-                } else if (item) {
-                  sesionesMap[key].ejercicios.push({
-                    uid: item.uid || (&quot;json-&quot; + i + &quot;-&quot; + sesionesMap[key].ejercicios.length),
+                  sesionesByDate[fechaSesion].ejercicios.push(item);
+                } else if (item &amp;&amp; item.nombre) {
+                  var doneFlag = Boolean(item.realizado);
+                  upsertExerciseItem(sesionesByDate[fechaSesion].ejercicios, {
+                    uid: item.uid || (&quot;json-&quot; + i + &quot;-&quot; + pIdx),
                     type: &quot;exercise&quot;,
                     bloque: item.bloque || &quot;A&quot;,
                     nombre: item.nombre || &quot;&quot;,
@@ -710,7 +723,8 @@
                     descanso: item.descanso || &quot;75s&quot;,
                     carga: item.carga || &quot;A definir&quot;,
                     cargaReal: item.cargaReal || item.carga || &quot;A definir&quot;,
-                    realizado: Boolean(item.realizado),
+                    realizado: doneFlag,
+                    estadoRealizado: doneFlag ? &quot;realizado&quot; : &quot;no realizado&quot;,
                     rpe: item.rpe !== undefined ? Number(item.rpe) : 8,
                     tempo: item.tempo || &quot;&quot;,
                     notas: item.notas || &quot;&quot;,
@@ -724,8 +738,8 @@
       }
     }
 
-    var sesiones = Object.keys(sesionesMap).map(function(k) {
-      return sesionesMap[k];
+    var sesiones = Object.keys(sesionesByDate).map(function(k) {
+      return sesionesByDate[k];
     }).sort(function(a, b) {
       return String(a.fecha).localeCompare(String(b.fecha));
     });
@@ -741,6 +755,20 @@
   }
 }
 
+function upsertExerciseItem(list, newItem) {
+  var key = String(newItem.bloque || &quot;A&quot;).toLowerCase().trim() + &quot;__&quot; + String(newItem.nombre || &quot;&quot;).toLowerCase().trim();
+  for (var i = 0; i &lt; list.length; i++) {
+    if (list[i] &amp;&amp; list[i].type !== &quot;block&quot;) {
+      var existingKey = String(list[i].bloque || &quot;A&quot;).toLowerCase().trim() + &quot;__&quot; + String(list[i].nombre || &quot;&quot;).toLowerCase().trim();
+      if (existingKey === key) {
+        list[i] = newItem;
+        return;
+      }
+    }
+  }
+  list.push(newItem);
+}
+
 function doPost(e) {
   try {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -751,10 +779,9 @@ function doPost(e) {
     var isPlan = (tipoRegistro === &quot;PLANIFICACION&quot;);
     var baseTabName = isPlan ? &quot;Planificaciones&quot; : &quot;Historial_Entrenamientos&quot;;
     var deportistaName = String(data.deportista || data.athleteId || &quot;General&quot;).trim();
-    var fechaSesion = String(data.fecha || &quot;&quot;).trim();
+    var fechaSesion = formatDateValue(String(data.fecha || &quot;&quot;).trim());
     var athleteTag = sanitizeTabSuffix(deportistaName);
 
-    // Pestaña dedicada por deportista: ej. &quot;Plan - Nico Tapia&quot; o &quot;Historial - Nico Tapia&quot;
     var prefixShort = isPlan ? &quot;Plan&quot; : &quot;Historial&quot;;
     var athleteTabName = (prefixShort + &quot; - &quot; + athleteTag).substring(0, 99);
 
@@ -763,14 +790,19 @@ function doPost(e) {
 
     var rowsToAppend = buildStructuredRows(data, isPlan);
 
-    if (isPlan &amp;&amp; fechaSesion) {
-      replaceExistingPlanRowsForSession(generalSheet, deportistaName, fechaSesion);
-      replaceExistingPlanRowsForSession(athleteSheet, deportistaName, fechaSesion);
+    if (fechaSesion) {
+      replaceExistingRowsForSession(generalSheet, deportistaName, fechaSesion, isPlan);
+      replaceExistingRowsForSession(athleteSheet, deportistaName, fechaSesion, isPlan);
     }
 
     if (rowsToAppend.length &gt; 0) {
       appendRowsToSheet(generalSheet, rowsToAppend);
       appendRowsToSheet(athleteSheet, rowsToAppend);
+    }
+
+    // Si llega un registro de historial/ejecución, también sincroniza el estado &quot;realizado&quot; / &quot;no realizado&quot; en las hojas de Planificación de esa fecha
+    if (!isPlan &amp;&amp; fechaSesion &amp;&amp; Array.isArray(data.ejercicios)) {
+      syncExecutionStatusToPlanSheets(ss, deportistaName, fechaSesion, data.ejercicios);
     }
 
     return jsonResponse({
@@ -779,7 +811,7 @@ function doPost(e) {
       pestanaGeneral: baseTabName,
       pestanaDeportista: athleteTabName,
       filasGuardadas: rowsToAppend.length,
-      reemplazado: Boolean(isPlan &amp;&amp; fechaSesion)
+      reemplazado: Boolean(fechaSesion)
     });
 
   } catch (err) {
@@ -787,7 +819,66 @@ function doPost(e) {
   }
 }
 
-function replaceExistingPlanRowsForSession(sheet, deportistaName, fechaSesion) {
+function buildStructuredRows(data, isPlan) {
+  var timestamp = new Date();
+  var tipoLabel = isPlan ? &quot;PLANIFICACION&quot; : &quot;HISTORIAL_ENTRENAMIENTO&quot;;
+  var deportista = String(data.deportista || data.athleteId || &quot;General&quot;).trim();
+  var fechaSesion = formatDateValue(String(data.fecha || &quot;&quot;).trim());
+  var tituloSesion = String(data.titulo || (&quot;Sesión &quot; + fechaSesion)).trim();
+  var rawItems = Array.isArray(data.ejercicios) ? data.ejercicios : [];
+
+  var exercises = rawItems.filter(function(item) {
+    return item &amp;&amp; item.type !== &quot;block&quot; &amp;&amp; String(item.nombre || &quot;&quot;).trim() !== &quot;&quot;;
+  });
+
+  var avgRpe = data.rpePromedio;
+  if (!avgRpe) {
+    if (exercises.length &gt; 0) {
+      var sumRpe = exercises.reduce(function(acc, ex) {
+        return acc + (Number(ex.rpe) || 8);
+      }, 0);
+      avgRpe = (sumRpe / exercises.length).toFixed(1);
+    } else {
+      avgRpe = &quot;&quot;;
+    }
+  }
+
+  var rows = [];
+  for (var i = 0; i &lt; exercises.length; i++) {
+    var ex = exercises[i];
+    var isDone = Boolean(ex.realizado);
+    var estadoTexto = isDone ? &quot;realizado&quot; : &quot;no realizado&quot;;
+    var cargaFinal = isPlan
+      ? String(ex.carga || ex.cargaReal || &quot;A definir&quot;).trim()
+      : String(ex.cargaReal || ex.carga || &quot;A definir&quot;).trim();
+    var equipFinal = isPlan
+      ? String(ex.equipamiento || ex.materialReal || &quot;Libre&quot;).trim()
+      : String(ex.materialReal || ex.equipamiento || &quot;Libre&quot;).trim();
+
+    rows.push([
+      timestamp,
+      tipoLabel,
+      deportista,
+      fechaSesion,
+      tituloSesion,
+      avgRpe,
+      String(ex.bloque || &quot;A&quot;).trim(),
+      String(ex.nombre || &quot;&quot;).trim(),
+      String(ex.zona || &quot;Full Body&quot;).trim(),
+      String(ex.grupo || &quot;General&quot;).trim(),
+      equipFinal,
+      String(ex.series || &quot;3&quot;).trim(),
+      String(ex.reps || &quot;10&quot;).trim(),
+      String(ex.descanso || &quot;75s&quot;).trim(),
+      cargaFinal,
+      estadoTexto,
+      ex.rpe !== undefined &amp;&amp; ex.rpe !== &quot;&quot; ? Number(ex.rpe) : &quot;&quot;
+    ]);
+  }
+  return rows;
+}
+
+function replaceExistingRowsForSession(sheet, deportistaName, fechaSesion, isPlan) {
   if (!sheet || sheet.getLastRow() &lt; 2) return;
   var targetSlug = normalizeSlug(deportistaName);
   var targetFecha = formatDateValue(fechaSesion);
@@ -803,16 +894,19 @@ function replaceExistingPlanRowsForSession(sheet, deportistaName, fechaSesion) {
 
   for (var i = 1; i &lt; data.length; i++) {
     var row = data[i];
-    var tipoVal = idxTipo &gt;= 0 ? String(row[idxTipo] || &quot;&quot;).trim().toUpperCase() : &quot;PLANIFICACION&quot;;
+    var tipoVal = idxTipo &gt;= 0 ? String(row[idxTipo] || &quot;&quot;).trim().toUpperCase() : (isPlan ? &quot;PLANIFICACION&quot; : &quot;HISTORIAL_ENTRENAMIENTO&quot;);
     var depVal = idxDep &gt;= 0 ? String(row[idxDep] || &quot;&quot;).trim() : &quot;&quot;;
     var depSlug = normalizeSlug(depVal);
     var rowFecha = formatDateValue(idxFecha &gt;= 0 ? row[idxFecha] : &quot;&quot;);
 
-    var isSamePlanSession = (tipoVal.indexOf(&quot;PLAN&quot;) === 0 || tipoVal === &quot;SESION&quot;) &amp;&amp;
-                              rowFecha === targetFecha &amp;&amp;
-                              (!depSlug || depSlug === targetSlug || depVal.toLowerCase() === String(deportistaName || &quot;&quot;).toLowerCase());
+    var matchesDateAndAthlete = (rowFecha === targetFecha) &amp;&amp;
+      (!depSlug || depSlug === targetSlug || depVal.toLowerCase() === String(deportistaName || &quot;&quot;).toLowerCase());
 
-    if (isSamePlanSession) {
+    var matchesType = isPlan
+      ? (tipoVal.indexOf(&quot;PLAN&quot;) === 0 || tipoVal === &quot;SESION&quot;)
+      : (tipoVal.indexOf(&quot;HIST&quot;) === 0 || tipoVal.indexOf(&quot;EJEC&quot;) === 0);
+
+    if (matchesDateAndAthlete &amp;&amp; matchesType) {
       removedCount++;
     } else {
       keptRows.push(row);
@@ -827,6 +921,64 @@ function replaceExistingPlanRowsForSession(sheet, deportistaName, fechaSesion) {
     }
     if (keptRows.length &gt; 0) {
       sheet.getRange(2, 1, keptRows.length, keptRows[0].length).setValues(keptRows);
+    }
+  }
+}
+
+function syncExecutionStatusToPlanSheets(ss, deportistaName, fechaSesion, exercisesList) {
+  var statusByName = {};
+  for (var i = 0; i &lt; exercisesList.length; i++) {
+    var ex = exercisesList[i];
+    if (!ex || ex.type === &quot;block&quot; || !ex.nombre) continue;
+    statusByName[String(ex.nombre).toLowerCase().trim()] = {
+      estado: Boolean(ex.realizado) ? &quot;realizado&quot; : &quot;no realizado&quot;,
+      rpe: ex.rpe !== undefined &amp;&amp; ex.rpe !== &quot;&quot; ? Number(ex.rpe) : &quot;&quot;,
+      cargaReal: ex.cargaReal || ex.carga || &quot;&quot;
+    };
+  }
+
+  var targetSlug = normalizeSlug(deportistaName);
+  var targetFecha = formatDateValue(fechaSesion);
+  var allSheets = ss.getSheets();
+
+  for (var s = 0; s &lt; allSheets.length; s++) {
+    var sh = allSheets[s];
+    var shSlug = normalizeSlug(sh.getName());
+    var sheetAthletePart = shSlug.replace(/^plan(?:ificaciones)?[-_]*/, &quot;&quot;);
+    var isPlanSheet = (shSlug === &quot;planificaciones&quot; || sheetAthletePart === targetSlug || shSlug === &quot;plan-&quot; + targetSlug);
+    if (!isPlanSheet || sh.getLastRow() &lt; 2) continue;
+
+    var range = sh.getDataRange();
+    var vals = range.getValues();
+    var hdrs = vals[0].map(function(h) { return normalizeHeader(h); });
+    var idxDep = findColIndex(hdrs, [&quot;deportista&quot;, &quot;atleta&quot;, &quot;athlete&quot;], 2);
+    var idxFecha = findColIndex(hdrs, [&quot;fecha_sesion&quot;, &quot;fecha&quot;], 3);
+    var idxEj = findColIndex(hdrs, [&quot;ejercicio&quot;, &quot;nombre&quot;], 7);
+    var idxReal = findColIndex(hdrs, [&quot;realizado_no_realizado&quot;, &quot;realizado&quot;], 15);
+    var idxRpe = findColIndex(hdrs, [&quot;rpe&quot;], 16);
+
+    var changed = false;
+    for (var r = 1; r &lt; vals.length; r++) {
+      var depVal = idxDep &gt;= 0 ? String(vals[r][idxDep] || &quot;&quot;).trim() : &quot;&quot;;
+      var depSlug = normalizeSlug(depVal);
+      var rowFecha = formatDateValue(idxFecha &gt;= 0 ? vals[r][idxFecha] : &quot;&quot;);
+      var ejName = idxEj &gt;= 0 ? String(vals[r][idxEj] || &quot;&quot;).toLowerCase().trim() : &quot;&quot;;
+
+      var sameAthlete = (shSlug !== &quot;planificaciones&quot;) || !depSlug || depSlug === targetSlug || depVal.toLowerCase() === deportistaName.toLowerCase();
+      if (sameAthlete &amp;&amp; rowFecha === targetFecha &amp;&amp; ejName &amp;&amp; statusByName[ejName]) {
+        var info = statusByName[ejName];
+        if (idxReal &gt;= 0) {
+          vals[r][idxReal] = info.estado;
+          changed = true;
+        }
+        if (idxRpe &gt;= 0 &amp;&amp; info.rpe !== &quot;&quot;) {
+          vals[r][idxRpe] = info.rpe;
+          changed = true;
+        }
+      }
+    }
+    if (changed) {
+      range.setValues(vals);
     }
   }
 }
@@ -881,22 +1033,6 @@ function appendRowsToSheet(sheet, rows) {
   sheet.getRange(startRow, 1, rows.length, rows[0].length).setValues(rows);
 }
 
-function findAthleteSheet(ss, basePrefix, deportista) {
-  var slug = normalizeSlug(deportista);
-  var sheets = ss.getSheets();
-  for (var i = 0; i &lt; sheets.length; i++) {
-    var name = sheets[i].getName();
-    var normName = normalizeSlug(name);
-    if (normName.indexOf(normalizeSlug(basePrefix)) === 0 &amp;&amp; normName.indexOf(slug) !== -1) {
-      return sheets[i];
-    }
-    if (normName.indexOf(&quot;plan&quot;) === 0 &amp;&amp; normName.indexOf(slug) !== -1) {
-      return sheets[i];
-    }
-  }
-  return null;
-}
-
 function sanitizeTabSuffix(name) {
   return String(name || &quot;Deportista&quot;)
     .replace(/[\\\/\?\*\[\]:]/g, &quot;&quot;)
@@ -936,8 +1072,15 @@ function formatDateValue(val) {
     return Utilities.formatDate(val, tz, &quot;yyyy-MM-dd&quot;);
   }
   var s = String(val).trim();
-  var match = s.match(/^(\d{4}-\d{2}-\d{2})/);
-  return match ? match[1] : s;
+  var isoMatch = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (isoMatch) {
+    return isoMatch[1] + &quot;-&quot; + (&quot;0&quot; + isoMatch[2]).slice(-2) + &quot;-&quot; + (&quot;0&quot; + isoMatch[3]).slice(-2);
+  }
+  var slashMatch = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (slashMatch) {
+    return slashMatch[3] + &quot;-&quot; + (&quot;0&quot; + slashMatch[2]).slice(-2) + &quot;-&quot; + (&quot;0&quot; + slashMatch[1]).slice(-2);
+  }
+  return s;
 }
 
 function jsonResponse(obj) {
@@ -1254,6 +1397,7 @@ function jsonResponse(obj) {
       let blockCounter = 0;
       let currentBlockLabel = 'General';
       const normalized = [];
+      const seenExercisesMap = new Map();
 
       for (const raw of rawItems) {
         if (!raw) continue;
@@ -1274,16 +1418,27 @@ function jsonResponse(obj) {
             accent: BLOCK_ACCENT_STYLES[raw.accent] ? raw.accent : 'emerald'
           });
         } else {
-          normalized.push({
+          const blkCode = raw.bloque || currentBlockLabel;
+          const cleanName = String(raw.nombre || '').trim();
+          const dedupKey = `${String(blkCode).toLowerCase().trim()}__${cleanName.toLowerCase()}`;
+          const exObj = {
             ...raw,
             type: 'exercise',
             uid: raw.uid || ('item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
-            bloque: raw.bloque || currentBlockLabel,
+            bloque: blkCode,
+            nombre: cleanName,
             cargaReal: raw.cargaReal !== undefined ? raw.cargaReal : raw.carga,
             materialReal: raw.materialReal !== undefined ? raw.materialReal : raw.equipamiento,
             rpe: raw.rpe !== undefined ? raw.rpe : 8,
             realizado: Boolean(raw.realizado)
-          });
+          };
+          if (seenExercisesMap.has(dedupKey)) {
+            const prevIdx = seenExercisesMap.get(dedupKey);
+            normalized[prevIdx] = exObj;
+          } else {
+            seenExercisesMap.set(dedupKey, normalized.length);
+            normalized.push(exObj);
+          }
         }
       }
       return normalized;
@@ -2421,12 +2576,10 @@ function jsonResponse(obj) {
               if (!ses || !ses.fecha) return;
               const normItems = normalizeSessionItems(ses.ejercicios || []);
               if (normItems.filter(i => i.type !== 'block').length === 0) return;
-              if (!byDateMap[ses.fecha] || normItems.length >= byDateMap[ses.fecha].ejercicios.length) {
-                byDateMap[ses.fecha] = {
-                  ...ses,
-                  ejercicios: normItems
-                };
-              }
+              byDateMap[ses.fecha] = {
+                ...ses,
+                ejercicios: normItems
+              };
             });
           }
         } catch (err) {
@@ -3010,12 +3163,13 @@ function jsonResponse(obj) {
         return;
       }
 
-      exercisesOnly.forEach(e => { e.realizado = true; });
       saveState();
 
       const ath = state.athletes.find(a => a.id === state.selectedAthleteViewId);
+      const markedExercises = exercisesOnly.filter(e => Boolean(e.realizado));
+      const rpeSource = markedExercises.length > 0 ? markedExercises : exercisesOnly;
       const avgRpe = (
-        exercisesOnly.reduce((acc, e) => acc + (Number(e.rpe) || 7), 0) / exercisesOnly.length
+        rpeSource.reduce((acc, e) => acc + (Number(e.rpe) || 7), 0) / rpeSource.length
       ).toFixed(1);
 
       const record = {
@@ -3034,6 +3188,8 @@ function jsonResponse(obj) {
           cargaPrescrita: e.carga,
           cargaReal: e.cargaReal || e.carga,
           materialReal: e.materialReal || e.equipamiento,
+          realizado: Boolean(e.realizado),
+          estado: Boolean(e.realizado) ? 'realizado' : 'no realizado',
           rpe: e.rpe || 7
         }))
       };
