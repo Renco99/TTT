@@ -15,9 +15,15 @@
         .load-input {
             @apply w-20 h-8 mx-auto block bg-stone-100 border-b-2 border-stone-300 text-center text-xs md:text-sm font-black italic text-stone-800 focus:outline-none focus:border-orange-600 focus:bg-orange-50 transition-all rounded-md;
         }
+        .load-input.athlete-modified {
+            @apply bg-red-50 border-b-2 border-red-600 text-red-600 font-black;
+        }
 
         .rpe-input {
             @apply w-11 h-8 mx-auto block bg-orange-50 border-b-2 border-orange-300 text-center text-sm md:text-base font-black text-orange-600 focus:outline-none focus:border-orange-600 transition-all rounded-md;
+        }
+        .rpe-input.athlete-modified {
+            @apply bg-red-50 border-b-2 border-red-600 text-red-600 font-black;
         }
 
         .day-btn {
@@ -71,11 +77,11 @@
 
             <!-- Botones de Acción y RPE Promedio -->
             <div class="flex flex-wrap items-center gap-2.5">
-                <div class="flex flex-col gap-1.5">
+                <div class="flex flex-col gap-1.5" id="coach-action-controls">
                     <button onclick="shareLink()" id="btn-share" class="bg-orange-600 hover:bg-orange-700 text-white text-[10px] font-black uppercase italic px-3.5 py-2 rounded-xl shadow transition-all">
                         🔗 Copiar Link Atleta
                     </button>
-                    <div class="flex gap-1.5">
+                    <div class="flex gap-1.5" id="coach-secondary-controls">
                         <button onclick="exportToCSV()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-[9px] font-black uppercase italic px-2.5 py-1 rounded-lg transition-all">
                             📊 Excel / CSV
                         </button>
@@ -286,9 +292,9 @@
     </div>
 
     <script>
-        // PIN de acceso para activar la Vista: Editor (al cargar sin enlace de atleta o al cambiar desde vista atleta)
         const COACH_PIN = "2026";
         let isAthleteLinkLocked = false;
+        let currentPlanKey = "default";
 
         const MASTER_SHEET_ID = "1fIXlKcX2OCFhqu5f5FCccEypfv_dXaW-ytGSRWiaKVo";
         const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${MASTER_SHEET_ID}/export?format=csv&gid=0`;
@@ -337,8 +343,10 @@
                 } else if (char === "," && !inQuotes) {
                     row.push(current.trim());
                     current = "";
-                } else if ((char === "\r" || char === "\n") && !inQuotes) {
-                    if (char === "\r" && nextChar === "\n") i++;
+                } else if ((char === "" || char === "
+") && !inQuotes) {
+                    if (char === "" && nextChar === "
+") i++;
                     row.push(current.trim());
                     if (row.some(cell => cell !== "")) rows.push(row);
                     row = [];
@@ -600,14 +608,49 @@
                         series: "4",
                         reps: "6",
                         carga: "100kg",
+                        cargaPrescrita: "100kg",
                         pausa: "120s",
                         video: "",
-                        rpe: ""
+                        rpe: "",
+                        modCarga: false,
+                        modRpe: false
                     }
                 ],
                 2: [], 3: [], 4: [], 5: []
             }
         };
+
+        function getPlanStorageKey(dataObj) {
+            const raw = `${(dataObj.atleta || "ATLETA").trim().toUpperCase()}__${(dataObj.objetivo || "PLAN").trim().toUpperCase()}`;
+            return "coach_plan_v5_" + encodeURIComponent(raw);
+        }
+
+        function normalizeSessionExercises(list) {
+            return (Array.isArray(list) ? list : []).map(ex => {
+                const cargaVal = ex.carga !== undefined ? ex.carga : "";
+                const prescrita = ex.cargaPrescrita !== undefined ? ex.cargaPrescrita : cargaVal;
+                return {
+                    ...ex,
+                    carga: cargaVal,
+                    cargaPrescrita: prescrita,
+                    rpe: ex.rpe !== undefined ? ex.rpe : "",
+                    modCarga: Boolean(ex.modCarga) || (String(cargaVal).trim() !== String(prescrita).trim()),
+                    modRpe: Boolean(ex.modRpe) || (String(ex.rpe ?? "").trim() !== "")
+                };
+            });
+        }
+
+        function hydrateAppData(rawObj) {
+            const base = {
+                atleta: rawObj.atleta || "BENTZON",
+                objetivo: rawObj.objetivo || "PERFORMANCE",
+                sesiones: { 1: [], 2: [], 3: [], 4: [], 5: [] }
+            };
+            [1, 2, 3, 4, 5].forEach(s => {
+                base.sesiones[s] = normalizeSessionExercises((rawObj.sesiones && rawObj.sesiones[s]) || []);
+            });
+            return base;
+        }
 
         function showLinkAlert(msg) {
             const box = document.getElementById("link-alert");
@@ -622,13 +665,22 @@
             const compact = {
                 a: obj.atleta,
                 o: obj.objetivo,
-                v: "athlete",
                 s: {}
             };
             Object.keys(obj.sesiones).forEach(k => {
                 compact.s[k] = obj.sesiones[k].map(ex => [
-                    ex.id, ex.nombre, ex.zona, ex.grupo, ex.tipo, ex.nivel, ex.equipo,
-                    ex.series, ex.reps, ex.carga || "", ex.pausa, ex.video || ""
+                    ex.id,
+                    ex.nombre,
+                    ex.zona,
+                    ex.grupo,
+                    ex.tipo,
+                    ex.nivel,
+                    ex.equipo,
+                    ex.series,
+                    ex.reps,
+                    ex.cargaPrescrita !== undefined ? ex.cargaPrescrita : (ex.carga || ""),
+                    ex.pausa,
+                    ex.video || ""
                 ]);
             });
             const json = JSON.stringify(compact);
@@ -655,15 +707,17 @@
                         series: arr[7],
                         reps: arr[8],
                         carga: arr[9],
+                        cargaPrescrita: arr[9],
                         pausa: arr[10],
                         video: arr[11] || "",
-                        rpe: ""
+                        rpe: "",
+                        modCarga: false,
+                        modRpe: false
                     }));
                 });
-                full.isAthleteShare = parsed.v === "athlete";
                 return full;
             }
-            return { ...parsed, isAthleteShare: parsed.v === "athlete" };
+            return parsed;
         }
 
         function initCatalogUI() {
@@ -805,52 +859,82 @@
             return true;
         }
 
+        function mergeAthleteProgressIntoPlan(planObj, progressMap) {
+            if (!progressMap) return planObj;
+            Object.keys(planObj.sesiones).forEach(s => {
+                planObj.sesiones[s].forEach(ex => {
+                    const saved = progressMap[ex.id];
+                    if (saved) {
+                        if (saved.rpe !== undefined && String(saved.rpe).trim() !== "") {
+                            ex.rpe = saved.rpe;
+                            ex.modRpe = true;
+                        }
+                        if (saved.carga !== undefined) {
+                            const prescrita = ex.cargaPrescrita !== undefined ? ex.cargaPrescrita : ex.carga;
+                            ex.carga = saved.carga;
+                            ex.modCarga = Boolean(saved.modCarga) || (String(saved.carga).trim() !== String(prescrita).trim());
+                        }
+                    }
+                });
+            });
+            return planObj;
+        }
+
         function loadState() {
             isAthleteLinkLocked = false;
             const params = new URLSearchParams(window.location.search);
-            const isAthleteQueryParam = params.get("view") === "athlete" || params.get("mode") === "athlete";
+            const isAthleteParam = params.get("view") === "athlete" || params.get("role") === "athlete";
             const hash = window.location.hash.substring(1);
+
             if (hash) {
                 try {
-                    const shared = decodeData(hash);
+                    const shared = hydrateAppData(decodeData(hash));
                     appData = shared;
+                    currentPlanKey = getPlanStorageKey(appData);
                     isAthleteMode = true;
                     isAthleteLinkLocked = true;
-                    
-                    const savedProgress = localStorage.getItem('athlete_progress_' + hash.slice(0, 25));
+
+                    const progressKey = 'athlete_progress_' + hash.slice(0, 25);
+                    const savedProgress = localStorage.getItem(progressKey);
                     if (savedProgress) {
-                        const progressMap = JSON.parse(savedProgress);
+                        mergeAthleteProgressIntoPlan(appData, JSON.parse(savedProgress));
+                    }
+
+                    // Sincroniza también el borrador del entrenador si existe para este plan
+                    const coachPlanRaw = localStorage.getItem(currentPlanKey);
+                    if (coachPlanRaw) {
+                        const coachPlan = hydrateAppData(JSON.parse(coachPlanRaw));
+                        const pMap = {};
                         Object.keys(appData.sesiones).forEach(s => {
                             appData.sesiones[s].forEach(ex => {
-                                if (progressMap[ex.id]) {
-                                    if (progressMap[ex.id].rpe !== undefined) ex.rpe = progressMap[ex.id].rpe;
-                                    if (progressMap[ex.id].carga !== undefined) ex.carga = progressMap[ex.id].carga;
-                                }
+                                pMap[ex.id] = { rpe: ex.rpe, carga: ex.carga, modRpe: ex.modRpe, modCarga: ex.modCarga };
                             });
                         });
+                        mergeAthleteProgressIntoPlan(coachPlan, pMap);
+                        localStorage.setItem(currentPlanKey, JSON.stringify(coachPlan));
+                        localStorage.setItem('coach_draft_v4', JSON.stringify(coachPlan));
                     }
                 } catch (e) {
                     console.error("Error leyendo enlace", e);
-                    isAthleteMode = true;
-                    isAthleteLinkLocked = true;
-                    showLinkAlert("El enlace del atleta llegó incompleto o se cortó al enviarlo. Se abrió exclusivamente en Vista de Atleta.");
+                    isAthleteLinkLocked = false;
+                    isAthleteMode = !verifyCoachPin("El enlace llegó incompleto. Ingresa el PIN de entrenador para editar o cancela para ver en modo atleta:");
+                    showLinkAlert("El enlace abrió incompleto o se cortó al enviarlo (por ejemplo, tras el símbolo '#'). Pide o reenvía el enlace completo.");
                 }
-            } else if (isAthleteQueryParam) {
+            } else {
                 const localDraft = localStorage.getItem('coach_draft_v4');
                 if (localDraft) {
-                    appData = JSON.parse(localDraft);
+                    appData = hydrateAppData(JSON.parse(localDraft));
                 } else {
                     const prevDraft = localStorage.getItem('coach_draft_v3');
                     if (prevDraft) {
-                        appData = JSON.parse(prevDraft);
-                        if (appData.atleta === "NICO TAPIA") appData.atleta = "BENTZON";
+                        const parsedPrev = JSON.parse(prevDraft);
+                        if (parsedPrev.atleta === "NICO TAPIA") parsedPrev.atleta = "BENTZON";
+                        appData = hydrateAppData(parsedPrev);
                     }
                 }
-                isAthleteMode = false;
-                isAthleteLinkLocked = false;
-            } else {
-                isAthleteMode = true;
-                isAthleteLinkLocked = true;
+                currentPlanKey = getPlanStorageKey(appData);
+                isAthleteMode = Boolean(isAthleteParam);
+                isAthleteLinkLocked = Boolean(isAthleteParam);
             }
 
             document.getElementById('input-atleta').value = appData.atleta;
@@ -867,25 +951,23 @@
             const thActions = document.getElementById('th-actions');
 
             if (isAthleteLinkLocked || isAthleteMode) {
-                btnMode.style.display = 'none';
+                if (btnMode) btnMode.style.display = 'none';
+                if (btnShare && isAthleteLinkLocked) btnShare.style.display = 'none';
             } else {
-                btnMode.style.display = '';
-            }
-
-            if (btnShare) {
-                btnShare.style.display = isAthleteMode ? 'none' : '';
+                if (btnMode) btnMode.style.display = '';
+                if (btnShare) btnShare.style.display = '';
             }
 
             if (isAthleteMode) {
                 builder.style.display = 'none';
                 thActions.style.display = 'none';
-                btnMode.innerText = 'Vista: Atleta';
+                if (btnMode) btnMode.innerText = 'Vista: Atleta';
                 inputAtleta.readOnly = true;
                 inputObj.readOnly = true;
             } else {
                 builder.style.display = 'block';
                 thActions.style.display = '';
-                btnMode.innerText = 'Vista: Editor';
+                if (btnMode) btnMode.innerText = 'Vista: Editor';
                 inputAtleta.readOnly = false;
                 inputObj.readOnly = false;
             }
@@ -907,15 +989,18 @@
         }
 
         function updateMeta() {
-            if (isAthleteMode || isAthleteLinkLocked) return;
+            if (isAthleteMode) return;
             appData.atleta = document.getElementById('input-atleta').value;
             appData.objetivo = document.getElementById('input-objetivo').value;
+            currentPlanKey = getPlanStorageKey(appData);
             saveDraft();
         }
 
         function saveExerciseForm(e) {
             e.preventDefault();
-            if (isAthleteMode || isAthleteLinkLocked) return;
+            if (isAthleteMode) return;
+
+            const cargaInputVal = document.getElementById('ex-carga').value.trim() || '-';
             const payload = {
                 nombre: document.getElementById('ex-nombre').value.trim(),
                 zona: document.getElementById('ex-zona').value.trim(),
@@ -925,9 +1010,11 @@
                 equipo: document.getElementById('ex-equipo').value.trim(),
                 series: document.getElementById('ex-series').value.trim(),
                 reps: document.getElementById('ex-reps').value.trim(),
-                carga: document.getElementById('ex-carga').value.trim() || '-',
+                carga: cargaInputVal,
+                cargaPrescrita: cargaInputVal,
                 pausa: document.getElementById('ex-pausa').value.trim(),
-                video: document.getElementById('ex-video').value.trim()
+                video: document.getElementById('ex-video').value.trim(),
+                modCarga: false
             };
 
             if (editingExerciseId) {
@@ -943,7 +1030,8 @@
                 appData.sesiones[currentSession].push({
                     id: Date.now(),
                     ...payload,
-                    rpe: ""
+                    rpe: "",
+                    modRpe: false
                 });
                 e.target.reset();
             }
@@ -953,7 +1041,7 @@
         }
 
         function startEditExercise(id) {
-            if (isAthleteMode || isAthleteLinkLocked) return;
+            if (isAthleteMode) return;
             const ex = appData.sesiones[currentSession].find(item => item.id === id);
             if (!ex) return;
 
@@ -998,7 +1086,7 @@
         }
 
         function deleteExercise(id) {
-            if (isAthleteMode || isAthleteLinkLocked) return;
+            if (isAthleteMode) return;
             if (editingExerciseId === id) cancelEdit();
             appData.sesiones[currentSession] = appData.sesiones[currentSession].filter(ex => ex.id !== id);
             saveDraft();
@@ -1007,22 +1095,79 @@
 
         function updateFieldLive(id, field, val) {
             const exercise = appData.sesiones[currentSession].find(ex => ex.id === id);
-            if (exercise) {
-                exercise[field] = val;
-                saveDraft();
-                if (field === 'rpe') updateChartAndAvg();
+            if (!exercise) return;
+
+            exercise[field] = val;
+
+            if (isAthleteMode) {
+                if (field === 'rpe') {
+                    exercise.modRpe = String(val).trim() !== "";
+                }
+                if (field === 'carga') {
+                    const prescrita = exercise.cargaPrescrita !== undefined ? exercise.cargaPrescrita : "";
+                    exercise.modCarga = String(val).trim() !== String(prescrita).trim();
+                }
+            } else {
+                if (field === 'carga') {
+                    exercise.cargaPrescrita = val;
+                    exercise.modCarga = false;
+                }
+                if (field === 'rpe') {
+                    exercise.modRpe = String(val).trim() !== "";
+                }
+            }
+
+            saveDraft();
+
+            if (field === 'rpe') {
+                updateChartAndAvg();
+            }
+
+            const inputEl = document.getElementById(`${field}-input-${id}`);
+            if (inputEl) {
+                const isRed = (field === 'rpe' && exercise.modRpe) || (field === 'carga' && exercise.modCarga);
+                inputEl.classList.toggle('athlete-modified', isRed);
             }
         }
 
         function saveDraft() {
-            localStorage.setItem('coach_draft_v4', JSON.stringify(appData));
+            const planKey = getPlanStorageKey(appData);
+            localStorage.setItem(planKey, JSON.stringify(appData));
+
+            if (!isAthleteMode) {
+                localStorage.setItem('coach_draft_v4', JSON.stringify(appData));
+            } else {
+                const existingCoachRaw = localStorage.getItem(planKey);
+                if (existingCoachRaw) {
+                    const coachPlan = hydrateAppData(JSON.parse(existingCoachRaw));
+                    const pMap = {};
+                    Object.keys(appData.sesiones).forEach(s => {
+                        appData.sesiones[s].forEach(ex => {
+                            pMap[ex.id] = {
+                                rpe: ex.rpe,
+                                carga: ex.carga,
+                                modRpe: ex.modRpe,
+                                modCarga: ex.modCarga
+                            };
+                        });
+                    });
+                    mergeAthleteProgressIntoPlan(coachPlan, pMap);
+                    localStorage.setItem(planKey, JSON.stringify(coachPlan));
+                    localStorage.setItem('coach_draft_v4', JSON.stringify(coachPlan));
+                }
+            }
             
             const hash = window.location.hash.substring(1);
             if (hash) {
                 const progressMap = {};
                 Object.keys(appData.sesiones).forEach(s => {
                     appData.sesiones[s].forEach(ex => {
-                        progressMap[ex.id] = { rpe: ex.rpe, carga: ex.carga };
+                        progressMap[ex.id] = {
+                            rpe: ex.rpe,
+                            carga: ex.carga,
+                            modRpe: ex.modRpe,
+                            modCarga: ex.modCarga
+                        };
                     });
                 });
                 localStorage.setItem('athlete_progress_' + hash.slice(0, 25), JSON.stringify(progressMap));
@@ -1032,11 +1177,18 @@
         function shareLink() {
             const cleanData = JSON.parse(JSON.stringify(appData));
             Object.keys(cleanData.sesiones).forEach(s => {
-                cleanData.sesiones[s].forEach(ex => ex.rpe = "");
+                cleanData.sesiones[s].forEach(ex => {
+                    ex.rpe = "";
+                    ex.modRpe = false;
+                    ex.modCarga = false;
+                    if (ex.cargaPrescrita !== undefined) {
+                        ex.carga = ex.cargaPrescrita;
+                    }
+                });
             });
 
             const encoded = encodeData(cleanData);
-            const shareUrl = `${window.location.origin}${window.location.pathname}#${encoded}`;
+            const shareUrl = `${window.location.origin}${window.location.pathname}?view=athlete#${encoded}`;
             
             navigator.clipboard.writeText(shareUrl).then(() => {
                 const btn = document.getElementById('btn-share');
@@ -1050,9 +1202,12 @@
         }
 
         function exportToCSV() {
-            let csvContent = "\uFEFF";
-            csvContent += `Atleta:,${appData.atleta},Objetivo:,${appData.objetivo},Rango:,${document.getElementById('rango-semana').innerText}\n\n`;
-            csvContent += "Sesion,Nombre del Ejercicio,Zona del Cuerpo,Grupo Muscular Principal,Tipo de Ejercicio,Nivel de Complejidad,Equipamiento Requerido,Series,Repeticiones,Carga (Kg/%),Descanso,RPE Registrado,Video YouTube\n";
+            let csvContent = "﻿";
+            csvContent += `Atleta:,${appData.atleta},Objetivo:,${appData.objetivo},Rango:,${document.getElementById('rango-semana').innerText}
+
+`;
+            csvContent += "Sesion,Nombre del Ejercicio,Zona del Cuerpo,Grupo Muscular Principal,Tipo de Ejercicio,Nivel de Complejidad,Equipamiento Requerido,Series,Repeticiones,Carga (Kg/%),Descanso,RPE Registrado,Video YouTube
+";
 
             Object.keys(appData.sesiones).forEach(sesionNum => {
                 const ejercicios = appData.sesiones[sesionNum];
@@ -1072,7 +1227,8 @@
                         ex.rpe || "",
                         `"${ex.video || ''}"`
                     ].join(",");
-                    csvContent += row + "\n";
+                    csvContent += row + "
+";
                 });
             });
 
@@ -1131,12 +1287,16 @@
                 return;
             }
 
-            tbody.innerHTML = list.map(item => `
+            tbody.innerHTML = list.map(item => {
+                const cargaModifiedClass = item.modCarga ? 'athlete-modified' : '';
+                const rpeModifiedClass = item.modRpe ? 'athlete-modified' : '';
+
+                return `
                 <tr class="hover:bg-stone-50 transition-colors ${editingExerciseId === item.id ? 'bg-orange-50/60' : ''}">
                     <td class="py-3.5 px-4">
                         <div class="font-black italic text-stone-900 text-sm leading-snug">${item.nombre}</div>
                         ${item.video ? `
-                            <button type="button" onclick="openVideoModal('${item.video.replace(/'/g, "\\'")}', '${item.nombre.replace(/'/g, "\\'")}')" 
+                            <button type="button" onclick="openVideoModal('${item.video.replace(/'/g, "\'")}', '${item.nombre.replace(/'/g, "\'")}')" 
                                     class="mt-1 inline-flex items-center gap-1 bg-red-600 hover:bg-red-700 text-white text-[9px] font-black uppercase italic px-2 py-0.5 rounded shadow-sm transition-colors">
                                 ▶ Ver Video
                             </button>
@@ -1154,15 +1314,15 @@
                     <td class="py-3.5 px-2 text-center font-black italic text-base text-stone-900 bg-stone-50/60">${item.series}</td>
                     <td class="py-3.5 px-2 text-center font-black italic text-base text-stone-900 bg-stone-50/60">${item.reps}</td>
                     <td class="py-3.5 px-2 text-center align-middle bg-stone-50/60">
-                        <input type="text" value="${item.carga || ''}" 
+                        <input id="carga-input-${item.id}" type="text" value="${item.carga || ''}" 
                                oninput="updateFieldLive(${item.id}, 'carga', this.value)"
-                               class="load-input text-center mx-auto" placeholder="-">
+                               class="load-input ${cargaModifiedClass} text-center mx-auto" placeholder="-">
                     </td>
                     <td class="py-3.5 px-2 text-center font-black italic text-base text-stone-900 bg-stone-50/60">${item.pausa}</td>
                     <td class="py-3.5 px-3 text-center align-middle bg-orange-50/40">
-                        <input type="number" min="1" max="10" value="${item.rpe}" 
+                        <input id="rpe-input-${item.id}" type="number" min="1" max="10" value="${item.rpe}" 
                                oninput="updateFieldLive(${item.id}, 'rpe', this.value)"
-                               class="rpe-input text-center mx-auto" placeholder="-">
+                               class="rpe-input ${rpeModifiedClass} text-center mx-auto" placeholder="-">
                     </td>
                     ${!isAthleteMode ? `
                         <td class="py-3.5 px-2 text-center">
@@ -1173,7 +1333,7 @@
                         </td>
                     ` : ''}
                 </tr>
-            `).join('');
+            `}).join('');
 
             updateChartAndAvg();
         }
