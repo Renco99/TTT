@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance Dashboard Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+        body { background-color: #fcfcf9; font-family: 'Inter', sans-serif; }
+        .chart-container { position: relative; width: 100%; height: 210px; }
+        .italic-black { font-style: italic; font-weight: 900; text-transform: uppercase; letter-spacing: -0.04em; }
+
+        .load-input {
+            @apply w-20 h-8 mx-auto block bg-stone-100 border-b-2 border-stone-300 text-center text-xs md:text-sm font-black italic text-stone-800 focus:outline-none focus:border-orange-600 focus:bg-orange-50 transition-all rounded-md;
+        }
+
+        .rpe-input {
+            @apply w-11 h-8 mx-auto block bg-orange-50 border-b-2 border-orange-300 text-center text-sm md:text-base font-black text-orange-600 focus:outline-none focus:border-orange-600 transition-all rounded-md;
+        }
+
+        .day-btn {
+            @apply px-3.5 py-1.5 rounded-lg font-black italic text-xs uppercase transition-all border-2 border-stone-200 text-stone-500 hover:bg-stone-100;
+        }
+        .day-btn.active {
+            @apply border-orange-600 bg-orange-600 text-white shadow-md;
+        }
+
+        input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        
+        .catalog-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+        .catalog-scroll::-webkit-scrollbar-track { background: #f5f5f4; border-radius: 8px; }
+        .catalog-scroll::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 8px; }
+        .catalog-scroll::-webkit-scrollbar-thumb:hover { background: #ea580c; }
+    </style>
+</head>
+<body class="text-stone-800 antialiased">
+
+    <div class="max-w-7xl mx-auto px-3 md:px-6 py-6">
+        
+        <!-- Aviso de enlace incompleto / error -->
+        <div id="link-alert" class="hidden mb-4 bg-amber-50 border-l-4 border-amber-500 text-amber-900 px-4 py-3 rounded-xl text-xs font-bold flex items-center justify-between gap-3">
+            <span id="link-alert-msg">El enlace del atleta llegó incompleto o sin datos; se cargó la sesión de ejemplo.</span>
+            <button onclick="document.getElementById('link-alert').classList.add('hidden')" class="text-amber-700 hover:text-amber-950 font-black">✕</button>
+        </div>
+
+        <!-- Header Principal -->
+        <header class="flex flex-col lg:flex-row lg:items-end justify-between mb-6 border-b-2 pb-6 border-stone-200 gap-4">
+            <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                    <input type="text" id="input-atleta" value="BENTZON" onchange="updateMeta()" 
+                           class="bg-black text-white text-[10px] font-black px-2.5 py-0.5 rounded italic uppercase w-36 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    <input type="text" id="input-objetivo" value="PERFORMANCE" onchange="updateMeta()" 
+                           class="text-orange-600 bg-transparent font-black text-[10px] uppercase tracking-widest italic w-40 focus:outline-none">
+                </div>
+                <h1 class="text-4xl italic-black text-stone-900 leading-none">
+                    SESIÓN <span id="sesion-num" class="text-orange-600">#01</span>
+                </h1>
+                <p id="rango-semana" class="text-stone-400 font-black italic text-xs uppercase tracking-widest pt-1">--/-- — --/--</p>
+            </div>
+
+            <!-- Selector de Sesiones -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button class="day-btn active" onclick="changeSession(1)">S1</button>
+                <button class="day-btn" onclick="changeSession(2)">S2</button>
+                <button class="day-btn" onclick="changeSession(3)">S3</button>
+                <button class="day-btn" onclick="changeSession(4)">S4</button>
+                <button class="day-btn" onclick="changeSession(5)">S5</button>
+            </div>
+
+            <!-- Botones de Acción y RPE Promedio -->
+            <div class="flex flex-wrap items-center gap-2.5">
+                <div class="flex flex-col gap-1.5">
+                    <button onclick="shareLink()" id="btn-share" class="bg-orange-600 hover:bg-orange-700 text-white text-[10px] font-black uppercase italic px-3.5 py-2 rounded-xl shadow transition-all">
+                        🔗 Copiar Link Atleta
+                    </button>
+                    <div class="flex gap-1.5">
+                        <button onclick="exportToCSV()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-[9px] font-black uppercase italic px-2.5 py-1 rounded-lg transition-all">
+                            📊 Excel / CSV
+                        </button>
+                        <button onclick="toggleEditMode()" id="btn-mode" class="bg-stone-200 hover:bg-stone-300 text-stone-700 text-[9px] font-black uppercase italic px-2.5 py-1 rounded-lg transition-all">
+                            Vista: Editor
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-stone-900 text-white px-5 py-3 rounded-2xl text-center min-w-[125px] shadow-xl border-b-4 border-orange-600">
+                    <p class="text-[9px] font-black text-orange-500 uppercase tracking-widest italic">RPE PROMEDIO</p>
+                    <div class="text-4xl italic-black" id="weekly-avg">0.0</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Panel Editor -->
+        <div id="builder-panel" class="space-y-4 mb-6">
+            <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-3">
+                    <div>
+                        <span id="source-badge" class="bg-orange-100 text-orange-700 text-[9px] font-black uppercase px-2 py-0.5 rounded italic">Base Maestra • Cargando...</span>
+                        <h2 class="text-sm font-black italic uppercase text-stone-900 mt-1">Seleccionar Ejercicio (Pestaña EJERCICIOS)</h2>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="syncFromSheet(true)" class="text-[10px] font-black uppercase italic text-emerald-700 hover:underline">↻ Sincronizar Sheet</button>
+                        <span id="catalog-count" class="text-[10px] font-black uppercase text-stone-400 italic">Cargando ejercicios...</span>
+                        <button type="button" onclick="resetCatalogFilters()" class="text-[10px] font-black uppercase italic text-orange-600 hover:underline">Limpiar filtros</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2 mb-3">
+                    <input type="text" id="filter-nombre" oninput="filterCatalog()" placeholder="🔍 Nombre del Ejercicio..." 
+                           class="bg-stone-50 px-3 py-2 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
+                    <select id="filter-zona" onchange="onZonaFilterChange()" class="bg-stone-50 px-2.5 py-2 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
+                        <option value="">Zona del Cuerpo (Todas)</option>
+                    </select>
+                    <select id="filter-grupo" onchange="filterCatalog()" class="bg-stone-50 px-2.5 py-2 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
+                        <option value="">Grupo Muscular Principal (Todos)</option>
+                    </select>
+                    <select id="filter-tipo" onchange="filterCatalog()" class="bg-stone-50 px-2.5 py-2 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
+                        <option value="">Tipo de Ejercicio (Todos)</option>
+                    </select>
+                    <select id="filter-nivel" onchange="filterCatalog()" class="bg-stone-50 px-2.5 py-2 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
+                        <option value="">Nivel de Complejidad (Todos)</option>
+                    </select>
+                    <select id="filter-equipo" onchange="filterCatalog()" class="bg-stone-50 px-2.5 py-2 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
+                        <option value="">Equipamiento Requerido (Todos)</option>
+                    </select>
+                </div>
+
+                <div class="overflow-x-auto max-h-56 catalog-scroll border border-stone-200 rounded-xl">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-stone-900 text-white sticky top-0 z-10 text-[10px] font-black uppercase italic tracking-wider">
+                            <tr>
+                                <th class="py-2.5 px-3">Nombre del Ejercicio</th>
+                                <th class="py-2.5 px-3">Zona del Cuerpo</th>
+                                <th class="py-2.5 px-3">Grupo Muscular Principal</th>
+                                <th class="py-2.5 px-3">Tipo de Ejercicio</th>
+                                <th class="py-2.5 px-3">Nivel de Complejidad</th>
+                                <th class="py-2.5 px-3">Equipamiento Requerido</th>
+                                <th class="py-2.5 px-3 text-center">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="catalog-tbody" class="divide-y divide-stone-100 text-xs">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Formulario de Prescripción -->
+            <div id="form-wrapper" class="bg-stone-100 border-2 border-dashed border-stone-300 rounded-2xl p-4 transition-all">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                    <p id="form-title" class="text-[11px] font-black uppercase italic text-stone-700 tracking-wider">
+                        + Prescribir Ejercicio en Sesión #0<span id="form-session-lbl">1</span> (Selecciona arriba o escribe uno adicional)
+                    </p>
+                    <button type="button" id="btn-cancel-edit" onclick="cancelEdit()" class="hidden text-[10px] font-black uppercase italic text-red-600 hover:underline">
+                        Cancelar edición ✕
+                    </button>
+                </div>
+                
+                <form onsubmit="saveExerciseForm(event)" class="space-y-2.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2">
+                        <div>
+                            <label class="block text-[9px] font-black uppercase text-stone-500 mb-0.5">Nombre del Ejercicio *</label>
+                            <input type="text" id="ex-nombre" placeholder="Ej. Sentadilla Libre..." required 
+                                   class="w-full bg-white px-2.5 py-1.5 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-black uppercase text-stone-500 mb-0.5">Zona del Cuerpo *</label>
+                            <input type="text" id="ex-zona" list="dl-zonas" placeholder="Ej. Tren Inferior" required 
+                                   class="w-full bg-white px-2.5 py-1.5 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
+                            <datalist id="dl-zonas"></datalist>
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-black uppercase text-stone-500 mb-0.5">Grupo Muscular Principal *</label>
+                            <input type="text" id="ex-grupo" list="dl-grupos" placeholder="Ej. Cuádriceps" required 
+                                   class="w-full bg-white px-2.5 py-1.5 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
+                            <datalist id="dl-grupos"></datalist>
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-black uppercase text-stone-500 mb-0.5">Tipo de Ejercicio *</label>
+                            <input type="text" id="ex-tipo" list="dl-tipos" placeholder="Ej. Multiarticular" required 
+                                   class="w-full bg-white px-2.5 py-1.5 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
+                            <datalist id="dl-tipos"></datalist>
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-black uppercase text-stone-500 mb-0.5">Nivel de Complejidad *</label>
+                            <input type="text" id="ex-nivel" list="dl-niveles" placeholder="Ej. Medio - Alto" required 
+                                   class="w-full bg-white px-2.5 py-1.5 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
+                            <datalist id="dl-niveles"></datalist>
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-black uppercase text-stone-500 mb-0.5">Equipamiento Requerido *</label>
+                            <input type="text" id="ex-equipo" list="dl-equipos" placeholder="Ej. Barra, Discos" required 
+                                   class="w-full bg-white px-2.5 py-1.5 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
+                            <datalist id="dl-equipos"></datalist>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-6 lg:grid-cols-8 gap-2 items-end pt-1">
+                        <div>
+                            <label class="block text-[9px] font-black uppercase text-stone-500 mb-0.5">Series *</label>
+                            <input type="text" id="ex-series" placeholder="4" required 
+                                   class="w-full bg-white px-2.5 py-1.5 rounded-lg text-xs font-bold text-center border border-stone-200 focus:outline-none focus:border-orange-500">
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-black uppercase text-stone-500 mb-0.5">Repeticiones *</label>
+                            <input type="text" id="ex-reps" placeholder="8-10" required 
+                                   class="w-full bg-white px-2.5 py-1.5 rounded-lg text-xs font-bold text-center border border-stone-200 focus:outline-none focus:border-orange-500">
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-black uppercase text-stone-500 mb-0.5">Carga (Kg / %)</label>
+                            <input type="text" id="ex-carga" placeholder="80kg" 
+                                   class="w-full bg-white px-2.5 py-1.5 rounded-lg text-xs font-bold text-center border border-stone-200 focus:outline-none focus:border-orange-500">
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-black uppercase text-stone-500 mb-0.5">Descanso *</label>
+                            <input type="text" id="ex-pausa" placeholder="90s" required 
+                                   class="w-full bg-white px-2.5 py-1.5 rounded-lg text-xs font-bold text-center border border-stone-200 focus:outline-none focus:border-orange-500">
+                        </div>
+                        <div class="col-span-2 sm:col-span-2 lg:col-span-3">
+                            <label class="block text-[9px] font-black uppercase text-stone-500 mb-0.5">Video de YouTube (Opcional)</label>
+                            <input type="url" id="ex-video" placeholder="https://www.youtube.com/watch?v=..." 
+                                   class="w-full bg-white px-2.5 py-1.5 rounded-lg text-xs font-bold border border-stone-200 focus:outline-none focus:border-orange-500">
+                        </div>
+                        <div class="col-span-2 sm:col-span-6 lg:col-span-1">
+                            <button type="submit" id="btn-submit-ex" class="w-full bg-black hover:bg-orange-600 text-white font-black uppercase italic py-2 px-3 rounded-lg text-xs transition-colors shadow">
+                                + Agregar
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Gráfico de Rendimiento -->
+        <div class="bg-white rounded-3xl shadow-sm border border-stone-200 p-5 mb-6">
+            <div class="chart-container">
+                <canvas id="mainChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Tabla de Sesión -->
+        <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden mb-20">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[1050px]">
+                    <thead>
+                        <tr class="bg-stone-900 text-white text-[10px] font-black uppercase italic tracking-wider">
+                            <th class="py-3.5 px-4">Nombre del Ejercicio</th>
+                            <th class="py-3.5 px-3">Zona del Cuerpo</th>
+                            <th class="py-3.5 px-3">Grupo Muscular Principal</th>
+                            <th class="py-3.5 px-3">Tipo de Ejercicio</th>
+                            <th class="py-3.5 px-3">Nivel de Complejidad</th>
+                            <th class="py-3.5 px-3">Equipamiento Requerido</th>
+                            <th class="py-3.5 px-2 text-center bg-stone-800">Series</th>
+                            <th class="py-3.5 px-2 text-center bg-stone-800">Reps</th>
+                            <th class="py-3.5 px-2 text-center bg-stone-800">Carga</th>
+                            <th class="py-3.5 px-2 text-center bg-stone-800">Descanso</th>
+                            <th class="py-3.5 px-3 text-center bg-orange-600 text-white">RPE</th>
+                            <th id="th-actions" class="py-3.5 px-2 text-center bg-stone-800">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="workout-tbody" class="divide-y divide-stone-200 text-xs">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Reproductor de YouTube -->
+    <div id="video-modal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4 backdrop-blur-sm" onclick="closeVideoModal(event)">
+        <div class="bg-stone-900 rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl border border-stone-700" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between px-5 py-3.5 border-b border-stone-800">
+                <div class="flex items-center gap-2">
+                    <span class="bg-red-600 text-white text-[9px] font-black uppercase px-2 py-0.5 rounded italic">YouTube</span>
+                    <h3 id="video-modal-title" class="text-white font-black italic uppercase text-sm truncate">Demostración</h3>
+                </div>
+                <div class="flex items-center gap-3">
+                    <a id="video-external-link" href="#" target="_blank" rel="noopener noreferrer" class="text-orange-400 hover:text-orange-300 text-[10px] font-black uppercase italic">Abrir en YouTube ↗</a>
+                    <button onclick="closeVideoModal()" class="text-stone-400 hover:text-white font-black text-lg leading-none">✕</button>
+                </div>
+            </div>
+            <div class="aspect-video w-full bg-black">
+                <iframe id="youtube-iframe" class="w-full h-full" src="" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // PIN de acceso para activar la Vista: Editor (al cargar sin enlace de atleta o al cambiar desde vista atleta)
+        const COACH_PIN = "2026";
+        let isAthleteLinkLocked = false;
+
+        const MASTER_SHEET_ID = "1fIXlKcX2OCFhqu5f5FCccEypfv_dXaW-ytGSRWiaKVo";
+        const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${MASTER_SHEET_ID}/export?format=csv&gid=0`;
+        const SHEET_GVIZ_CSV_URL = `https://docs.google.com/spreadsheets/d/${MASTER_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=EJERCICIOS`;
+
+        const MASTER_DB = {
+            "z":["Core","Full Body","Tren Inferior","Tren Superior","Zona Media"],
+            "g":["Abdominales","Abdominales Inferiores","Abductores","Aductores","Aductores / Core","Aductores / Cuádriceps","Aductores / Glúteos","Aeróbico","Agilidad","Braquiorradial, Bíceps","Bíceps / Antebrazo","Bíceps Braquial","Bíceps Braquial (Cabeza corta)","Bíceps Braquial, Supinador","Cadena Posterior","Cadena Posterior, Trapecios","Cardio","Cardio / Core","Cardio / Potencia","Cardio-Respiratorio","Cardio-Respiratorio, Pectoral, Piernas","Coordinación","Core / Cardio","Core / Cuádriceps","Core / Equilibrio","Core / Hombros","Core / Movilidad","Core / Pectoral","Core / Tríceps","Core Completo","Core Completo, Dorsal Ancho","Core Global","Core Global, Trapecio, Agarre","Core, Estabilidad de Hombro, Cadera","Cuerpo Completo","Cuádriceps","Cuádriceps / Glúteos","Cuádriceps, Core","Cuádriceps, Core, Dorsal Alto","Cuádriceps, Glúteo Mayor","Cuádriceps, Glúteos","Cuádriceps, Glúteos, Cardio","Cuádriceps, Hombros, Core","Cuádriceps","Deltoides","Deltoides (Tres cabezas)","Deltoides Anterior","Deltoides Anterior y Lateral, Core","Deltoides Lateral","Deltoides Medial","Deltoides Posterior","Deltoides Posterior, Manguito Rotador","Deltoides, Tríceps","Dorsal Ancho","Dorsal Ancho, Bíceps, Braquial","Dorsal Ancho, Redondo Mayor","Dorsal Ancho, Romboides","Dorsal Ancho, Trapecio, Romboides","Dorsal, Trapecio, Deltoides Posterior","Equilibrio","Erectores Espinales","Erectores Espinales, Glúteo, Core","Estabilidad","Extensores del Antebrazo","Fibras Explosivas","Fibras Explosivas Tren Inferior","Flexores del Antebrazo","Fuerza","Fuerza Agarre","Fuerza Explosiva","Gastrocnemio","Gastrocnemio (Gemelos)","Glúteo Mayor","Glúteo Medio","Glúteo Medio y Mínimo","Glúteos","Glúteos / Core","Glúteos, Isquiotibiales, Core","Glúteos, Isquiotibiales, Lumbar","Hombros","Hombros / Core","Hombros / Pectoral","Hombros / Piernas","Isométrico","Isquiotibiales","Isquiotibiales (Excéntrico)","Isquiotibiales / Core","Isquiotibiales, Erectores Espinales","Isquiotibiales, Glúteo Mayor","Isquiotibiales, Glúteo Mayor, Erectores Espinales","Isquiotibiales, Glúteo Medio","Lumbar / Dorsal","Movilidad","Movilidad / Fuerza","Oblicuos","Oblicuos / Piernas","Oblicuos, Cuadrado Lumbar","Oblicuos, Transverso Abdominal","Pantorrillas","Pectoral","Pectoral / Core","Pectoral / Hombro","Pectoral / Piernas","Pectoral / Tríceps","Pectoral Inferior","Pectoral Inferior, Tríceps","Pectoral Mayor","Pectoral Mayor, Estabilizadores","Pectoral Mayor, Tríceps, Deltoides Anterior","Pectoral Superior","Pectoral Superior, Deltoides Anterior","Potencia","Recto Abdominal","Recto Abdominal, Flexores de Cadera","Recto Abdominal, Transverso","Recuperación","Resistencia","Sóleo","Tibial Anterior","Transverso Abdominal, Coordinación","Transverso, Recto Abdominal","Trapecio Superior","Tren Inferior","Tríceps","Tríceps (Cabeza larga)","Tríceps (Cabeza lateral y medial)","Tríceps / Lumbar","Tríceps, Pectoral Anterior","Tríceps, Pectoral Mayor","Unilateral"],
+            "t":["Aeróbico","Aislado","Aislamiento","Aislamiento / Extensión","Aislamiento / Flexión","Aislamiento / Flexión Dorsal","Aislamiento / Peso Corporal","Anti-Extensión","Anti-Extensión / Lumbar","Anti-Flexión Lateral","Anti-Rotación","Bisagra Cadera","Calistenia","Complex","Complex (Sentadilla + Press)","Complex / Estabilidad","Complex / Potencia","Coordinación","Empuje","Empuje (Asistido)","Empuje (Multiarticular)","Empuje Horizontal","Empuje Unilateral","Empuje Vertical","Empuje de Cadera","Equilibrio","Estabilidad","Estabilidad Global","Estabilidad Lumbar","Flexión de Cadera","Fuerza Dinámica","Fuerza Resistencia","Híbrido","Híbrido / Fuerza Resistencia","Híbrido / Peso Corporal","Isométrico","Movilidad","Multiarticular","Olímpico","Peso Corporal","Peso Corporal / Flexión","Pliometría","Pliometría / Potencia","Potencia","Potencia / Balístico","Potencia / Olímpico","Resistencia","Salud Articular","Tracción","Tracción (Multiarticular)","Tracción / Extensión","Tracción / Salud Articular","Tracción Horizontal","Tracción Unilateral","Tracción Vertical","Unilateral"],
+            "n":["Alto","Bajo","Bajo - Medio","Medio","Medio - Alto"],
+            "e":["Banco de Extensiones o Disco","Banco, Silla o Superficie Elevada","Banda Elástica","Banda Elástica o Máquina de Abductores","Barra","Barra (Recta o Z) y Discos","Barra Baja, Anillas o TRX","Barra Z, Mancuernas o Polea","Barra de Dominadas","Barra de Dominadas o Banda Elástica","Barra o Banda Elástica","Barra o Kettlebells","Barra o Mancuernas","Barra y Discos","Barra, Banco Plano, Rack","Barra, Banco o Banda Elástica","Barra, Discos, Rack","Barra, Mancuernas o Kettlebell","Barra, Mancuernas o Kettlebells","Barra, Mancuernas o Máquina","Barras Paralelas o Lastre","Cajón Pliométrico","Cajón Pliométrico o Superficie Estable","Chaleco con Peso","Disco","Dos Mancuernas","Fitball","Kettlebell","Kettlebell o Mancuerna","Kettlebell o Mancuerna Pesada","Mancuerna","Mancuerna + Banco","Mancuerna o Kettlebell","Mancuerna(s) o Peso Corporal + Banco","Mancuerna, Kettlebell o Peso Corporal","Mancuerna, Polea o Banda Elástica","Mancuernas","Mancuernas Pesadas o Kettlebells","Mancuernas o Cuerda en Polea","Mancuernas o Máquina Pec Deck","Mancuernas, Banco","Mancuernas, Kettlebells o Peso Corporal","Mancuernas, Polea o Banda Elástica","Mancuernas, Polea o Máquina","Máquina","Máquina Sentado, Barra o Mancuerna","Máquina de Aductores o Polea","Máquina de Extensiones","Máquina de Isquiotibiales","Máquina de Pantorrillas, Mancuerna o Peso Corporal","Máquina de Polea","Máquina de Polea (Barra o Cuerda)","Máquina de Prensa","Peso Corporal","Peso Corporal + Sujeción de tobillos","Peso Corporal + Superficie Elevada para Pies","Peso Corporal o Banda Elástica","Peso Corporal, Disco o Banda Elástica","Polea","Polea o Banda Elástica","Rueda Abdominal","Rueda Abdominal o Barra con Discos","TRX","Trineo con Discos"],
+            "d":[["Sentadilla Libre (Back Squat)",2,39,20,4,16],["Sentadilla Frontal (Front Squat)",2,38,20,0,16],["Sentadilla Goblet",2,37,18,1,32],["Sentadilla Búlgara",2,39,22,3,33],["Estocadas Caminando (Walking Lunges)",2,40,22,2,41],["Prensa de Piernas (Leg Press)",2,35,19,1,52],["Sillón de Extensiones",2,35,2,1,47],["Sentadilla Sissy",2,35,6,4,56],["Peso Muerto Convencional",2,89,49,0,13],["Peso Muerto Rumano (RDL)",2,88,48,3,17],["Hip Thrust (Empuje de Cadera)",2,72,24,2,15],["Buenos Días (Good Mornings)",2,87,48,0,10],["Camilla de Isquiotibiales (Leg Curl)",2,84,2,1,48],["Peso Muerto Unilateral (Single Leg RDL)",2,90,53,4,34],["Nordic Curl (Flexión Nórdica)",2,85,40,0,54],["Extensiones de Cadera en Banco a 45°",2,78,50,1,0],["Elevación de Pantorrilla de Pie",2,71,3,1,49],["Elevación de Pantorrilla Sentado",2,117,3,1,45],["Elevaciones de Talón Invertidas",2,118,5,1,57],["Adducción en Máquina o Polea",2,3,2,1,46],["Abducción con Banda o Máquina",2,74,2,1,3],["Press de Banca Plano",3,108,21,3,14],["Press de Banca con Mancuernas",3,107,21,3,40],["Flexiones de Brazo (Push-ups)",3,108,21,2,56],["Press Militar de Pie",3,47,23,0,12],["Press Push Press",3,52,16,0,11],["Press Arnold",3,45,23,3,36],["Fondos en Paralelas (Dips)",3,105,23,4,20],["Aperturas con Mancuernas / Pec Deck",3,106,2,1,39],["Flexiones de Brazo Declinadas",3,110,21,3,55],["Dominadas (Pull-ups / Chin-ups)",3,54,54,4,9],["Jalón al Pecho (Lat Pulldown)",3,55,54,1,50],["Remo con Barra (Pendlay o 45°)",3,57,52,4,13],["Remo Unilateral con Mancuerna",3,56,52,2,31],["Remo en Polea Baja (Seated Row)",3,56,52,1,50],["Remo Invertido (Australian Pull-ups)",3,58,52,1,6],["Vuelos Laterales (Lateral Raises)",3,49,2,1,42],["Vuelos Posteriores (Pájaros)",3,50,2,1,43],["Face Pulls",3,51,51,1,59],["Encogimientos de Hombros (Shrugs)",3,121,2,1,19],["Curl de Bíceps con Barra",3,11,4,1,5],["Curl de Bíceps Alterno con Mancuerna",3,13,4,1,36],["Curl Martillo (Hammer Curl)",3,9,4,1,38],["Curl Concentrado",3,12,4,1,31],["Curl de Bíceps en Polea Baja",3,11,4,1,50],["Extensiones de Tríceps en Polea Alta",3,125,3,1,51],["Press Francés (Skull Crushers)",3,124,3,3,7],["Extensión de Tríceps Tras nuca",3,124,3,2,35],["Fondos en Banco (Bench Dips)",3,127,23,1,1],["Flexiones Diamante",3,128,21,3,53],["Curl de Antebrazo en Pronación",3,63,3,1,12],["Curl de Antebrazo en Supinación",3,66,4,1,12],["Plancha Frontal (Plank)",4,114,7,1,53],["Rueda Abdominal (Ab Wheel Rollout)",4,30,7,0,61],["Plancha Lateral (Side Plank)",4,96,9,1,53],["Press Pallof",4,97,10,2,59],["Caminata del Granjero (Farmer's Walk)",4,32,27,1,37],["Levantamiento Turco (Turkish Get-Up)",4,33,15,0,28],["Hollow Body Hold",4,120,7,3,53],["Elevaciones de Piernas Colgado (Hanging Leg Raises)",4,113,29,4,8],["Bicho Muerto (Dead Bug)",4,119,8,1,53],["Perro de Caza (Bird Dog)",4,61,28,1,53],["Thruster",1,42,14,4,18],["Kettlebell Swing",1,77,44,3,29],["Man Maker",1,34,13,0,25],["Burpee",1,20,34,2,53],["Clean de Potencia (Power Clean)",1,15,45,0,13],["Saltos al Cajón (Box Jumps)",1,65,42,3,22],["Arrastre de Trineo (Sled Drag/Push)",1,41,33,1,63]]
+        };
+
+        let CATALOG = [];
+
+        function rebuildCatalogFromDB() {
+            CATALOG = MASTER_DB.d.map((r, idx) => ({
+                idx,
+                nombre: r[0],
+                zona: MASTER_DB.z[r[1]] || "",
+                grupo: MASTER_DB.g[r[2]] || "",
+                tipo: MASTER_DB.t[r[3]] || "",
+                nivel: MASTER_DB.n[r[4]] || "",
+                equipo: MASTER_DB.e[r[5]] || ""
+            }));
+        }
+
+        function parseCSV(text) {
+            const rows = [];
+            let row = [];
+            let current = "";
+            let inQuotes = false;
+
+            for (let i = 0; i < text.length; i++) {
+                const char = text[i];
+                const nextChar = text[i + 1];
+
+                if (char === '"') {
+                    if (inQuotes && nextChar === '"') {
+                        current += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (char === "," && !inQuotes) {
+                    row.push(current.trim());
+                    current = "";
+                } else if ((char === "\r" || char === "\n") && !inQuotes) {
+                    if (char === "\r" && nextChar === "\n") i++;
+                    row.push(current.trim());
+                    if (row.some(cell => cell !== "")) rows.push(row);
+                    row = [];
+                    current = "";
+                } else {
+                    current += char;
+                }
+            }
+
+            if (current.length > 0 || row.length > 0) {
+                row.push(current.trim());
+                if (row.some(cell => cell !== "")) rows.push(row);
+            }
+            return rows;
+        }
+
+        function normalizeKey(header) {
+            return header
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[̀-ͯ]/g, "")
+                .replace(/[^a-z0-9]+/g, "_")
+                .replace(/^_|_$/g, "");
+        }
+
+        function cleanCell(val) {
+            if (!val) return "";
+            const t = String(val).trim();
+            if (!t || t.startsWith("#")) return "";
+            return t;
+        }
+
+        function parseExercisesFromCSV(csvText) {
+            const matrix = parseCSV(csvText);
+            if (matrix.length < 2) return [];
+
+            const headers = matrix[0].map(normalizeKey);
+
+            return matrix.slice(1).map(cells => {
+                const rec = {};
+                headers.forEach((h, i) => {
+                    rec[h || `col_${i}`] = cells[i] ?? "";
+                });
+
+                const nombre = cleanCell(rec.nombre_del_ejercicio || rec.nombre || rec.ejercicio);
+                const zona = cleanCell(rec.zona_del_cuerpo || rec.zona || rec.categoria) || "General";
+                const grupo = cleanCell(rec.grupo_muscular_principal || rec.grupo_muscular || rec.grupo) || "General";
+                const tipo = cleanCell(rec.tipo_de_ejercicio || rec.tipo) || "General";
+                const nivel = cleanCell(rec.nivel_de_complejidad || rec.nivel) || "Medio";
+                const equipo = cleanCell(rec.equipamiento_requerido || rec.implementos || rec.equipo) || "Peso Corporal";
+
+                return { nombre, zona, grupo, tipo, nivel, equipo };
+            }).filter(item => item.nombre.length > 0);
+        }
+
+        function parseExercisesFromGvizJson(respText) {
+            const match = respText.match(/google\.visualization\.Query\.setResponse\(([\s\S]+)\);?\s*$/);
+            if (!match) return [];
+            const payload = JSON.parse(match[1]);
+            if (!payload.table || !Array.isArray(payload.table.rows)) return [];
+
+            const cols = (payload.table.cols || []).map((c, idx) =>
+                normalizeKey(c.label || c.id || `col_${idx}`)
+            );
+
+            return payload.table.rows.map(r => {
+                const cells = r.c || [];
+                const rec = {};
+                cols.forEach((colName, idx) => {
+                    const cellObj = cells[idx];
+                    const val = cellObj ? (cellObj.v ?? cellObj.f ?? "") : "";
+                    rec[colName] = String(val);
+                });
+
+                const nombre = cleanCell(rec.nombre_del_ejercicio || rec.nombre || rec.ejercicio);
+                const zona = cleanCell(rec.zona_del_cuerpo || rec.zona || rec.categoria) || "General";
+                const grupo = cleanCell(rec.grupo_muscular_principal || rec.grupo_muscular || rec.grupo) || "General";
+                const tipo = cleanCell(rec.tipo_de_ejercicio || rec.tipo) || "General";
+                const nivel = cleanCell(rec.nivel_de_complejidad || rec.nivel) || "Medio";
+                const equipo = cleanCell(rec.equipamiento_requerido || rec.implementos || rec.equipo) || "Peso Corporal";
+
+                return { nombre, zona, grupo, tipo, nivel, equipo };
+            }).filter(item => item.nombre.length > 0);
+        }
+
+        function loadExercisesViaJsonp() {
+            return new Promise((resolve, reject) => {
+                const cbName = "__gvizSheetCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+                const script = document.createElement("script");
+                const timer = setTimeout(() => {
+                    cleanup();
+                    reject(new Error("Tiempo de espera agotado al consultar Google Sheets."));
+                }, 7000);
+
+                function cleanup() {
+                    clearTimeout(timer);
+                    delete window[cbName];
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                }
+
+                window[cbName] = function(resp) {
+                    cleanup();
+                    try {
+                        if (!resp || resp.status === "error") {
+                            const msg = resp && resp.errors && resp.errors[0] ? resp.errors[0].detailed_message : "Error de consulta en Google Sheets";
+                            reject(new Error(msg));
+                            return;
+                        }
+                        const cols = (resp.table && resp.table.cols ? resp.table.cols : []).map((c, idx) =>
+                            normalizeKey(c.label || c.id || `col_${idx}`)
+                        );
+                        const rows = ((resp.table && resp.table.rows) || []).map(r => {
+                            const cells = r.c || [];
+                            const rec = {};
+                            cols.forEach((colName, idx) => {
+                                const cellObj = cells[idx];
+                                const val = cellObj ? (cellObj.v ?? cellObj.f ?? "") : "";
+                                rec[colName] = String(val);
+                            });
+                            const nombre = cleanCell(rec.nombre_del_ejercicio || rec.nombre || rec.ejercicio);
+                            const zona = cleanCell(rec.zona_del_cuerpo || rec.zona || rec.categoria) || "General";
+                            const grupo = cleanCell(rec.grupo_muscular_principal || rec.grupo_muscular || rec.grupo) || "General";
+                            const tipo = cleanCell(rec.tipo_de_ejercicio || rec.tipo) || "General";
+                            const nivel = cleanCell(rec.nivel_de_complejidad || rec.nivel) || "Medio";
+                            const equipo = cleanCell(rec.equipamiento_requerido || rec.implementos || rec.equipo) || "Peso Corporal";
+                            return { nombre, zona, grupo, tipo, nivel, equipo };
+                        }).filter(item => item.nombre.length > 0);
+
+                        if (!rows.length) {
+                            reject(new Error("La hoja no devolvió ejercicios."));
+                            return;
+                        }
+                        resolve(rows);
+                    } catch (err) {
+                        reject(err);
+                    }
+                };
+
+                script.onerror = () => {
+                    cleanup();
+                    reject(new Error("No se pudo cargar el script desde Google Sheets."));
+                };
+
+                script.src = `https://docs.google.com/spreadsheets/d/${MASTER_SHEET_ID}/gviz/tq?sheet=EJERCICIOS&tqx=responseHandler:${cbName}&_t=${Date.now()}`;
+                document.body.appendChild(script);
+            });
+        }
+
+        async function loadExercisesFromSheet(csvUrl = SHEET_CSV_URL) {
+            const candidateUrls = [csvUrl, SHEET_GVIZ_CSV_URL].filter(Boolean);
+            let lastError = null;
+
+            for (const baseUrl of candidateUrls) {
+                try {
+                    const bustUrl = `${baseUrl}${baseUrl.includes("?") ? "&" : "?"}_t=${Date.now()}`;
+                    const res = await fetch(bustUrl, { cache: "no-store" });
+                    if (!res.ok) {
+                        throw new Error(`HTTP ${res.status}`);
+                    }
+                    const text = await res.text();
+                    if (text.includes("google.visualization.Query.setResponse")) {
+                        const jsonpRows = parseExercisesFromGvizJson(text);
+                        if (jsonpRows.length) return jsonpRows;
+                    }
+                    if (/^\s*<!doctype html|<html/i.test(text)) {
+                        throw new Error("El documento no es público o aún no está publicado en la web como CSV.");
+                    }
+                    const rows = parseExercisesFromCSV(text);
+                    if (!rows.length) {
+                        throw new Error("La hoja CSV no devolvió filas válidas.");
+                    }
+                    return rows;
+                } catch (err) {
+                    lastError = err;
+                }
+            }
+
+            try {
+                return await loadExercisesViaJsonp();
+            } catch (jsonpErr) {
+                throw new Error(jsonpErr.message || (lastError ? lastError.message : "No se pudo obtener datos desde Google Sheets."));
+            }
+        }
+
+        async function syncFromSheet(showAlertIfMissing = false) {
+            const badge = document.getElementById("source-badge");
+            try {
+                const rows = await loadExercisesFromSheet(SHEET_CSV_URL);
+                if (!rows.length) throw new Error("La hoja CSV no devolvió ejercicios.");
+
+                const zSet = new Set();
+                const gSet = new Set();
+                const tSet = new Set();
+                const nSet = new Set();
+                const eSet = new Set();
+
+                rows.forEach(r => {
+                    zSet.add(r.zona);
+                    gSet.add(r.grupo);
+                    tSet.add(r.tipo);
+                    nSet.add(r.nivel);
+                    eSet.add(r.equipo);
+                });
+
+                MASTER_DB.z = [...zSet].sort((a, b) => a.localeCompare(b, "es"));
+                MASTER_DB.g = [...gSet].sort((a, b) => a.localeCompare(b, "es"));
+                MASTER_DB.t = [...tSet].sort((a, b) => a.localeCompare(b, "es"));
+                MASTER_DB.n = [...nSet].sort((a, b) => a.localeCompare(b, "es"));
+                MASTER_DB.e = [...eSet].sort((a, b) => a.localeCompare(b, "es"));
+
+                MASTER_DB.d = rows.map(r => [
+                    r.nombre,
+                    MASTER_DB.z.indexOf(r.zona),
+                    MASTER_DB.g.indexOf(r.grupo),
+                    MASTER_DB.t.indexOf(r.tipo),
+                    MASTER_DB.n.indexOf(r.nivel),
+                    MASTER_DB.e.indexOf(r.equipo)
+                ]);
+
+                rebuildCatalogFromDB();
+                initCatalogUI();
+
+                if (badge) {
+                    badge.className = "bg-emerald-100 text-emerald-800 text-[9px] font-black uppercase px-2 py-0.5 rounded italic";
+                    badge.textContent = `Google Sheets • ${CATALOG.length} Ejercicios`;
+                }
+            } catch (err) {
+                console.warn("Usando catálogo local:", err.message);
+                rebuildCatalogFromDB();
+                initCatalogUI();
+                if (badge) {
+                    badge.className = "bg-orange-100 text-orange-700 text-[9px] font-black uppercase px-2 py-0.5 rounded italic";
+                    badge.textContent = `Base Local • ${CATALOG.length} Ejercicios`;
+                }
+                if (showAlertIfMissing) {
+                    alert("No se pudo leer desde Google Sheets (" + err.message + "). Revisa que la pestaña EJERCICIOS esté publicada en la web como CSV o compartida para cualquier persona con el enlace.");
+                }
+            }
+        }
+
+        let performanceChart;
+        let currentSession = 1;
+        let isAthleteMode = false;
+        let editingExerciseId = null;
+
+        let appData = {
+            atleta: "BENTZON",
+            objetivo: "PERFORMANCE",
+            sesiones: {
+                1: [
+                    {
+                        id: 101,
+                        nombre: "Sentadilla Libre (Back Squat)",
+                        zona: "Tren Inferior",
+                        grupo: "Cuádriceps, Glúteo Mayor",
+                        tipo: "Empuje (Multiarticular)",
+                        nivel: "Medio - Alto",
+                        equipo: "Barra, Discos, Rack",
+                        series: "4",
+                        reps: "6",
+                        carga: "100kg",
+                        pausa: "120s",
+                        video: "",
+                        rpe: ""
+                    }
+                ],
+                2: [], 3: [], 4: [], 5: []
+            }
+        };
+
+        function showLinkAlert(msg) {
+            const box = document.getElementById("link-alert");
+            const text = document.getElementById("link-alert-msg");
+            if (box && text) {
+                text.textContent = msg;
+                box.classList.remove("hidden");
+            }
+        }
+
+        function encodeData(obj) {
+            const compact = {
+                a: obj.atleta,
+                o: obj.objetivo,
+                v: "athlete",
+                s: {}
+            };
+            Object.keys(obj.sesiones).forEach(k => {
+                compact.s[k] = obj.sesiones[k].map(ex => [
+                    ex.id, ex.nombre, ex.zona, ex.grupo, ex.tipo, ex.nivel, ex.equipo,
+                    ex.series, ex.reps, ex.carga || "", ex.pausa, ex.video || ""
+                ]);
+            });
+            const json = JSON.stringify(compact);
+            const base64 = btoa(encodeURIComponent(json).replace(/%([0-9A-F]{2})/g, (_, p1) => String.fromCharCode('0x' + p1)));
+            return base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        function decodeData(str) {
+            const clean = str.trim().replace(/-/g, '+').replace(/_/g, '/');
+            const padded = clean + '='.repeat((4 - (clean.length % 4)) % 4);
+            const json = decodeURIComponent(atob(padded).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+            const parsed = JSON.parse(json);
+            if (parsed.s) {
+                const full = { atleta: parsed.a || "BENTZON", objetivo: parsed.o || "PERFORMANCE", sesiones: { 1:[], 2:[], 3:[], 4:[], 5:[] } };
+                Object.keys(parsed.s).forEach(k => {
+                    full.sesiones[k] = parsed.s[k].map(arr => ({
+                        id: arr[0],
+                        nombre: arr[1],
+                        zona: arr[2],
+                        grupo: arr[3],
+                        tipo: arr[4],
+                        nivel: arr[5],
+                        equipo: arr[6],
+                        series: arr[7],
+                        reps: arr[8],
+                        carga: arr[9],
+                        pausa: arr[10],
+                        video: arr[11] || "",
+                        rpe: ""
+                    }));
+                });
+                full.isAthleteShare = parsed.v === "athlete";
+                return full;
+            }
+            return { ...parsed, isAthleteShare: parsed.v === "athlete" };
+        }
+
+        function initCatalogUI() {
+            const fillSelect = (id, items, defaultLabel) => {
+                const sel = document.getElementById(id);
+                sel.innerHTML = `<option value="">${defaultLabel}</option>` +
+                    items.map(val => `<option value="${val}">${val}</option>`).join('');
+            };
+            const fillDatalist = (id, items) => {
+                document.getElementById(id).innerHTML = items.map(val => `<option value="${val}">`).join('');
+            };
+
+            fillSelect('filter-zona', MASTER_DB.z, 'Zona del Cuerpo (Todas)');
+            fillSelect('filter-grupo', MASTER_DB.g, 'Grupo Muscular Principal (Todos)');
+            fillSelect('filter-tipo', MASTER_DB.t, 'Tipo de Ejercicio (Todos)');
+            fillSelect('filter-nivel', MASTER_DB.n, 'Nivel de Complejidad (Todos)');
+            fillSelect('filter-equipo', MASTER_DB.e, 'Equipamiento Requerido (Todos)');
+
+            fillDatalist('dl-zonas', MASTER_DB.z);
+            fillDatalist('dl-grupos', MASTER_DB.g);
+            fillDatalist('dl-tipos', MASTER_DB.t);
+            fillDatalist('dl-niveles', MASTER_DB.n);
+            fillDatalist('dl-equipos', MASTER_DB.e);
+
+            filterCatalog();
+        }
+
+        function onZonaFilterChange() {
+            const zonaVal = document.getElementById('filter-zona').value;
+            const filteredByZona = zonaVal ? CATALOG.filter(c => c.zona === zonaVal) : CATALOG;
+            
+            const gruposDisponibles = [...new Set(filteredByZona.map(c => c.grupo))].sort((a, b) => a.localeCompare(b, "es"));
+            const tiposDisponibles = [...new Set(filteredByZona.map(c => c.tipo))].sort((a, b) => a.localeCompare(b, "es"));
+            const equiposDisponibles = [...new Set(filteredByZona.map(c => c.equipo))].sort((a, b) => a.localeCompare(b, "es"));
+
+            const updateSelectPreserve = (id, list, label) => {
+                const sel = document.getElementById(id);
+                const prev = sel.value;
+                sel.innerHTML = `<option value="">${label}</option>` + list.map(v => `<option value="${v}">${v}</option>`).join('');
+                if (list.includes(prev)) sel.value = prev;
+            };
+
+            updateSelectPreserve('filter-grupo', gruposDisponibles, 'Grupo Muscular Principal (Todos)');
+            updateSelectPreserve('filter-tipo', tiposDisponibles, 'Tipo de Ejercicio (Todos)');
+            updateSelectPreserve('filter-equipo', equiposDisponibles, 'Equipamiento Requerido (Todos)');
+
+            filterCatalog();
+        }
+
+        function resetCatalogFilters() {
+            document.getElementById('filter-nombre').value = '';
+            document.getElementById('filter-zona').value = '';
+            onZonaFilterChange();
+            document.getElementById('filter-grupo').value = '';
+            document.getElementById('filter-tipo').value = '';
+            document.getElementById('filter-nivel').value = '';
+            document.getElementById('filter-equipo').value = '';
+            filterCatalog();
+        }
+
+        function filterCatalog() {
+            const q = document.getElementById('filter-nombre').value.toLowerCase().trim();
+            const fZona = document.getElementById('filter-zona').value;
+            const fGrupo = document.getElementById('filter-grupo').value;
+            const fTipo = document.getElementById('filter-tipo').value;
+            const fNivel = document.getElementById('filter-nivel').value;
+            const fEquipo = document.getElementById('filter-equipo').value;
+
+            const results = CATALOG.filter(item => {
+                if (q && !item.nombre.toLowerCase().includes(q)) return false;
+                if (fZona && item.zona !== fZona) return false;
+                if (fGrupo && item.grupo !== fGrupo) return false;
+                if (fTipo && item.tipo !== fTipo) return false;
+                if (fNivel && item.nivel !== fNivel) return false;
+                if (fEquipo && item.equipo !== fEquipo) return false;
+                return true;
+            });
+
+            document.getElementById('catalog-count').innerText = `Mostrando ${results.length} de ${CATALOG.length} ejercicios`;
+            
+            const tbody = document.getElementById('catalog-tbody');
+            const slice = results.slice(0, 80);
+
+            if (slice.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-stone-400 font-bold italic">No se encontraron coincidencias. Puedes escribir el ejercicio manualmente abajo.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = slice.map(item => `
+                <tr class="hover:bg-orange-50/70 transition-colors cursor-pointer" onclick="selectCatalogExercise(${item.idx})">
+                    <td class="py-2 px-3 font-black text-stone-900">${item.nombre}</td>
+                    <td class="py-2 px-3"><span class="bg-stone-100 text-stone-700 px-2 py-0.5 rounded font-bold text-[11px]">${item.zona}</span></td>
+                    <td class="py-2 px-3 font-semibold text-stone-700">${item.grupo}</td>
+                    <td class="py-2 px-3 text-stone-600">${item.tipo}</td>
+                    <td class="py-2 px-3"><span class="text-orange-600 font-bold text-[11px]">${item.nivel}</span></td>
+                    <td class="py-2 px-3 text-stone-500">${item.equipo}</td>
+                    <td class="py-2 px-3 text-center">
+                        <button type="button" class="bg-black hover:bg-orange-600 text-white text-[10px] font-black uppercase italic px-2.5 py-1 rounded transition-colors">
+                            Elegir
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function selectCatalogExercise(idx) {
+            const item = CATALOG[idx];
+            if (!item) return;
+            document.getElementById('ex-nombre').value = item.nombre;
+            document.getElementById('ex-zona').value = item.zona;
+            document.getElementById('ex-grupo').value = item.grupo;
+            document.getElementById('ex-tipo').value = item.tipo;
+            document.getElementById('ex-nivel').value = item.nivel;
+            document.getElementById('ex-equipo').value = item.equipo;
+
+            const formWrapper = document.getElementById('form-wrapper');
+            formWrapper.classList.add('ring-2', 'ring-orange-500');
+            setTimeout(() => formWrapper.classList.remove('ring-2', 'ring-orange-500'), 700);
+            document.getElementById('ex-series').focus();
+        }
+
+        async function initDashboard() {
+            setWeekRange();
+            initChart();
+            rebuildCatalogFromDB();
+            initCatalogUI();
+            loadState();
+            renderWorkout();
+            await syncFromSheet(false);
+        }
+
+        function verifyCoachPin(promptMessage = "Ingresa el PIN de entrenador para acceder a la Vista: Editor:") {
+            const enteredPin = prompt(promptMessage);
+            if (enteredPin === null) return false;
+            if (enteredPin.trim() !== COACH_PIN) {
+                alert("PIN incorrecto. Se mantendrá la Vista: Atleta.");
+                return false;
+            }
+            return true;
+        }
+
+        function loadState() {
+            isAthleteLinkLocked = false;
+            const params = new URLSearchParams(window.location.search);
+            const isAthleteQueryParam = params.get("view") === "athlete" || params.get("mode") === "athlete";
+            const hash = window.location.hash.substring(1);
+            if (hash) {
+                try {
+                    const shared = decodeData(hash);
+                    appData = shared;
+                    isAthleteMode = true;
+                    isAthleteLinkLocked = true;
+                    
+                    const savedProgress = localStorage.getItem('athlete_progress_' + hash.slice(0, 25));
+                    if (savedProgress) {
+                        const progressMap = JSON.parse(savedProgress);
+                        Object.keys(appData.sesiones).forEach(s => {
+                            appData.sesiones[s].forEach(ex => {
+                                if (progressMap[ex.id]) {
+                                    if (progressMap[ex.id].rpe !== undefined) ex.rpe = progressMap[ex.id].rpe;
+                                    if (progressMap[ex.id].carga !== undefined) ex.carga = progressMap[ex.id].carga;
+                                }
+                            });
+                        });
+                    }
+                } catch (e) {
+                    console.error("Error leyendo enlace", e);
+                    isAthleteMode = true;
+                    isAthleteLinkLocked = true;
+                    showLinkAlert("El enlace del atleta llegó incompleto o se cortó al enviarlo. Se abrió exclusivamente en Vista de Atleta.");
+                }
+            } else if (isAthleteQueryParam) {
+                const localDraft = localStorage.getItem('coach_draft_v4');
+                if (localDraft) {
+                    appData = JSON.parse(localDraft);
+                } else {
+                    const prevDraft = localStorage.getItem('coach_draft_v3');
+                    if (prevDraft) {
+                        appData = JSON.parse(prevDraft);
+                        if (appData.atleta === "NICO TAPIA") appData.atleta = "BENTZON";
+                    }
+                }
+                isAthleteMode = false;
+                isAthleteLinkLocked = false;
+            } else {
+                isAthleteMode = true;
+                isAthleteLinkLocked = true;
+            }
+
+            document.getElementById('input-atleta').value = appData.atleta;
+            document.getElementById('input-objetivo').value = appData.objetivo;
+            applyModeUI();
+        }
+
+        function applyModeUI() {
+            const builder = document.getElementById('builder-panel');
+            const btnMode = document.getElementById('btn-mode');
+            const btnShare = document.getElementById('btn-share');
+            const inputAtleta = document.getElementById('input-atleta');
+            const inputObj = document.getElementById('input-objetivo');
+            const thActions = document.getElementById('th-actions');
+
+            if (isAthleteLinkLocked || isAthleteMode) {
+                btnMode.style.display = 'none';
+            } else {
+                btnMode.style.display = '';
+            }
+
+            if (btnShare) {
+                btnShare.style.display = isAthleteMode ? 'none' : '';
+            }
+
+            if (isAthleteMode) {
+                builder.style.display = 'none';
+                thActions.style.display = 'none';
+                btnMode.innerText = 'Vista: Atleta';
+                inputAtleta.readOnly = true;
+                inputObj.readOnly = true;
+            } else {
+                builder.style.display = 'block';
+                thActions.style.display = '';
+                btnMode.innerText = 'Vista: Editor';
+                inputAtleta.readOnly = false;
+                inputObj.readOnly = false;
+            }
+            renderWorkout();
+        }
+
+        function toggleEditMode() {
+            if (isAthleteLinkLocked) return;
+
+            if (isAthleteMode) {
+                if (!verifyCoachPin("Ingresa el PIN de entrenador para activar la Vista: Editor:")) {
+                    return;
+                }
+            }
+
+            isAthleteMode = !isAthleteMode;
+            cancelEdit();
+            applyModeUI();
+        }
+
+        function updateMeta() {
+            if (isAthleteMode || isAthleteLinkLocked) return;
+            appData.atleta = document.getElementById('input-atleta').value;
+            appData.objetivo = document.getElementById('input-objetivo').value;
+            saveDraft();
+        }
+
+        function saveExerciseForm(e) {
+            e.preventDefault();
+            if (isAthleteMode || isAthleteLinkLocked) return;
+            const payload = {
+                nombre: document.getElementById('ex-nombre').value.trim(),
+                zona: document.getElementById('ex-zona').value.trim(),
+                grupo: document.getElementById('ex-grupo').value.trim(),
+                tipo: document.getElementById('ex-tipo').value.trim(),
+                nivel: document.getElementById('ex-nivel').value.trim(),
+                equipo: document.getElementById('ex-equipo').value.trim(),
+                series: document.getElementById('ex-series').value.trim(),
+                reps: document.getElementById('ex-reps').value.trim(),
+                carga: document.getElementById('ex-carga').value.trim() || '-',
+                pausa: document.getElementById('ex-pausa').value.trim(),
+                video: document.getElementById('ex-video').value.trim()
+            };
+
+            if (editingExerciseId) {
+                const index = appData.sesiones[currentSession].findIndex(ex => ex.id === editingExerciseId);
+                if (index !== -1) {
+                    appData.sesiones[currentSession][index] = {
+                        ...appData.sesiones[currentSession][index],
+                        ...payload
+                    };
+                }
+                cancelEdit();
+            } else {
+                appData.sesiones[currentSession].push({
+                    id: Date.now(),
+                    ...payload,
+                    rpe: ""
+                });
+                e.target.reset();
+            }
+
+            saveDraft();
+            renderWorkout();
+        }
+
+        function startEditExercise(id) {
+            if (isAthleteMode || isAthleteLinkLocked) return;
+            const ex = appData.sesiones[currentSession].find(item => item.id === id);
+            if (!ex) return;
+
+            editingExerciseId = id;
+            document.getElementById('ex-nombre').value = ex.nombre;
+            document.getElementById('ex-zona').value = ex.zona;
+            document.getElementById('ex-grupo').value = ex.grupo;
+            document.getElementById('ex-tipo').value = ex.tipo;
+            document.getElementById('ex-nivel').value = ex.nivel;
+            document.getElementById('ex-equipo').value = ex.equipo;
+            document.getElementById('ex-series').value = ex.series;
+            document.getElementById('ex-reps').value = ex.reps;
+            document.getElementById('ex-carga').value = ex.carga === '-' ? '' : ex.carga;
+            document.getElementById('ex-pausa').value = ex.pausa;
+            document.getElementById('ex-video').value = ex.video || '';
+
+            const panel = document.getElementById('form-wrapper');
+            panel.classList.replace('bg-stone-100', 'bg-orange-50');
+            panel.classList.replace('border-stone-300', 'border-orange-400');
+            document.getElementById('form-title').innerText = `✎ Editando: ${ex.nombre}`;
+            document.getElementById('btn-cancel-edit').classList.remove('hidden');
+            const submitBtn = document.getElementById('btn-submit-ex');
+            submitBtn.innerText = '✓ Guardar';
+            submitBtn.classList.replace('bg-black', 'bg-orange-600');
+            
+            panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function cancelEdit() {
+            editingExerciseId = null;
+            const form = document.querySelector('#form-wrapper form');
+            if (form) form.reset();
+
+            const panel = document.getElementById('form-wrapper');
+            panel.classList.replace('bg-orange-50', 'bg-stone-100');
+            panel.classList.replace('border-orange-400', 'border-stone-300');
+            document.getElementById('form-title').innerHTML = `+ Prescribir Ejercicio en Sesión #0<span id="form-session-lbl">${currentSession}</span> (Selecciona arriba o escribe uno adicional)`;
+            document.getElementById('btn-cancel-edit').classList.add('hidden');
+            const submitBtn = document.getElementById('btn-submit-ex');
+            submitBtn.innerText = '+ Agregar';
+            submitBtn.classList.replace('bg-orange-600', 'bg-black');
+        }
+
+        function deleteExercise(id) {
+            if (isAthleteMode || isAthleteLinkLocked) return;
+            if (editingExerciseId === id) cancelEdit();
+            appData.sesiones[currentSession] = appData.sesiones[currentSession].filter(ex => ex.id !== id);
+            saveDraft();
+            renderWorkout();
+        }
+
+        function updateFieldLive(id, field, val) {
+            const exercise = appData.sesiones[currentSession].find(ex => ex.id === id);
+            if (exercise) {
+                exercise[field] = val;
+                saveDraft();
+                if (field === 'rpe') updateChartAndAvg();
+            }
+        }
+
+        function saveDraft() {
+            localStorage.setItem('coach_draft_v4', JSON.stringify(appData));
+            
+            const hash = window.location.hash.substring(1);
+            if (hash) {
+                const progressMap = {};
+                Object.keys(appData.sesiones).forEach(s => {
+                    appData.sesiones[s].forEach(ex => {
+                        progressMap[ex.id] = { rpe: ex.rpe, carga: ex.carga };
+                    });
+                });
+                localStorage.setItem('athlete_progress_' + hash.slice(0, 25), JSON.stringify(progressMap));
+            }
+        }
+
+        function shareLink() {
+            const cleanData = JSON.parse(JSON.stringify(appData));
+            Object.keys(cleanData.sesiones).forEach(s => {
+                cleanData.sesiones[s].forEach(ex => ex.rpe = "");
+            });
+
+            const encoded = encodeData(cleanData);
+            const shareUrl = `${window.location.origin}${window.location.pathname}#${encoded}`;
+            
+            navigator.clipboard.writeText(shareUrl).then(() => {
+                const btn = document.getElementById('btn-share');
+                btn.innerHTML = '<span>✅ ¡Link Copiado!</span>';
+                btn.classList.replace('bg-orange-600', 'bg-green-600');
+                setTimeout(() => {
+                    btn.innerHTML = '<span>🔗 Copiar Link Atleta</span>';
+                    btn.classList.replace('bg-green-600', 'bg-orange-600');
+                }, 2500);
+            });
+        }
+
+        function exportToCSV() {
+            let csvContent = "\uFEFF";
+            csvContent += `Atleta:,${appData.atleta},Objetivo:,${appData.objetivo},Rango:,${document.getElementById('rango-semana').innerText}\n\n`;
+            csvContent += "Sesion,Nombre del Ejercicio,Zona del Cuerpo,Grupo Muscular Principal,Tipo de Ejercicio,Nivel de Complejidad,Equipamiento Requerido,Series,Repeticiones,Carga (Kg/%),Descanso,RPE Registrado,Video YouTube\n";
+
+            Object.keys(appData.sesiones).forEach(sesionNum => {
+                const ejercicios = appData.sesiones[sesionNum];
+                ejercicios.forEach(ex => {
+                    const row = [
+                        `S${sesionNum}`,
+                        `"${ex.nombre}"`,
+                        `"${ex.zona}"`,
+                        `"${ex.grupo}"`,
+                        `"${ex.tipo}"`,
+                        `"${ex.nivel}"`,
+                        `"${ex.equipo}"`,
+                        `"${ex.series}"`,
+                        `"${ex.reps}"`,
+                        `"${ex.carga || '-'}"`,
+                        `"${ex.pausa}"`,
+                        ex.rpe || "",
+                        `"${ex.video || ''}"`
+                    ].join(",");
+                    csvContent += row + "\n";
+                });
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `Planificacion_${appData.atleta.replace(/\s+/g, '_')}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function extractYouTubeId(url) {
+            if (!url) return null;
+            const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+            const match = url.match(regExp);
+            return match ? match[1] : null;
+        }
+
+        function openVideoModal(url, title) {
+            const videoId = extractYouTubeId(url);
+            document.getElementById('video-modal-title').innerText = title;
+            document.getElementById('video-external-link').href = url;
+            
+            if (videoId) {
+                document.getElementById('youtube-iframe').src = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
+                const modal = document.getElementById('video-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                window.open(url, '_blank', 'noopener,noreferrer');
+            }
+        }
+
+        function closeVideoModal() {
+            const modal = document.getElementById('video-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('youtube-iframe').src = '';
+        }
+
+        function renderWorkout() {
+            const tbody = document.getElementById('workout-tbody');
+            const list = appData.sesiones[currentSession] || [];
+            const colSpan = isAthleteMode ? 11 : 12;
+
+            if (list.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="${colSpan}" class="py-14 text-center font-black italic text-stone-300 uppercase tracking-widest text-base">
+                            Sesión #0${currentSession} sin ejercicios asignados
+                        </td>
+                    </tr>`;
+                updateChartAndAvg();
+                return;
+            }
+
+            tbody.innerHTML = list.map(item => `
+                <tr class="hover:bg-stone-50 transition-colors ${editingExerciseId === item.id ? 'bg-orange-50/60' : ''}">
+                    <td class="py-3.5 px-4">
+                        <div class="font-black italic text-stone-900 text-sm leading-snug">${item.nombre}</div>
+                        ${item.video ? `
+                            <button type="button" onclick="openVideoModal('${item.video.replace(/'/g, "\\'")}', '${item.nombre.replace(/'/g, "\\'")}')" 
+                                    class="mt-1 inline-flex items-center gap-1 bg-red-600 hover:bg-red-700 text-white text-[9px] font-black uppercase italic px-2 py-0.5 rounded shadow-sm transition-colors">
+                                ▶ Ver Video
+                            </button>
+                        ` : ''}
+                    </td>
+                    <td class="py-3.5 px-3">
+                        <span class="bg-stone-100 text-stone-800 px-2 py-1 rounded font-bold text-[11px] whitespace-nowrap">${item.zona}</span>
+                    </td>
+                    <td class="py-3.5 px-3 font-bold text-stone-700">${item.grupo}</td>
+                    <td class="py-3.5 px-3 font-semibold text-stone-600">${item.tipo}</td>
+                    <td class="py-3.5 px-3">
+                        <span class="text-orange-600 font-black uppercase text-[11px] whitespace-nowrap">${item.nivel}</span>
+                    </td>
+                    <td class="py-3.5 px-3 text-stone-600 font-medium">${item.equipo}</td>
+                    <td class="py-3.5 px-2 text-center font-black italic text-base text-stone-900 bg-stone-50/60">${item.series}</td>
+                    <td class="py-3.5 px-2 text-center font-black italic text-base text-stone-900 bg-stone-50/60">${item.reps}</td>
+                    <td class="py-3.5 px-2 text-center align-middle bg-stone-50/60">
+                        <input type="text" value="${item.carga || ''}" 
+                               oninput="updateFieldLive(${item.id}, 'carga', this.value)"
+                               class="load-input text-center mx-auto" placeholder="-">
+                    </td>
+                    <td class="py-3.5 px-2 text-center font-black italic text-base text-stone-900 bg-stone-50/60">${item.pausa}</td>
+                    <td class="py-3.5 px-3 text-center align-middle bg-orange-50/40">
+                        <input type="number" min="1" max="10" value="${item.rpe}" 
+                               oninput="updateFieldLive(${item.id}, 'rpe', this.value)"
+                               class="rpe-input text-center mx-auto" placeholder="-">
+                    </td>
+                    ${!isAthleteMode ? `
+                        <td class="py-3.5 px-2 text-center">
+                            <div class="flex items-center justify-center gap-2">
+                                <button onclick="startEditExercise(${item.id})" class="text-stone-400 hover:text-orange-600 font-black text-sm" title="Editar">✎</button>
+                                <button onclick="deleteExercise(${item.id})" class="text-stone-300 hover:text-red-500 font-black text-sm" title="Eliminar">✕</button>
+                            </div>
+                        </td>
+                    ` : ''}
+                </tr>
+            `).join('');
+
+            updateChartAndAvg();
+        }
+
+        function updateChartAndAvg() {
+            const list = appData.sesiones[currentSession] || [];
+            const valid = list.filter(d => parseFloat(d.rpe) > 0);
+            
+            const avg = valid.length 
+                ? (valid.reduce((acc, cur) => acc + parseFloat(cur.rpe), 0) / valid.length).toFixed(1) 
+                : "0.0";
+            
+            document.getElementById('weekly-avg').innerText = avg;
+            
+            performanceChart.data.labels = valid.map(d => d.nombre.substring(0, 14));
+            performanceChart.data.datasets[0].data = valid.map(d => parseFloat(d.rpe));
+            performanceChart.update();
+        }
+
+        function changeSession(num) {
+            if (editingExerciseId) cancelEdit();
+            currentSession = num;
+            document.getElementById('sesion-num').innerText = `#0${num}`;
+            const lbl = document.getElementById('form-session-lbl');
+            if (lbl) lbl.innerText = num;
+            
+            document.querySelectorAll('.day-btn').forEach((btn, idx) => {
+                btn.classList.toggle('active', (idx + 1) === num);
+            });
+            
+            renderWorkout();
+        }
+
+        function setWeekRange() {
+            const hoy = new Date();
+            const diaSemana = hoy.getDay(); 
+            const diff = hoy.getDate() - diaSemana + (diaSemana === 0 ? -6 : 1); 
+            const lunes = new Date(hoy.setDate(diff));
+            const domingo = new Date(lunes);
+            domingo.setDate(lunes.getDate() + 6);
+            const opt = { day: 'numeric', month: 'short' };
+            document.getElementById('rango-semana').innerText = `Semana: ${lunes.toLocaleDateString('es-ES', opt)} — ${domingo.toLocaleDateString('es-ES', opt)}`;
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('mainChart').getContext('2d');
+            performanceChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'RPE',
+                        data: [],
+                        borderColor: '#ea580c',
+                        backgroundColor: 'rgba(234, 88, 12, 0.1)',
+                        borderWidth: 4, fill: true, tension: 0.4, pointBackgroundColor: '#000', pointRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { 
+                        y: { beginAtZero: true, max: 10, ticks: { font: { weight: 'bold' } } },
+                        x: { grid: { display: false }, ticks: { font: { weight: 'bold', size: 10 } } }
+                    }
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', initDashboard);
+    </script>
+</body>
+</html>
