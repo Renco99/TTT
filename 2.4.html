@@ -242,27 +242,32 @@
       </div>
 
       <!-- INTERACTIVE WEEKLY CALENDAR STRIP -->
-      <div class="sec-calendar border rounded-2xl p-4 sm:p-5 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="sec-calendar border rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none" onclick="toggleCollapsibleSection('calendar')">
           <div class="flex items-center gap-2">
             <i data-lucide="calendar" class="w-4 h-4 text-[#4FBBBC]"></i>
             <h2 class="text-xs font-mono uppercase tracking-wider text-[#E2DAC2]/90 font-semibold">Calendario Semanal de Planificación</h2>
           </div>
           <div class="flex items-center gap-1.5">
-            <button type="button" onclick="shiftCoachWeek(-7)" class="p-1.5 rounded-lg bg-[#2A3434] hover:bg-[#323E3E] border border-[#3A4747] text-[#E2DAC2]/90 transition-colors" title="Semana anterior">
+            <button type="button" onclick="event.stopPropagation(); shiftCoachWeek(-7)" class="p-1.5 rounded-lg bg-[#2A3434] hover:bg-[#323E3E] border border-[#3A4747] text-[#E2DAC2]/90 transition-colors" title="Semana anterior">
               <i data-lucide="chevron-left" class="w-4 h-4"></i>
             </button>
-            <button type="button" onclick="resetCoachToToday()" class="px-2.5 py-1 rounded-lg bg-[#2A3434] hover:bg-[#323E3E] border border-[#3A4747] text-xs font-mono text-[#E2DAC2] transition-colors">
+            <button type="button" onclick="event.stopPropagation(); resetCoachToToday()" class="px-2.5 py-1 rounded-lg bg-[#2A3434] hover:bg-[#323E3E] border border-[#3A4747] text-xs font-mono text-[#E2DAC2] transition-colors">
               Hoy
             </button>
-            <button type="button" onclick="shiftCoachWeek(7)" class="p-1.5 rounded-lg bg-[#2A3434] hover:bg-[#323E3E] border border-[#3A4747] text-[#E2DAC2]/90 transition-colors" title="Semana siguiente">
+            <button type="button" onclick="event.stopPropagation(); shiftCoachWeek(7)" class="p-1.5 rounded-lg bg-[#2A3434] hover:bg-[#323E3E] border border-[#3A4747] text-[#E2DAC2]/90 transition-colors" title="Semana siguiente">
               <i data-lucide="chevron-right" class="w-4 h-4"></i>
             </button>
+            <span class="p-1.5 rounded-lg bg-[#2A3434] text-neutral-400">
+              <i id="sec-chev-calendar" data-lucide="chevron-down" class="w-4 h-4 transition-transform"></i>
+            </span>
           </div>
         </div>
 
-        <div id="coach-week-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
-          <!-- 7 day cards rendered dynamically -->
+        <div id="sec-body-calendar" class="hidden mt-3 pt-3 border-t border-[#3A4747]/70">
+          <div id="coach-week-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+            <!-- 7 day cards rendered dynamically -->
+          </div>
         </div>
       </div>
 
@@ -270,8 +275,8 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
         <!-- LEFT: EXERCISE REPOSITORY FROM GOOGLE SHEET -->
-        <div class="lg:col-span-5 sec-catalog border rounded-2xl p-4 sm:p-5 space-y-4">
-          <div class="flex items-center justify-between gap-2">
+        <div class="lg:col-span-5 sec-catalog border rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 cursor-pointer select-none" onclick="toggleCollapsibleSection('catalog')">
             <div>
               <h3 class="text-sm font-bold text-[#E2DAC2] flex items-center gap-2">
                 <i data-lucide="library" class="w-4 h-4 text-[#4FBBBC]"></i>
@@ -279,10 +284,17 @@
               </h3>
               <p class="text-[11px] text-neutral-400">DOCUMENTO MAESTRO • <span id="catalog-count" class="font-mono text-[#4FBBBC]">0</span> disponibles</p>
             </div>
-            <button type="button" onclick="syncExercisesFromSheet(true)" class="p-2 rounded-lg bg-[#2A3434] hover:bg-[#323E3E] border border-[#3A4747] text-[#E2DAC2]/90 hover:text-[#4FBBBC] transition-colors" title="Recargar desde Google Sheets">
-              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="event.stopPropagation(); syncExercisesFromSheet(true)" class="p-2 rounded-lg bg-[#2A3434] hover:bg-[#323E3E] border border-[#3A4747] text-[#E2DAC2]/90 hover:text-[#4FBBBC] transition-colors" title="Recargar desde Google Sheets">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              </button>
+              <span class="p-1.5 rounded-lg bg-[#2A3434] text-neutral-400">
+                <i id="sec-chev-catalog" data-lucide="chevron-down" class="w-4 h-4 transition-transform"></i>
+              </span>
+            </div>
           </div>
+
+          <div id="sec-body-catalog" class="hidden mt-4 pt-3 border-t border-[#3A4747]/70 space-y-4">
 
           <!-- Search Input -->
           <div class="relative">
@@ -316,37 +328,42 @@
           <div id="catalog-list" class="space-y-2 max-h-[560px] overflow-y-auto pr-1">
             <!-- Populated dynamically -->
           </div>
+          </div>
         </div>
 
         <!-- RIGHT: SESSION BUILDER & PRESCRIPTION -->
-        <div class="lg:col-span-7 sec-builder border rounded-2xl p-4 sm:p-5 space-y-5">
+        <div class="lg:col-span-7 sec-builder border rounded-2xl p-4 sm:p-5">
           <!-- Session Header -->
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#3A4747]">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer select-none" onclick="toggleCollapsibleSection('builder')">
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-2">
                 <span class="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-[#4FBBBC]/15 text-[#4FBBBC] border border-[#4FBBBC]/45">Pauta del Día</span>
                 <span id="builder-status-badge" class="text-[11px] font-mono text-neutral-400">Borrador</span>
               </div>
-              <input type="text" id="builder-session-title" oninput="updateSessionTitle(this.value)" placeholder="Título de la sesión (ej. Fuerza Tren Inferior + Hyrox)" class="mt-1.5 w-full bg-transparent text-lg font-bold text-[#E2DAC2] placeholder-[#E2DAC2]/45 outline-none border-b border-transparent focus:border-[#4FBBBC]" />
+              <input type="text" id="builder-session-title" onclick="event.stopPropagation()" oninput="updateSessionTitle(this.value)" placeholder="Título de la sesión (ej. Fuerza Tren Inferior + Hyrox)" class="mt-1.5 w-full bg-transparent text-lg font-bold text-[#E2DAC2] placeholder-[#E2DAC2]/45 outline-none border-b border-transparent focus:border-[#4FBBBC]" />
               <p id="builder-date-label" class="text-xs font-mono text-neutral-400 mt-0.5"></p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 self-start sm:self-center shrink-0">
-              <button type="button" onclick="addBlockSeparator()" class="px-3 py-2 rounded-xl bg-[#4FBBBC]/15 hover:bg-[#4FBBBC]/25 border border-[#4FBBBC]/55 text-xs font-semibold text-[#4FBBBC] flex items-center gap-1.5 transition-colors">
+              <button type="button" onclick="event.stopPropagation(); addBlockSeparator()" class="px-3 py-2 rounded-xl bg-[#4FBBBC]/15 hover:bg-[#4FBBBC]/25 border border-[#4FBBBC]/55 text-xs font-semibold text-[#4FBBBC] flex items-center gap-1.5 transition-colors">
                 <i data-lucide="rows-3" class="w-3.5 h-3.5"></i>
                 <span>+ Separador de Bloque</span>
               </button>
-              <button type="button" onclick="addCustomExercise()" class="px-3 py-2 rounded-xl bg-[#2A3434] hover:bg-[#323E3E] border border-[#3A4747] text-xs font-medium text-[#E2DAC2] flex items-center gap-1.5 transition-colors">
+              <button type="button" onclick="event.stopPropagation(); addCustomExercise()" class="px-3 py-2 rounded-xl bg-[#2A3434] hover:bg-[#323E3E] border border-[#3A4747] text-xs font-medium text-[#E2DAC2] flex items-center gap-1.5 transition-colors">
                 <i data-lucide="plus" class="w-3.5 h-3.5 text-[#4FBBBC]"></i>
                 <span>Manual</span>
               </button>
-              <button type="button" onclick="publishSessionToAthlete()" class="px-4 py-2 rounded-xl bg-[#4FBBBC] hover:bg-[#E2DAC2] text-black font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-[#4FBBBC]/20 transition-all">
+              <button type="button" onclick="event.stopPropagation(); publishSessionToAthlete()" class="px-4 py-2 rounded-xl bg-[#4FBBBC] hover:bg-[#E2DAC2] text-black font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-[#4FBBBC]/20 transition-all">
                 <i data-lucide="send" class="w-3.5 h-3.5"></i>
                 <span>Enviar Pauta</span>
               </button>
+              <span class="p-1.5 rounded-lg bg-[#2A3434] text-neutral-400">
+                <i id="sec-chev-builder" data-lucide="chevron-down" class="w-4 h-4 transition-transform"></i>
+              </span>
             </div>
           </div>
 
+          <div id="sec-body-builder" class="hidden mt-4 pt-4 border-t border-[#3A4747] space-y-5">
           <!-- Coach General Notes for the Session -->
           <div>
             <label class="block text-[11px] font-mono uppercase text-neutral-400 mb-1">Indicaciones Generales / Foco de Sesión</label>
@@ -356,6 +373,7 @@
           <!-- Selected Blocks & Exercises List (Editable Cards) -->
           <div id="builder-exercises-container" class="space-y-3">
             <!-- Populated dynamically -->
+          </div>
           </div>
         </div>
 
@@ -421,30 +439,42 @@
 
           <!-- Visual Streak Strip (Last 7 days / Completed Dates) -->
           <div class="mt-4 pt-3 border-t border-[#3A4747]">
-            <div class="flex items-center justify-between text-[11px] font-mono text-neutral-400 mb-2">
-              <span>Fechas realizadas (últimos 7 días)</span>
-              <button type="button" onclick="openHistoryModal()" class="text-[#4FBBBC] hover:underline flex items-center gap-1">
+            <div class="flex items-center justify-between text-[11px] font-mono text-neutral-400 cursor-pointer select-none" onclick="toggleCollapsibleSection('streak-dots')">
+              <span class="flex items-center gap-1.5">
+                <i id="sec-chev-streak-dots" data-lucide="chevron-down" class="w-3.5 h-3.5 text-[#4FBBBC] transition-transform"></i>
+                <span>Fechas realizadas (últimos 7 días)</span>
+              </span>
+              <button type="button" onclick="event.stopPropagation(); openHistoryModal()" class="text-[#4FBBBC] hover:underline flex items-center gap-1">
                 <i data-lucide="history" class="w-3 h-3"></i> Ver Historial Completo
               </button>
             </div>
-            <div id="streak-calendar-dots" class="grid grid-cols-7 gap-2">
-              <!-- Populated dynamically -->
+            <div id="sec-body-streak-dots" class="hidden mt-2">
+              <div id="streak-calendar-dots" class="grid grid-cols-7 gap-2">
+                <!-- Populated dynamically -->
+              </div>
             </div>
           </div>
         </div>
       </div>
 
       <!-- COLLAPSIBLE ASSIGNED SESSIONS BY DATE -->
-      <div class="sec-sessions border rounded-2xl p-4 sm:p-5 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="sec-sessions border rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none" onclick="toggleCollapsibleSection('assigned-dates')">
           <h3 class="text-xs font-mono uppercase tracking-wider text-[#E2DAC2]/90 font-semibold flex items-center gap-2">
             <i data-lucide="calendar-check" class="w-4 h-4 text-[#4FBBBC]"></i>
             <span>Sesiones Cargadas por Fecha (Desplegables)</span>
           </h3>
-          <span id="athlete-assigned-count" class="text-xs font-mono text-neutral-400">0 pautas disponibles</span>
+          <div class="flex items-center gap-2">
+            <span id="athlete-assigned-count" class="text-xs font-mono text-neutral-400">0 pautas disponibles</span>
+            <span class="p-1 rounded-lg bg-[#2A3434] text-neutral-400">
+              <i id="sec-chev-assigned-dates" data-lucide="chevron-down" class="w-4 h-4 transition-transform"></i>
+            </span>
+          </div>
         </div>
-        <div id="athlete-date-accordions" class="space-y-2.5">
-          <!-- Collapsible date sessions rendered dynamically -->
+        <div id="sec-body-assigned-dates" class="hidden mt-3 pt-3 border-t border-[#3A4747]/70">
+          <div id="athlete-date-accordions" class="space-y-2.5">
+            <!-- Collapsible date sessions rendered dynamically -->
+          </div>
         </div>
       </div>
 
@@ -2034,6 +2064,23 @@ function jsonResponse(obj) {
     // -------------------------------------------------------------------------
     // 6. COACH VIEW: ATHLETE DOSSIER, CALENDAR, CATALOG & SESSION BUILDER
     // -------------------------------------------------------------------------
+
+    const expandedSections = new Set();
+
+    function toggleCollapsibleSection(secId) {
+      const body = document.getElementById(`sec-body-${secId}`);
+      const chev = document.getElementById(`sec-chev-${secId}`);
+      if (!body) return;
+      const isHidden = body.classList.contains('hidden');
+      body.classList.toggle('hidden');
+      if (isHidden) {
+        expandedSections.add(secId);
+      } else {
+        expandedSections.delete(secId);
+      }
+      if (chev) chev.classList.toggle('rotate-180', isHidden);
+    }
+
     function renderCoachView() {
       if (state.isolatedAthleteMode) {
         switchMode('athlete');
@@ -2064,8 +2111,9 @@ function jsonResponse(obj) {
       const container = document.getElementById('coach-athlete-dossier');
       if (!ath || !container) return;
 
+      const isDossierOpen = expandedSections.has('dossier');
       container.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none" onclick="toggleCollapsibleSection('dossier')">
           <div class="flex items-center gap-2.5">
             <div class="w-9 h-9 rounded-xl bg-[#4FBBBC]/15 border border-[#4FBBBC]/55 flex items-center justify-center text-[#4FBBBC] font-bold text-sm">
               ${escapeAttr(ath.nombre.charAt(0).toUpperCase())}
@@ -2082,12 +2130,15 @@ function jsonResponse(obj) {
             <span class="px-2.5 py-1 rounded-lg bg-[#2A3434] border border-[#3A4747] text-[11px] font-mono text-[#E2DAC2]/90">
               RPE Base: <strong class="text-[#E2DAC2]">${escapeAttr(ath.intensidad)}</strong>
             </span>
-            <button type="button" onclick="openEditAthleteModal()" class="px-2.5 py-1 rounded-lg bg-[#4FBBBC]/15 hover:bg-[#4FBBBC] text-[#4FBBBC] hover:text-black border border-[#4FBBBC]/55 text-[11px] font-semibold transition-colors">
+            <button type="button" onclick="event.stopPropagation(); openEditAthleteModal()" class="px-2.5 py-1 rounded-lg bg-[#4FBBBC]/15 hover:bg-[#4FBBBC] text-[#4FBBBC] hover:text-black border border-[#4FBBBC]/55 text-[11px] font-semibold transition-colors">
               Editar Objetivos
             </button>
+            <span class="p-1.5 rounded-lg bg-[#2A3434] text-neutral-400">
+              <i id="sec-chev-dossier" data-lucide="chevron-down" class="w-4 h-4 transition-transform ${isDossierOpen ? 'rotate-180' : ''}"></i>
+            </span>
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+        <div id="sec-body-dossier" class="${isDossierOpen ? '' : 'hidden'} mt-3 pt-3 border-t border-[#3A4747]/70 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
           <div class="bg-[#2A3434] border border-[#3A4747] rounded-xl p-2.5">
             <span class="text-[10px] font-mono uppercase text-neutral-400 block mb-0.5">Objetivos Secundarios</span>
             <p class="text-[#E2DAC2] font-medium">${escapeAttr(ath.objetivosSecundarios || 'Progresión constante de carga y técnica')}</p>
@@ -2449,6 +2500,23 @@ function jsonResponse(obj) {
       renderSessionBuilder();
     }
 
+
+    const expandedCoachItemUids = new Set();
+
+    function toggleCoachItemExpand(uid) {
+      const body = document.getElementById(`coach-item-body-${uid}`);
+      const chev = document.getElementById(`coach-item-chev-${uid}`);
+      if (!body) return;
+      const isHidden = body.classList.contains('hidden');
+      body.classList.toggle('hidden');
+      if (isHidden) {
+        expandedCoachItemUids.add(uid);
+      } else {
+        expandedCoachItemUids.delete(uid);
+      }
+      if (chev) chev.classList.toggle('rotate-180', isHidden);
+    }
+
     function renderSessionBuilder() {
       const session = ensureCurrentCoachSession();
       session.ejercicios = normalizeSessionItems(session.ejercicios);
@@ -2480,29 +2548,33 @@ function jsonResponse(obj) {
       }
 
       container.innerHTML = session.ejercicios.map((item, idx) => {
+        const isItemOpen = expandedCoachItemUids.has(item.uid);
         if (item.type === 'block') {
           const accent = BLOCK_ACCENT_STYLES[item.accent] || BLOCK_ACCENT_STYLES.emerald;
           return `
-            <div class="p-3.5 rounded-2xl border ${accent.border} ${accent.bg} space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="p-3.5 rounded-2xl border ${accent.border} ${accent.bg}">
+              <div class="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none" onclick="toggleCoachItemExpand('${item.uid}')">
                 <div class="flex items-center gap-2 flex-1 min-w-[200px]">
                   <span class="w-2.5 h-2.5 rounded-full ${accent.dot} shrink-0"></span>
-                  <input type="text" value="${escapeAttr(item.code)}" maxlength="6" oninput="updateBlockSeparatorField('${item.uid}', 'code', this.value)" placeholder="A" title="Letra/Código de bloque" class="w-12 bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-lg px-2 py-1 text-xs font-mono font-bold text-center text-[#E2DAC2] outline-none" />
-                  <input type="text" value="${escapeAttr(item.titulo)}" oninput="updateBlockSeparatorField('${item.uid}', 'titulo', this.value)" placeholder="Título del bloque (ej. Bloque Fuerza / Metcon)" class="flex-1 bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-lg px-2.5 py-1 text-xs font-bold text-[#E2DAC2] outline-none" />
-                  <select onchange="updateBlockSeparatorField('${item.uid}', 'accent', this.value)" class="bg-[#181F1F] border border-[#3A4747] rounded-lg px-2 py-1 text-[11px] font-mono text-[#E2DAC2] outline-none">
+                  <input type="text" value="${escapeAttr(item.code)}" maxlength="6" onclick="event.stopPropagation()" oninput="updateBlockSeparatorField('${item.uid}', 'code', this.value)" placeholder="A" title="Letra/Código de bloque" class="w-12 bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-lg px-2 py-1 text-xs font-mono font-bold text-center text-[#E2DAC2] outline-none" />
+                  <input type="text" value="${escapeAttr(item.titulo)}" onclick="event.stopPropagation()" oninput="updateBlockSeparatorField('${item.uid}', 'titulo', this.value)" placeholder="Título del bloque (ej. Bloque Fuerza / Metcon)" class="flex-1 bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-lg px-2.5 py-1 text-xs font-bold text-[#E2DAC2] outline-none" />
+                  <select onclick="event.stopPropagation()" onchange="updateBlockSeparatorField('${item.uid}', 'accent', this.value)" class="bg-[#181F1F] border border-[#3A4747] rounded-lg px-2 py-1 text-[11px] font-mono text-[#E2DAC2] outline-none">
                     ${Object.entries(BLOCK_ACCENT_STYLES).map(([k, cfg]) =>
                       `<option value="${k}" ${item.accent === k ? 'selected' : ''}>${cfg.label}</option>`
                     ).join('')}
                   </select>
                 </div>
                 <div class="flex items-center gap-1">
-                  <button type="button" onclick="addBlockSeparator(${idx})" class="px-2 py-1 rounded-lg bg-[#181F1F] hover:bg-[#323E3E] border border-[#3A4747] text-[10px] font-mono text-[#4FBBBC]" title="Insertar otro separador debajo">+ Bloque</button>
-                  <button type="button" onclick="moveSessionItem(${idx}, -1)" class="p-1.5 rounded-lg bg-[#181F1F] hover:bg-[#323E3E] text-[#E2DAC2]/90" title="Subir"><i data-lucide="arrow-up" class="w-3.5 h-3.5"></i></button>
-                  <button type="button" onclick="moveSessionItem(${idx}, 1)" class="p-1.5 rounded-lg bg-[#181F1F] hover:bg-[#323E3E] text-[#E2DAC2]/90" title="Bajar"><i data-lucide="arrow-down" class="w-3.5 h-3.5"></i></button>
-                  <button type="button" onclick="removeSessionItem('${item.uid}')" class="p-1.5 rounded-lg bg-[#181F1F] hover:bg-[#EC4624]/20 text-neutral-400 hover:text-[#EC4624]" title="Eliminar separador"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                  <button type="button" onclick="event.stopPropagation(); addBlockSeparator(${idx})" class="px-2 py-1 rounded-lg bg-[#181F1F] hover:bg-[#323E3E] border border-[#3A4747] text-[10px] font-mono text-[#4FBBBC]" title="Insertar otro separador debajo">+ Bloque</button>
+                  <button type="button" onclick="event.stopPropagation(); moveSessionItem(${idx}, -1)" class="p-1.5 rounded-lg bg-[#181F1F] hover:bg-[#323E3E] text-[#E2DAC2]/90" title="Subir"><i data-lucide="arrow-up" class="w-3.5 h-3.5"></i></button>
+                  <button type="button" onclick="event.stopPropagation(); moveSessionItem(${idx}, 1)" class="p-1.5 rounded-lg bg-[#181F1F] hover:bg-[#323E3E] text-[#E2DAC2]/90" title="Bajar"><i data-lucide="arrow-down" class="w-3.5 h-3.5"></i></button>
+                  <button type="button" onclick="event.stopPropagation(); removeSessionItem('${item.uid}')" class="p-1.5 rounded-lg bg-[#181F1F] hover:bg-[#EC4624]/20 text-neutral-400 hover:text-[#EC4624]" title="Eliminar separador"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                  <span class="p-1.5 rounded-lg bg-[#181F1F] text-neutral-400">
+                    <i id="coach-item-chev-${item.uid}" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform ${isItemOpen ? 'rotate-180' : ''}"></i>
+                  </span>
                 </div>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+              <div id="coach-item-body-${item.uid}" class="${isItemOpen ? '' : 'hidden'} mt-2.5 pt-2.5 border-t border-[#3A4747]/60 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
                 <input type="text" value="${escapeAttr(item.subtitulo || '')}" oninput="updateBlockSeparatorField('${item.uid}', 'subtitulo', this.value)" placeholder="Subtítulo o enfoque del bloque..." class="bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-lg px-2.5 py-1.5 text-[#E2DAC2] outline-none" />
                 <input type="text" value="${escapeAttr(item.rondas || '')}" oninput="updateBlockSeparatorField('${item.uid}', 'rondas', this.value)" placeholder="Rondas (ej. 4 rondas / EMOM 12')" class="bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-lg px-2.5 py-1.5 font-mono text-[#E2DAC2] outline-none" />
                 <input type="text" value="${escapeAttr(item.descansoBloque || '')}" oninput="updateBlockSeparatorField('${item.uid}', 'descansoBloque', this.value)" placeholder="Pausa / regla de bloque (ej. 90s rest)" class="bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-lg px-2.5 py-1.5 font-mono text-[#E2DAC2] outline-none" />
@@ -2512,20 +2584,25 @@ function jsonResponse(obj) {
         }
 
         return `
-          <div class="p-3.5 rounded-xl bg-[#2A3434] border border-[#3A4747] space-y-3">
-            <div class="flex items-center justify-between gap-2">
+          <div class="p-3.5 rounded-xl bg-[#2A3434] border border-[#3A4747]">
+            <div class="flex items-center justify-between gap-2 cursor-pointer select-none" onclick="toggleCoachItemExpand('${item.uid}')">
               <div class="flex items-center gap-2 flex-1 min-w-0">
                 <span class="text-xs font-mono font-bold text-[#4FBBBC] bg-[#4FBBBC]/15 px-2 py-0.5 rounded border border-[#4FBBBC]/45 shrink-0">Bloque ${escapeAttr(item.bloque || 'A')}</span>
-                <input type="text" value="${escapeAttr(item.nombre)}" oninput="updateExercisePrescription('${item.uid}', 'nombre', this.value)" class="w-full bg-[#222A2A] border border-[#3A4747] focus:border-[#4FBBBC] rounded-lg px-2.5 py-1 text-xs font-bold text-[#E2DAC2] outline-none" />
+                <input type="text" value="${escapeAttr(item.nombre)}" onclick="event.stopPropagation()" oninput="updateExercisePrescription('${item.uid}', 'nombre', this.value)" class="w-full bg-[#222A2A] border border-[#3A4747] focus:border-[#4FBBBC] rounded-lg px-2.5 py-1 text-xs font-bold text-[#E2DAC2] outline-none" />
+                <span class="hidden sm:inline text-[11px] font-mono text-neutral-400 shrink-0">${escapeAttr(item.series)}×${escapeAttr(item.reps)}</span>
               </div>
               <div class="flex items-center gap-1 shrink-0">
-                <button type="button" onclick="addBlockSeparator(${idx})" class="px-2 py-1 rounded-lg bg-[#222A2A] hover:bg-[#4FBBBC]/15 border border-[#3A4747] text-[10px] font-mono text-[#E2DAC2]/90 hover:text-[#4FBBBC]" title="Insertar separador de bloque después de este ejercicio">+ Separador</button>
-                <button type="button" onclick="moveSessionItem(${idx}, -1)" class="p-1.5 rounded-lg bg-[#222A2A] hover:bg-[#323E3E] text-[#E2DAC2]/90" title="Subir"><i data-lucide="arrow-up" class="w-3.5 h-3.5"></i></button>
-                <button type="button" onclick="moveSessionItem(${idx}, 1)" class="p-1.5 rounded-lg bg-[#222A2A] hover:bg-[#323E3E] text-[#E2DAC2]/90" title="Bajar"><i data-lucide="arrow-down" class="w-3.5 h-3.5"></i></button>
-                <button type="button" onclick="removeSessionItem('${item.uid}')" class="p-1.5 rounded-lg bg-[#222A2A] hover:bg-[#EC4624]/20 text-neutral-400 hover:text-[#EC4624]" title="Eliminar"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                <button type="button" onclick="event.stopPropagation(); addBlockSeparator(${idx})" class="px-2 py-1 rounded-lg bg-[#222A2A] hover:bg-[#4FBBBC]/15 border border-[#3A4747] text-[10px] font-mono text-[#E2DAC2]/90 hover:text-[#4FBBBC]" title="Insertar separador de bloque después de este ejercicio">+ Separador</button>
+                <button type="button" onclick="event.stopPropagation(); moveSessionItem(${idx}, -1)" class="p-1.5 rounded-lg bg-[#222A2A] hover:bg-[#323E3E] text-[#E2DAC2]/90" title="Subir"><i data-lucide="arrow-up" class="w-3.5 h-3.5"></i></button>
+                <button type="button" onclick="event.stopPropagation(); moveSessionItem(${idx}, 1)" class="p-1.5 rounded-lg bg-[#222A2A] hover:bg-[#323E3E] text-[#E2DAC2]/90" title="Bajar"><i data-lucide="arrow-down" class="w-3.5 h-3.5"></i></button>
+                <button type="button" onclick="event.stopPropagation(); removeSessionItem('${item.uid}')" class="p-1.5 rounded-lg bg-[#222A2A] hover:bg-[#EC4624]/20 text-neutral-400 hover:text-[#EC4624]" title="Eliminar"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                <span class="p-1.5 rounded-lg bg-[#222A2A] text-neutral-400">
+                  <i id="coach-item-chev-${item.uid}" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform ${isItemOpen ? 'rotate-180' : ''}"></i>
+                </span>
               </div>
             </div>
 
+            <div id="coach-item-body-${item.uid}" class="${isItemOpen ? '' : 'hidden'} mt-3 pt-3 border-t border-[#3A4747]/70 space-y-3">
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
               <div>
                 <label class="block text-[10px] font-mono text-neutral-400 mb-0.5">Series</label>
@@ -2570,6 +2647,7 @@ function jsonResponse(obj) {
               <label class="block text-[10px] font-mono text-neutral-400 mb-0.5">Notas Técnicas / Ejecución</label>
               <input type="text" value="${escapeAttr(item.notas || '')}" oninput="updateExercisePrescription('${item.uid}', 'notas', this.value)" placeholder="Indicaciones clave para el deportista..." class="w-full bg-[#222A2A] border border-[#3A4747] rounded-lg px-2.5 py-1 text-[#E2DAC2]/90 outline-none focus:border-[#4FBBBC]" />
             </div>
+            </div>
           </div>
         `;
       }).join('');
@@ -2590,7 +2668,7 @@ function jsonResponse(obj) {
       session.published = true;
       session.updatedAt = new Date().toISOString();
       state.athleteSelectedDate = state.coachSelectedDate;
-      expandedAthleteDates.add(state.coachSelectedDate);
+      // Se mantiene el estado contraído por defecto
       saveState(true);
 
       renderCoachWeekGrid();
@@ -2685,7 +2763,6 @@ function jsonResponse(obj) {
         const assignedDates = getAssignedSessionsForAthlete(athleteId).map(s => s.date);
         if (assignedDates.length > 0 && !assignedDates.includes(state.athleteSelectedDate)) {
           state.athleteSelectedDate = assignedDates[assignedDates.length - 1];
-          expandedAthleteDates.add(state.athleteSelectedDate);
         }
         saveState(false);
       }
@@ -2865,9 +2942,7 @@ function jsonResponse(obj) {
       if (!assigned.some(s => s.date === state.athleteSelectedDate)) {
         state.athleteSelectedDate = assigned[assigned.length - 1].date;
       }
-      if (expandedAthleteDates.size === 0) {
-        expandedAthleteDates.add(state.athleteSelectedDate);
-      }
+      // Todas las fechas comienzan contraídas por defecto al abrir
 
       container.innerHTML = assigned.map(s => {
         const items = normalizeSessionItems(s.ejercicios);
@@ -3004,8 +3079,7 @@ function jsonResponse(obj) {
 
         const exCardsHtml = blk.exercises.map(item => {
           const isDone = Boolean(item.realizado);
-          const expandByDefault = expandedAthleteCardUids.has(item.uid) || (!firstExerciseRendered && expandedAthleteCardUids.size === 0);
-          firstExerciseRendered = true;
+          const expandByDefault = expandedAthleteCardUids.has(item.uid);
 
           return `
             <div id="ath-card-${item.uid}" class="bg-[#1E2626] border border-[#3A4747] rounded-2xl transition-all overflow-hidden ${isDone ? 'exercise-done-card' : ''}">
@@ -3307,13 +3381,8 @@ function jsonResponse(obj) {
         manuallyCollapsedBlockKeys.clear();
         completedAutoCollapsedBlockKeys.clear();
 
-        // Open non-completed blocks by default (or first block if all are done)
-        const pendingBlocks = blocks.filter(b => !(b.exercises.length > 0 && b.exercises.every(e => Boolean(e.realizado))));
-        if (pendingBlocks.length > 0) {
-          pendingBlocks.forEach(b => expandedAthleteBlockKeys.add(b.key));
-        } else {
-          blocks.forEach(b => completedAutoCollapsedBlockKeys.add(b.key));
-        }
+        // Todas las secciones/bloques comienzan contraídos por defecto al abrir
+        blocks.forEach(b => manuallyCollapsedBlockKeys.add(b.key));
       }
     }
 
@@ -3341,10 +3410,12 @@ function jsonResponse(obj) {
         blocks.forEach(b => {
           expandedAthleteBlockKeys.add(b.key);
           completedAutoCollapsedBlockKeys.delete(b.key);
+          b.exercises.forEach(ex => expandedAthleteCardUids.add(ex.uid));
         });
       } else {
         blocks.forEach(b => {
           manuallyCollapsedBlockKeys.add(b.key);
+          b.exercises.forEach(ex => expandedAthleteCardUids.delete(ex.uid));
         });
       }
       renderAthleteWorkoutWorkspace();
