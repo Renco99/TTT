@@ -4,14 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#181F1F" />
-  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KENAI" />
-  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
-  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23222A2A'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%234FBBBC' stroke-width='3'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='monospace' font-weight='800' font-size='30' fill='%23E2DAC2'%3EK%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22KENAI%22%2C%22short_name%22%3A%22KENAI%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23181F1F%22%2C%22theme_color%22%3A%22%23181F1F%22%7D" />
   <title>KENAI</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -204,7 +201,9 @@
           <span class="w-2.5 h-2.5 rounded-full bg-[#EC4624]"></span>
         </div>
         <div class="flex items-center gap-2.5 min-w-0">
-          <img src="icons/icon-192.png" alt="KENAI" class="w-8 h-8 rounded-lg border border-[#4FBBBC]/45 object-cover shrink-0" />
+          <div class="w-8 h-8 rounded-lg bg-[#4FBBBC]/15 border border-[#4FBBBC]/55 flex items-center justify-center text-[#4FBBBC] shrink-0">
+            <i data-lucide="dumbbell" class="w-4 h-4"></i>
+          </div>
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <h1 class="text-base sm:text-lg font-extrabold tracking-widest text-[#E2DAC2] truncate">KENAI</h1>
@@ -1086,8 +1085,22 @@ function doPost(e) {
         var delAthleteTab = ss.getSheetByName(("Plan - " + sanitizeTabSuffix(delDep)).substring(0, 99));
         if (delPlanGeneral) replaceExistingRowsForSession(delPlanGeneral, delDep, delFecha, true, ss);
         if (delAthleteTab) replaceExistingRowsForSession(delAthleteTab, delDep, delFecha, true, ss);
+        var todayIso = formatDateValue(new Date(), ss);
+        if (delFecha === todayIso) {
+          updateAthleteLiveStatusInSheet(ss, data.athleteId || delDep, delDep, delFecha, "inactivo", "{}");
+        }
       }
       return jsonResponse({ ok: true, status: "ok", deleted: true });
+    }
+
+    if (tipoRegistro === "ACTUALIZAR_VIDEO_EJERCICIO") {
+      if (!isCoachAuthorized(data)) {
+        return jsonResponse({ ok: false, code: "UNAUTHORIZED_COACH", error: "Clave de entrenador inválida." });
+      }
+      var exNameToUpdate = String(data.ejercicio || data.nombre || "").trim();
+      var newVideoUrl = String(data.youtube || data.video || "").trim();
+      var vidRes = updateExerciseVideoInCatalogSheet(ss, exNameToUpdate, newVideoUrl);
+      return jsonResponse(vidRes);
     }
 
     if (tipoRegistro === "ESTADO_ENTRENAMIENTO") {
@@ -1639,6 +1652,71 @@ function deleteTemplateFromSheet(ss, templateId) {
   if (rows.length &gt; 0) sh.getRange(2, 1, rows.length, headers.length).setValues(rows);
 }
 
+function updateExerciseVideoInCatalogSheet(ss, exerciseName, videoUrl) {
+  if (!exerciseName) return { ok: false, updated: false, error: "Nombre de ejercicio vacío." };
+  var allSheets = ss.getSheets();
+  var catalogSheet = null;
+  for (var sIdx = 0; sIdx &lt; allSheets.length; sIdx++) {
+    var nm = normalizeHeader(allSheets[sIdx].getName());
+    if (nm === "ejercicios") {
+      catalogSheet = allSheets[sIdx];
+      break;
+    }
+  }
+  if (!catalogSheet || catalogSheet.getLastRow() &lt; 2) {
+    return { ok: true, updated: false, reason: "Pestaña EJERCICIOS no encontrada o vacía." };
+  }
+
+  var values = catalogSheet.getDataRange().getValues();
+  var rawHeaders = values[0];
+  var headers = rawHeaders.map(function(h) { return normalizeHeader(h); });
+  var nameColIdx = findColIndex(headers, ["ejercicio", "nombre", "nombre_ejercicio", "nombre_del_ejercicio", "movimiento"], 0);
+  var videoColIdx = findColIndex(headers, [
+    "video_youtube", "youtube", "video", "url_video", "link_video", "link_youtube",
+    "enlace_video", "enlace_youtube", "enlace", "url", "link"
+  ], -1);
+
+  if (videoColIdx &lt; 0) {
+    for (var hIdx = 0; hIdx &lt; headers.length; hIdx++) {
+      if (headers[hIdx].indexOf("video") &gt;= 0 || headers[hIdx].indexOf("youtube") &gt;= 0) {
+        videoColIdx = hIdx;
+        break;
+      }
+    }
+  }
+
+  if (videoColIdx &lt; 0) {
+    videoColIdx = rawHeaders.length;
+    catalogSheet.getRange(1, videoColIdx + 1).setValue("Video_YouTube");
+  }
+
+  var targetSlug = normalizeSlug(exerciseName);
+  var targetLower = String(exerciseName).trim().toLowerCase();
+  var matchedRow1 = -1;
+
+  for (var rIdx = 1; rIdx &lt; values.length; rIdx++) {
+    var cellName = String(values[rIdx][nameColIdx] || "").trim();
+    if (!cellName) continue;
+    if (cellName.toLowerCase() === targetLower || normalizeSlug(cellName) === targetSlug) {
+      matchedRow1 = rIdx + 1;
+      break;
+    }
+  }
+
+  if (matchedRow1 &lt; 0) {
+    return { ok: true, updated: false, reason: "Ejercicio no encontrado en pestaña EJERCICIOS (ejercicio manual)." };
+  }
+
+  catalogSheet.getRange(matchedRow1, videoColIdx + 1).setValue(String(videoUrl || "").trim());
+  return {
+    ok: true,
+    updated: true,
+    sheet: catalogSheet.getName(),
+    row: matchedRow1,
+    col: videoColIdx + 1
+  };
+}
+
 function mapStructuredColIndices(headers) {
   return {
     tipo: findColIndex(headers, ["tipo", "tiporegistro"], 1),
@@ -2096,9 +2174,10 @@ function jsonResponse(obj) {
       </div>
 
       <div class="space-y-1">
-        <span class="inline-block px-3 py-0.5 rounded-full bg-[#F39120]/15 border border-[#F39120]/55 text-[10px] font-mono font-bold uppercase tracking-widest text-[#F39120]">¡Llama Encendida!</span>
-        <h3 class="text-xl font-extrabold text-[#E2DAC2] tracking-tight">Entrenamiento Completado</h3>
-        <p id="celebration-session-title" class="text-xs font-mono text-[#E2DAC2]/70 truncate"></p>
+        <span id="celebration-badge-text" class="inline-block px-3 py-0.5 rounded-full bg-[#F39120]/15 border border-[#F39120]/55 text-[10px] font-mono font-bold uppercase tracking-widest text-[#F39120]">¡Llama Encendida!</span>
+        <h3 id="celebration-heading" class="text-xl font-extrabold text-[#E2DAC2] tracking-tight">¡Estás en llamas hoy!</h3>
+        <p id="celebration-motivation-msg" class="text-xs text-[#4FBBBC] font-medium"></p>
+        <p id="celebration-session-title" class="text-[11px] font-mono text-[#E2DAC2]/65 truncate"></p>
       </div>
 
       <div class="bg-[#181F1F]/85 border border-[#3A4747] rounded-2xl p-4 space-y-2">
@@ -2934,7 +3013,7 @@ function jsonResponse(obj) {
         updateOfflineQueuePill();
 
         if (state.isolatedAthleteMode || state.mode !== 'coach') {
-          renderAthleteView();
+          renderAthleteView(false);
         } else {
           renderCoachView();
         }
@@ -3062,11 +3141,25 @@ function jsonResponse(obj) {
       return rawZone ? rawZone.trim() : 'Full Body';
     }
 
+    function hasValidVideoUrl(rawVal) {
+      const s = String(rawVal || '').trim();
+      if (!s) return false;
+      const low = s.toLowerCase();
+      if (low === '-' || low === 'n/a' || low === 'na' || low === 'ninguno' || low === 'sin video' || low === 'none') return false;
+      return true;
+    }
+
     function parseExercisesFromCsvText(csvText) {
       const rows = parseCSV(csvText);
       if (!rows || rows.length < 2) return [];
 
       const headers = rows[0].map(normalizeHeaderKey);
+      const explicitVideoColIdx = headers.findIndex(h =>
+        h === 'video_youtube' || h === 'youtube' || h === 'video' ||
+        h === 'url_video' || h === 'link_video' || h === 'link_youtube' ||
+        h === 'enlace_video' || h === 'enlace_youtube' || h === 'enlace' ||
+        h.includes('youtube') || h.includes('video')
+      );
       const parsed = [];
 
       for (let i = 1; i < rows.length; i++) {
@@ -3087,7 +3180,29 @@ function jsonResponse(obj) {
         const grupo = (obj.grupo_muscular || obj.grupo || obj.musculo || obj.grupo_muscular_principal || cols[2] || 'General').trim();
         const complejidad = (obj.complejidad || obj.nivel || obj.dificultad || obj.nivel_de_complejidad || cols[3] || 'Intermedio').trim();
         const equipamiento = (obj.equipamiento || obj.material || obj.implemento || obj.equipamiento_requerido || cols[4] || 'Peso Corporal').trim();
-        const youtube = (obj.youtube || obj.video || obj.url_video || obj.link_video || obj.enlace || cols[5] || '').trim();
+
+        let youtube = '';
+        if (explicitVideoColIdx >= 0 && cols[explicitVideoColIdx]) {
+          youtube = String(cols[explicitVideoColIdx]).trim();
+        }
+        if (!youtube) {
+          youtube = (
+            obj.video_youtube || obj.youtube || obj.video || obj.url_video ||
+            obj.link_video || obj.link_youtube || obj.enlace_video ||
+            obj.enlace_youtube || obj.enlace || ''
+          ).trim();
+        }
+        if (!youtube) {
+          // Si el entrenador añadió el link en la última columna sin encabezado estándar, lo detectamos automáticamente
+          for (let cIdx = cols.length - 1; cIdx >= 5; cIdx--) {
+            const cell = String(cols[cIdx] || '').trim();
+            if (/youtu\.be\/|youtube\.com\/|^https?:\/\//i.test(cell)) {
+              youtube = cell;
+              break;
+            }
+          }
+        }
+        if (!hasValidVideoUrl(youtube)) youtube = '';
 
         parsed.push({
           id: 'sheet-' + i + '-' + slugify(nombre).slice(0, 14),
@@ -3292,21 +3407,29 @@ function jsonResponse(obj) {
       }, { silent: true, isCoachAction: true });
     }
 
-    function mergeRemoteSessionsIntoState(athleteId, remoteSessions) {
-      if (!Array.isArray(remoteSessions) || remoteSessions.length === 0) return false;
+    function mergeRemoteSessionsIntoState(athleteId, remoteSessions, { pruneMissing = false, forceOverwrite = false } = {}) {
+      if (!Array.isArray(remoteSessions)) return false;
       let updatedAny = false;
+      const targetSlug = slugify(athleteId);
+      const remoteDatesSet = new Set();
+
       remoteSessions.forEach(remoteSes => {
         if (!remoteSes || !remoteSes.fecha) return;
-        const fecha = remoteSes.fecha;
+        const fecha = normalizeISODate10(remoteSes.fecha);
+        if (!fecha) return;
+        remoteDatesSet.add(fecha);
+
         const key = `${athleteId}__${fecha}`;
         const existing = state.sessions[key];
         const remoteNormalized = normalizeSessionItems(remoteSes.ejercicios || [], true);
         if (remoteNormalized.filter(i => i.type !== 'block').length === 0) return;
 
         // No pisar borradores locales con cambios sin enviar del coach
-        if (!state.isolatedAthleteMode && existing && existing.dirty) {
+        if (!state.isolatedAthleteMode && existing && existing.dirty && !forceOverwrite) {
           return;
         }
+
+        const preserveAthleteUnsaved = Boolean(!forceOverwrite && existing && existing.athleteDirty);
 
         if (existing && Array.isArray(existing.ejercicios)) {
           const localByBlockName = {};
@@ -3321,9 +3444,14 @@ function jsonResponse(obj) {
               const bKey = `${String(rItem.bloque || 'A').toLowerCase().trim()}__${rItem.nombre.toLowerCase().trim()}`;
               const match = localByBlockName[bKey];
               if (match) {
-                if (!rItem.youtube && match.youtube) rItem.youtube = match.youtube;
                 if (!rItem.tempo && match.tempo) rItem.tempo = match.tempo;
                 if (!rItem.notas && match.notas) rItem.notas = match.notas;
+                if (preserveAthleteUnsaved) {
+                  rItem.realizado = Boolean(match.realizado);
+                  rItem.cargaReal = match.cargaReal || rItem.cargaReal;
+                  rItem.materialReal = match.materialReal || rItem.materialReal;
+                  rItem.rpe = match.rpe !== undefined ? match.rpe : rItem.rpe;
+                }
               }
             }
           });
@@ -3333,11 +3461,12 @@ function jsonResponse(obj) {
           athleteId,
           date: fecha,
           titulo: remoteSes.titulo || (existing ? existing.titulo : `Sesión ${fecha}`),
-          tipoSesion: remoteSes.tipoSesion || (existing ? existing.tipoSesion || '' : ''),
-          notas: remoteSes.notas !== undefined && remoteSes.notas !== '' ? remoteSes.notas : (existing ? existing.notas : ''),
-          feedback: remoteSes.feedback || (existing ? existing.feedback || '' : ''),
+          tipoSesion: remoteSes.tipoSesion !== undefined ? remoteSes.tipoSesion : (existing ? existing.tipoSesion || '' : ''),
+          notas: remoteSes.notas !== undefined ? remoteSes.notas : (existing ? existing.notas : ''),
+          feedback: preserveAthleteUnsaved && existing ? (existing.feedback || '') : (remoteSes.feedback || (existing ? existing.feedback || '' : '')),
           startedAt: existing ? existing.startedAt || '' : '',
           liveStatus: existing ? existing.liveStatus || '' : '',
+          athleteDirty: preserveAthleteUnsaved,
           published: true,
           dirty: false,
           updatedAt: remoteSes.updatedAt || new Date().toISOString(),
@@ -3345,6 +3474,24 @@ function jsonResponse(obj) {
         };
         updatedAny = true;
       });
+
+      // Si el entrenador eliminó una sesión en Google Sheets, también se elimina localmente al sincronizar
+      if (pruneMissing) {
+        Object.keys(state.sessions).forEach(k => {
+          const ses = state.sessions[k];
+          if (!ses) return;
+          const sameAth = ses.athleteId === athleteId || (targetSlug && slugify(ses.athleteId) === targetSlug);
+          if (!sameAth) return;
+          if (!ses.published) return;
+          if (!state.isolatedAthleteMode && ses.dirty && !forceOverwrite) return;
+          const dKey = normalizeISODate10(ses.date);
+          if (dKey && !remoteDatesSet.has(dKey)) {
+            delete state.sessions[k];
+            updatedAny = true;
+          }
+        });
+      }
+
       return updatedAny;
     }
 
@@ -3413,7 +3560,7 @@ function jsonResponse(obj) {
 
       const remoteList = Object.values(byDateMap);
       if (remoteList.length === 0) return false;
-      const updated = mergeRemoteSessionsIntoState(athleteId, remoteList);
+      const updated = mergeRemoteSessionsIntoState(athleteId, remoteList, { pruneMissing: false });
       if (updated) {
         selectSmartDefaultAthleteDate(athleteId);
         saveState(false);
@@ -3421,7 +3568,7 @@ function jsonResponse(obj) {
       return updated;
     }
 
-    async function fetchAthleteBundleFromSheets(athleteId, athleteName) {
+    async function fetchAthleteBundleFromSheets(athleteId, athleteName, { forceOverwrite = false } = {}) {
       if (!state.webhookUrl) return { ok: false, changed: false };
       const queryTarget = (athleteName || athleteId || '').trim();
       if (!queryTarget) return { ok: false, changed: false };
@@ -3467,7 +3614,7 @@ function jsonResponse(obj) {
           changed = true;
         }
 
-        if (mergeRemoteSessionsIntoState(athleteId, data.sesiones || [])) changed = true;
+        if (mergeRemoteSessionsIntoState(athleteId, data.sesiones || [], { pruneMissing: true, forceOverwrite })) changed = true;
         if (mergeRemoteHistoryIntoState(athleteId, data.historial || [])) changed = true;
 
         if (changed) {
@@ -3530,7 +3677,7 @@ function jsonResponse(obj) {
 
         if (data.sesionesByAthlete && typeof data.sesionesByAthlete === 'object') {
           Object.entries(data.sesionesByAthlete).forEach(([athId, list]) => {
-            mergeRemoteSessionsIntoState(athId, list);
+            mergeRemoteSessionsIntoState(athId, list, { pruneMissing: true });
           });
         }
 
@@ -3854,9 +4001,25 @@ function jsonResponse(obj) {
         };
       }
 
-      // 2) Entrenando ahora (inició sesión hoy local o remoto en Sheets)
+      // 2) Entrenando ahora o en pausa (inició sesión hoy local o remoto en Sheets)
+      const isLiveRemotePaused = ath.liveFecha === today && ath.liveEstado === 'pausado';
+      const isLiveLocalPaused = hasPublishedToday && todaySession.liveStatus === 'pausado';
       const isLiveRemoteTraining = ath.liveFecha === today && ath.liveEstado === 'entrenando';
-      const isLiveLocalTraining = hasPublishedToday && (todaySession.liveStatus === 'entrenando' || Boolean(todaySession.startedAt));
+      const isLiveLocalTraining = hasPublishedToday && (todaySession.liveStatus === 'entrenando' || (Boolean(todaySession.startedAt) && todaySession.liveStatus !== 'pausado'));
+      if (isLiveRemotePaused || isLiveLocalPaused) {
+        const det = (isLiveRemotePaused || isLiveRemoteTraining) && ath.liveDetalle ? ath.liveDetalle : {};
+        return {
+          status: 'pausado',
+          priority: 1.5,
+          titulo: det.titulo || (todaySession && todaySession.titulo) || 'Sesión en pausa',
+          tipoSesion: det.tipoSesion || (todaySession && todaySession.tipoSesion) || '',
+          done: Math.max(localDone, Number(det.done) || 0),
+          total: Math.max(localTotal, Number(det.total) || 0),
+          rpe: '',
+          timeLabel: formatShortTimeHHMM(det.startedAt || (todaySession && todaySession.startedAt)),
+          feedback: ''
+        };
+      }
       if (isLiveRemoteTraining || isLiveLocalTraining) {
         const det = isLiveRemoteTraining && ath.liveDetalle ? ath.liveDetalle : {};
         return {
@@ -3911,7 +4074,7 @@ function jsonResponse(obj) {
         live: getAthleteLiveTodayStatus(ath)
       })).sort((a, b) => a.live.priority - b.live.priority || a.ath.nombre.localeCompare(b.ath.nombre));
 
-      const trainingCount = entries.filter(e => e.live.status === 'entrenando').length;
+      const trainingCount = entries.filter(e => e.live.status === 'entrenando' || e.live.status === 'pausado').length;
       const finishedCount = entries.filter(e => e.live.status === 'finalizado').length;
       const inactiveCount = entries.filter(e => e.live.status === 'inactivo').length;
 
@@ -3936,15 +4099,16 @@ function jsonResponse(obj) {
       }
 
       listEl.innerHTML = entries.map(({ ath, live }) => {
-        if (live.status === 'entrenando') {
+        if (live.status === 'entrenando' || live.status === 'pausado') {
+          const isPaused = live.status === 'pausado';
           return `
-            <button type="button" onclick="selectCoachAthleteFromLiveCard('${escapeAttr(ath.id)}')" class="text-left p-3.5 rounded-xl bg-gradient-to-br from-[#F39120]/18 via-[#222A2A] to-[#26231F] border border-[#F39120]/75 hover:brightness-110 transition-all space-y-1.5">
+            <button type="button" onclick="selectCoachAthleteFromLiveCard('${escapeAttr(ath.id)}')" class="text-left p-3.5 rounded-xl bg-gradient-to-br from-[#F39120]/18 via-[#222A2A] to-[#26231F] border ${isPaused ? 'border-[#F39120]/50 border-dashed' : 'border-[#F39120]/75'} hover:brightness-110 transition-all space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs font-extrabold text-[#E2DAC2] flex items-center gap-2 truncate">
-                  <span class="w-2 h-2 rounded-full bg-[#F39120] animate-pulse shrink-0"></span>
+                  <span class="w-2 h-2 rounded-full bg-[#F39120] ${isPaused ? '' : 'animate-pulse'} shrink-0"></span>
                   <span class="truncate">${escapeAttr(ath.nombre)}</span>
                 </span>
-                <span class="px-2 py-0.5 rounded bg-[#F39120] text-[#222A2A] text-[10px] font-mono font-extrabold shrink-0">ENTRENANDO</span>
+                <span class="px-2 py-0.5 rounded ${isPaused ? 'bg-[#F39120]/20 text-[#F39120] border border-[#F39120]/60' : 'bg-[#F39120] text-[#222A2A]'} text-[10px] font-mono font-extrabold shrink-0">${isPaused ? 'PAUSADO' : 'ENTRENANDO'}</span>
               </div>
               <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
                 <span class="text-[#F39120] truncate">${escapeAttr(live.tipoSesion || live.titulo)}</span>
@@ -4338,6 +4502,65 @@ function jsonResponse(obj) {
       listEl.innerHTML = html;
     }
 
+    function editCoachSessionFromWeek(dateISO) {
+      if (!dateISO) return;
+      state.coachSelectedDate = dateISO;
+      state.coachWeekStart = getMondayISO(dateISO);
+      saveState(false);
+      renderCoachView();
+      if (!expandedSections.has('builder')) toggleCollapsibleSection('builder');
+      const builderEl = document.getElementById('sec-body-builder');
+      if (builderEl) builderEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function deleteCoachSessionByDate(dateISO) {
+      const targetDate = dateISO || state.coachSelectedDate;
+      const athId = state.selectedCoachAthleteId;
+      const key = `${athId}__${targetDate}`;
+      const session = state.sessions[key];
+      const ath = state.athletes.find(a => a.id === athId);
+
+      if (!session || !Array.isArray(session.ejercicios) || session.ejercicios.length === 0) {
+        showToast('Esta fecha ya está vacía.', 'info');
+        return;
+      }
+
+      const sesLabel = session.tipoSesion ? `${session.tipoSesion} (${session.titulo || targetDate})` : (session.titulo || targetDate);
+      openConfirmModal({
+        title: `¿Eliminar pauta del ${formatHumanDate(targetDate)}?`,
+        message: `Se eliminará "${sesLabel}" para ${ath ? ath.nombre : 'este deportista'} del calendario, de su perfil de atleta y de Google Sheets.`,
+        confirmLabel: 'Eliminar Sesión',
+        danger: true,
+        onConfirm: async () => {
+          delete state.sessions[key];
+          if (ath && targetDate === getTodayISO()) {
+            ath.liveFecha = targetDate;
+            ath.liveEstado = 'inactivo';
+            ath.liveDetalle = {};
+          }
+          saveState(true);
+          renderCoachLiveAthletesCard();
+          renderCoachTrackingPanel();
+          renderCoachWeekGrid();
+          renderSessionBuilder();
+          lucide.createIcons();
+          showToast(`Pauta del ${formatCompactDate(targetDate)} eliminada.`, 'info');
+
+          if (state.webhookUrl) {
+            const res = await sendToGoogleSheetsWebhook({
+              tipoRegistro: 'ELIMINAR_SESION',
+              deportista: ath ? ath.nombre : athId,
+              athleteId: athId,
+              fecha: targetDate
+            }, { silent: true, isCoachAction: true });
+            if (res && res.ok) {
+              showToast('Sesión eliminada en Google Sheets y reflejada en el perfil del deportista.', 'success');
+            }
+          }
+        }
+      });
+    }
+
     function renderCoachWeekGrid() {
       const grid = document.getElementById('coach-week-grid');
       const today = getTodayISO();
@@ -4356,6 +4579,7 @@ function jsonResponse(obj) {
           : 0;
         const isPublished = Boolean(session && session.published && exCount > 0);
         const isDirty = Boolean(session && session.dirty && isPublished);
+        const hasSessionContent = exCount > 0 || Boolean(session && Array.isArray(session.ejercicios) && session.ejercicios.length > 0);
 
         let statusBadge = `<span class="text-[10px] font-mono text-[#E2DAC2]/45">Descanso</span>`;
         if (histRecord) {
@@ -4371,12 +4595,12 @@ function jsonResponse(obj) {
         }
 
         html += `
-          <button type="button" onclick="onCoachDateChange('${dateISO}')" class="text-left p-3 rounded-xl border transition-all flex flex-col justify-between min-h-[88px] ${
+          <div role="button" tabindex="0" onclick="onCoachDateChange('${dateISO}')" class="cursor-pointer text-left p-2.5 sm:p-3 rounded-xl border transition-all flex flex-col justify-between min-h-[104px] ${
             isSelected
               ? 'bg-[#4FBBBC]/15 border-[#4FBBBC] neon-glow'
               : 'bg-[#2A3434] border-[#3A4747] hover:border-[#E2DAC2]/40'
           }">
-            <div class="flex items-center justify-between w-full">
+            <div class="flex items-center justify-between w-full gap-1">
               <span class="text-xs font-semibold ${isSelected ? 'text-[#4FBBBC]' : 'text-[#E2DAC2]/65'}">${dayName}</span>
               <span class="text-xs font-mono font-bold px-1.5 py-0.5 rounded ${
                 isToday ? 'bg-[#4FBBBC] text-[#222A2A]' : 'text-[#E2DAC2]/90'
@@ -4387,10 +4611,22 @@ function jsonResponse(obj) {
               <p class="text-[11px] font-semibold text-[#E2DAC2] truncate">${escapeAttr(session && session.titulo ? session.titulo : 'Sin pauta')}</p>
               <div class="mt-0.5">${statusBadge}</div>
             </div>
-          </button>
+            ${hasSessionContent ? `
+              <div class="mt-2 pt-1.5 border-t border-[#3A4747]/70 flex items-center justify-end gap-1">
+                <button type="button" onclick="event.stopPropagation(); editCoachSessionFromWeek('${dateISO}')" class="px-1.5 py-0.5 rounded bg-[#181F1F]/90 hover:bg-[#4FBBBC] text-[#4FBBBC] hover:text-[#222A2A] border border-[#3A4747] text-[10px] font-mono font-semibold flex items-center gap-1 transition-colors" title="Corregir / editar pauta">
+                  <i data-lucide="pencil" class="w-2.5 h-2.5"></i>
+                  <span>Editar</span>
+                </button>
+                <button type="button" onclick="event.stopPropagation(); deleteCoachSessionByDate('${dateISO}')" class="p-1 rounded bg-[#181F1F]/90 hover:bg-[#EC4624]/25 text-[#E2DAC2]/65 hover:text-[#EC4624] border border-[#3A4747] hover:border-[#EC4624]/60 transition-colors" title="Eliminar sesión">
+                  <i data-lucide="trash-2" class="w-3 h-3"></i>
+                </button>
+              </div>
+            ` : ''}
+          </div>
         `;
       }
       grid.innerHTML = html;
+      lucide.createIcons();
     }
 
     function copyCoachWeekForwardPrompt() {
@@ -4516,7 +4752,7 @@ function jsonResponse(obj) {
 
     function openCatalogVideoById(catalogId) {
       const item = exerciseCatalog.find(e => e.id === catalogId);
-      if (!item || !item.youtube) {
+      if (!item || !hasValidVideoUrl(item.youtube)) {
         showToast('Este ejercicio no tiene video asociado en el catálogo.', 'warning');
         return;
       }
@@ -4563,7 +4799,7 @@ function jsonResponse(obj) {
             <p class="text-[11px] text-[#E2DAC2]/65 truncate">${escapeAttr(item.grupo)} • ${escapeAttr(item.equipamiento)}</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            ${item.youtube ? `
+            ${hasValidVideoUrl(item.youtube) ? `
               <button type="button" onclick="openCatalogVideoById('${escapeAttr(item.id)}')" class="p-1.5 rounded-lg bg-[#222A2A] hover:bg-[#EC4624]/20 border border-[#3A4747] text-[#EC4624] transition-colors" title="Ver video demostrativo">
                 <i data-lucide="play" class="w-3.5 h-3.5"></i>
               </button>
@@ -4832,34 +5068,48 @@ function jsonResponse(obj) {
     }
 
     function confirmClearCoachSession() {
+      deleteCoachSessionByDate(state.coachSelectedDate);
+    }
+
+    async function onExerciseVideoChange(uid, rawVal) {
       const session = ensureCurrentCoachSession();
-      const ath = state.athletes.find(a => a.id === state.selectedCoachAthleteId);
-      if (!session.ejercicios || session.ejercicios.length === 0) {
-        showToast('Esta fecha ya está vacía.', 'info');
-        return;
-      }
-      openConfirmModal({
-        title: `¿Eliminar toda la pauta del ${formatHumanDate(state.coachSelectedDate)}?`,
-        message: `Se borrarán todos los bloques y ejercicios de esta fecha para ${ath ? ath.nombre : 'este deportista'} tanto aquí como en Google Sheets.`,
-        confirmLabel: 'Eliminar Pauta',
-        danger: true,
-        onConfirm: async () => {
-          const key = `${state.selectedCoachAthleteId}__${state.coachSelectedDate}`;
-          delete state.sessions[key];
-          saveState(true);
-          renderCoachWeekGrid();
-          renderSessionBuilder();
-          showToast('Pauta eliminada para esta fecha.', 'info');
-          if (state.webhookUrl) {
-            await sendToGoogleSheetsWebhook({
-              tipoRegistro: 'ELIMINAR_SESION',
-              deportista: ath ? ath.nombre : state.selectedCoachAthleteId,
-              athleteId: state.selectedCoachAthleteId,
-              fecha: state.coachSelectedDate
-            }, { silent: true, isCoachAction: true });
-          }
+      const ex = session.ejercicios.find(e => e.uid === uid && e.type !== 'block');
+      if (!ex) return;
+
+      const cleanUrl = hasValidVideoUrl(rawVal) ? String(rawVal).trim() : '';
+      ex.youtube = cleanUrl;
+      markCurrentSessionDirty(session);
+
+      // Actualiza el catálogo en memoria si el ejercicio existe en EJERCICIOS
+      const targetNorm = normalizeSearchText(ex.nombre);
+      let catalogMatched = false;
+      exerciseCatalog.forEach(catItem => {
+        if (normalizeSearchText(catItem.nombre) === targetNorm) {
+          catItem.youtube = cleanUrl;
+          catalogMatched = true;
         }
       });
+
+      saveState();
+      renderSessionBuilder();
+      if (catalogMatched) renderCatalog();
+
+      if (state.webhookUrl && ex.nombre) {
+        const res = await sendToGoogleSheetsWebhook({
+          tipoRegistro: 'ACTUALIZAR_VIDEO_EJERCICIO',
+          ejercicio: ex.nombre,
+          youtube: cleanUrl
+        }, { silent: true, queueOnFailure: false, isCoachAction: true });
+
+        if (res && res.ok && res.data && res.data.updated) {
+          showToast(
+            cleanUrl
+              ? `Video guardado en la hoja EJERCICIOS para "${ex.nombre}".`
+              : `Video eliminado de la hoja EJERCICIOS para "${ex.nombre}".`,
+            'success'
+          );
+        }
+      }
     }
 
     const expandedCoachItemUids = new Set();
@@ -4960,6 +5210,8 @@ function jsonResponse(obj) {
           `;
         }
 
+        const hasVideo = hasValidVideoUrl(item.youtube);
+
         return `
           <div class="p-3.5 rounded-xl bg-[#2A3434] border border-[#3A4747]">
             <div class="flex items-center justify-between gap-2 cursor-pointer select-none" onclick="toggleCoachItemExpand('${item.uid}')">
@@ -4969,6 +5221,11 @@ function jsonResponse(obj) {
                 <span id="coach-ex-sr-${item.uid}" class="hidden sm:inline text-[11px] font-mono text-[#E2DAC2]/65 shrink-0">${escapeAttr(item.series)}×${escapeAttr(item.reps)}</span>
               </div>
               <div class="flex items-center gap-1 shrink-0">
+                ${hasVideo ? `
+                  <button type="button" onclick="event.stopPropagation(); openVideoModalForExercise('${item.uid}')" class="p-1.5 rounded-lg bg-[#222A2A] hover:bg-[#EC4624]/20 border border-[#3A4747] text-[#EC4624] transition-colors" title="Ver video cargado">
+                    <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                  </button>
+                ` : ''}
                 <button type="button" onclick="event.stopPropagation(); addBlockSeparator(${idx})" class="px-2 py-1 rounded-lg bg-[#222A2A] hover:bg-[#4FBBBC]/15 border border-[#3A4747] text-[10px] font-mono text-[#E2DAC2]/90 hover:text-[#4FBBBC]" title="Insertar separador de bloque después de este ejercicio">+ Separador</button>
                 <button type="button" onclick="event.stopPropagation(); moveSessionItem(${idx}, -1)" class="p-1.5 rounded-lg bg-[#222A2A] hover:bg-[#323E3E] text-[#E2DAC2]/90" title="Subir"><i data-lucide="arrow-up" class="w-3.5 h-3.5"></i></button>
                 <button type="button" onclick="event.stopPropagation(); moveSessionItem(${idx}, 1)" class="p-1.5 rounded-lg bg-[#222A2A] hover:bg-[#323E3E] text-[#E2DAC2]/90" title="Bajar"><i data-lucide="arrow-down" class="w-3.5 h-3.5"></i></button>
@@ -5009,13 +5266,15 @@ function jsonResponse(obj) {
                   <input type="text" value="${escapeAttr(item.equipamiento)}" oninput="updateExercisePrescription('${item.uid}', 'equipamiento', this.value)" class="w-full bg-[#222A2A] border border-[#3A4747] rounded-lg px-2.5 py-1 text-[#E2DAC2] outline-none focus:border-[#4FBBBC]" />
                 </div>
                 <div>
-                  <label class="block text-[10px] font-mono text-[#E2DAC2]/65 mb-0.5">Video YouTube (URL o ID)</label>
+                  <label class="block text-[10px] font-mono text-[#E2DAC2]/65 mb-0.5">Video YouTube (se guarda también en EJERCICIOS)</label>
                   <div class="flex gap-1.5">
-                    <input type="text" value="${escapeAttr(item.youtube || '')}" oninput="updateExercisePrescription('${item.uid}', 'youtube', this.value)" onchange="renderSessionBuilder()" placeholder="https://youtube.com/watch?v=... o youtu.be/..." class="w-full bg-[#222A2A] border border-[#3A4747] rounded-lg px-2.5 py-1 font-mono text-[#E2DAC2] outline-none focus:border-[#4FBBBC]" />
-                    <button type="button" onclick="openVideoModalForExercise('${item.uid}')" class="px-2.5 py-1 rounded-lg bg-[#222A2A] hover:bg-[#323E3E] border border-[#3A4747] text-[#4FBBBC] flex items-center gap-1 shrink-0" title="Probar / Ver video">
-                      <i data-lucide="play" class="w-3.5 h-3.5"></i>
-                      <span class="text-[10px] font-mono">${item.youtube ? 'Ver' : 'Test'}</span>
-                    </button>
+                    <input type="text" value="${escapeAttr(item.youtube || '')}" oninput="updateExercisePrescription('${item.uid}', 'youtube', this.value)" onchange="onExerciseVideoChange('${item.uid}', this.value)" placeholder="Pega enlace de YouTube (opcional)..." class="w-full bg-[#222A2A] border border-[#3A4747] rounded-lg px-2.5 py-1 font-mono text-[#E2DAC2] outline-none focus:border-[#4FBBBC]" />
+                    ${hasVideo ? `
+                      <button type="button" onclick="openVideoModalForExercise('${item.uid}')" class="px-2.5 py-1 rounded-lg bg-[#222A2A] hover:bg-[#EC4624]/20 border border-[#3A4747] text-[#EC4624] flex items-center gap-1 shrink-0 transition-colors" title="Ver video">
+                        <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                        <span class="text-[10px] font-mono font-bold">Ver</span>
+                      </button>
+                    ` : ''}
                   </div>
                 </div>
               </div>
@@ -5221,22 +5480,26 @@ function jsonResponse(obj) {
       return null;
     }
 
+    function getTargetAthleteCtaSession(athId) {
+      const assigned = getAssignedSessionsForAthlete(athId);
+      if (assigned.length === 0) return null;
+      const today = getTodayISO();
+      const todaySes = assigned.find(s => s.date === today);
+      return todaySes
+        || assigned.find(s => s.date >= today && s.ejercicios.some(i => i.type !== 'block' && !i.realizado))
+        || [...assigned].reverse().find(s => s.ejercicios.some(i => i.type !== 'block' && !i.realizado))
+        || assigned[assigned.length - 1];
+    }
+
     function startTodayWorkoutSession() {
       const athId = state.selectedAthleteViewId;
-      const assigned = getAssignedSessionsForAthlete(athId);
-      if (assigned.length === 0) {
+      const targetSes = getTargetAthleteCtaSession(athId);
+      if (!targetSes) {
         showToast('Aún no tienes sesiones programadas.', 'info');
         return;
       }
 
-      const today = getTodayISO();
-      let targetSes = assigned.find(s => s.date === today);
-      if (!targetSes) {
-        targetSes = assigned.find(s => s.date >= today && s.ejercicios.some(i => i.type !== 'block' && !i.realizado))
-          || [...assigned].reverse().find(s => s.ejercicios.some(i => i.type !== 'block' && !i.realizado))
-          || assigned[assigned.length - 1];
-      }
-
+      const wasPaused = targetSes.liveStatus === 'pausado';
       userManuallySelectedAthleteDate = true;
       state.athleteSelectedDate = targetSes.date;
       const isAlreadySubmitted = Boolean(findValidHistorySubmission(athId, targetSes.date));
@@ -5247,7 +5510,8 @@ function jsonResponse(obj) {
       }
 
       const key = `${athId}__${targetSes.date}`;
-      const blocks = buildSessionBlocks(normalizeSessionItems(targetSes.ejercicios, false));
+      targetSes.ejercicios = normalizeSessionItems(targetSes.ejercicios, false);
+      const blocks = buildSessionBlocks(targetSes.ejercicios);
       athleteBlocksInitializedForKey = key;
       expandedAthleteBlockKeys.clear();
       manuallyCollapsedBlockKeys.clear();
@@ -5267,12 +5531,49 @@ function jsonResponse(obj) {
       renderAthleteStartCta(athId);
       renderAthleteAssignedDates();
       renderAthleteWorkoutWorkspace();
+      if (wasPaused) {
+        showToast('Entrenamiento reanudado. ¡Con todo!', 'success');
+      }
 
       requestAnimationFrame(() => {
         const targetEl = firstPendingBlock
           ? document.getElementById(`ath-block-${firstPendingBlock.key}`)
           : document.getElementById('athlete-workout-workspace');
         if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+
+    function pauseWorkoutSession() {
+      const athId = state.selectedAthleteViewId;
+      const targetSes = getTargetAthleteCtaSession(athId);
+      if (!targetSes) return;
+      targetSes.liveStatus = 'pausado';
+      sendAthleteLiveStatusToSheets(targetSes, 'pausado', true);
+      saveState(true);
+      renderAthleteStartCta(athId);
+      renderAthleteAssignedDates();
+      showToast('Entrenamiento en pausa. Puedes reanudarlo cuando estés listo.', 'info');
+    }
+
+    function stopWorkoutSession() {
+      const athId = state.selectedAthleteViewId;
+      const targetSes = getTargetAthleteCtaSession(athId);
+      if (!targetSes) return;
+
+      openConfirmModal({
+        title: '¿Detener entrenamiento en curso?',
+        message: 'Se detendrá el estado activo del entrenamiento (tu entrenador te verá como inactivo) y volverá el botón de Iniciar Sesión. Los ejercicios que ya marcaste no se borrarán.',
+        confirmLabel: 'Sí, detener',
+        danger: true,
+        onConfirm: () => {
+          targetSes.liveStatus = '';
+          targetSes.startedAt = '';
+          sendAthleteLiveStatusToSheets(targetSes, 'inactivo', true);
+          saveState(true);
+          renderAthleteStartCta(athId);
+          renderAthleteAssignedDates();
+          showToast('Entrenamiento detenido.', 'info');
+        }
       });
     }
 
@@ -5291,7 +5592,11 @@ function jsonResponse(obj) {
       if (btn) btn.disabled = true;
       state._fetchingPlan = true;
       try {
-        const res = await fetchAthleteBundleFromSheets(state.selectedAthleteViewId, ath ? ath.nombre : state.selectedAthleteViewId);
+        const res = await fetchAthleteBundleFromSheets(
+          state.selectedAthleteViewId,
+          ath ? ath.nombre : state.selectedAthleteViewId,
+          { forceOverwrite: Boolean(notifyUser) }
+        );
         renderAthleteView(false);
         if (notifyUser) {
           if (res && res.denied) {
@@ -5315,24 +5620,19 @@ function jsonResponse(obj) {
     function renderAthleteStartCta(athId) {
       const container = document.getElementById('athlete-start-cta-container');
       if (!container) return;
-      const assigned = getAssignedSessionsForAthlete(athId);
-      if (assigned.length === 0) {
+      const targetSes = getTargetAthleteCtaSession(athId);
+      if (!targetSes) {
         container.innerHTML = '';
         return;
       }
       const today = getTodayISO();
-      const todaySes = assigned.find(s => s.date === today);
-      const targetSes = todaySes
-        || assigned.find(s => s.date >= today && s.ejercicios.some(i => i.type !== 'block' && !i.realizado))
-        || [...assigned].reverse().find(s => s.ejercicios.some(i => i.type !== 'block' && !i.realizado))
-        || assigned[assigned.length - 1];
-
       const exs = targetSes.ejercicios.filter(i => i.type !== 'block');
       const doneCount = exs.filter(e => e.realizado).length;
       const isToday = targetSes.date === today;
       const isSubmitted = Boolean(findValidHistorySubmission(athId, targetSes.date));
-      const isStarted = !isSubmitted && (targetSes.liveStatus === 'entrenando' || Boolean(targetSes.startedAt) || doneCount > 0);
-      const shouldPulse = !isSubmitted && !isStarted;
+      const isPaused = !isSubmitted && targetSes.liveStatus === 'pausado';
+      const isActiveTraining = !isSubmitted && !isPaused && (targetSes.liveStatus === 'entrenando' || Boolean(targetSes.startedAt));
+      const shouldPulse = !isSubmitted && !isActiveTraining && !isPaused;
 
       const sessionTypeLabel = String(targetSes.tipoSesion || '').trim();
       const sessionTitleLabel = String(targetSes.titulo || '').trim();
@@ -5350,12 +5650,36 @@ function jsonResponse(obj) {
         ctaText = isToday ? 'Sesión de Hoy Completada ✓' : `Sesión Completada ✓ (${formatCompactDate(targetSes.date)})`;
         btnClasses = 'bg-[#2A3434] hover:bg-[#323E3E] text-[#4FBBBC] border border-[#4FBBBC]/65';
         iconName = 'check-circle-2';
-      } else if (isStarted) {
+      } else if (isPaused) {
+        ctaText = isToday ? `En Pausa — Reanudar (${doneCount}/${exs.length})` : `Reanudar Sesión (${doneCount}/${exs.length})`;
+        btnClasses = 'bg-[#2A3434] hover:bg-[#F39120] text-[#F39120] hover:text-[#222A2A] border border-[#F39120]/75 border-dashed';
+        iconName = 'play-circle';
+      } else if (isActiveTraining) {
         ctaText = isToday ? `Entrenando ahora (${doneCount}/${exs.length})` : `Continuar Sesión (${doneCount}/${exs.length})`;
         btnClasses = 'bg-[#F39120] hover:bg-[#E2DAC2] text-[#222A2A] shadow-lg shadow-[#F39120]/25';
         iconName = 'activity';
         badgeHtml = `<span class="w-2 h-2 rounded-full bg-[#222A2A] animate-ping shrink-0"></span>`;
       }
+
+      const controlsHtml = (isActiveTraining || isPaused) ? `
+        <div class="grid grid-cols-2 gap-2 mt-2">
+          ${isActiveTraining ? `
+            <button type="button" onclick="pauseWorkoutSession()" class="py-1.5 px-3 rounded-lg bg-[#2A3434] hover:bg-[#F39120]/20 text-[#F39120] border border-[#F39120]/50 text-xs font-mono font-bold flex items-center justify-center gap-1.5 transition-colors">
+              <i data-lucide="pause-circle" class="w-3.5 h-3.5"></i>
+              <span>Pausar</span>
+            </button>
+          ` : `
+            <button type="button" onclick="startTodayWorkoutSession()" class="py-1.5 px-3 rounded-lg bg-[#4FBBBC]/15 hover:bg-[#4FBBBC] text-[#4FBBBC] hover:text-[#222A2A] border border-[#4FBBBC]/55 text-xs font-mono font-bold flex items-center justify-center gap-1.5 transition-colors">
+              <i data-lucide="play" class="w-3.5 h-3.5"></i>
+              <span>Reanudar</span>
+            </button>
+          `}
+          <button type="button" onclick="stopWorkoutSession()" class="py-1.5 px-3 rounded-lg bg-[#2A3434] hover:bg-[#EC4624]/20 text-[#E2DAC2]/80 hover:text-[#EC4624] border border-[#3A4747] hover:border-[#EC4624]/60 text-xs font-mono font-bold flex items-center justify-center gap-1.5 transition-colors">
+            <i data-lucide="square" class="w-3.5 h-3.5"></i>
+            <span>Detener</span>
+          </button>
+        </div>
+      ` : '';
 
       container.innerHTML = `
         <button type="button" onclick="startTodayWorkoutSession()" class="w-full py-3 px-4 rounded-xl font-extrabold text-sm flex items-center justify-between gap-3 transition-all ${btnClasses} ${shouldPulse ? 'cta-pulse-glow' : ''}">
@@ -5371,8 +5695,86 @@ function jsonResponse(obj) {
           </div>
           <i data-lucide="arrow-down-right" class="w-4 h-4 shrink-0"></i>
         </button>
+        ${controlsHtml}
       `;
       lucide.createIcons();
+    }
+
+    let streakMessageRotation = 0;
+
+    function getMotivationalStreakCopy(stats, bumpRotation = false) {
+      if (bumpRotation) streakMessageRotation++;
+      const totalDays = (stats && stats.streakTotalDays) || 0;
+      const best = (stats && stats.bestStreak) || 0;
+      const trained = (stats && stats.streakTrainedDays) || 0;
+      const isRecord = totalDays >= 2 && totalDays >= best;
+
+      const dayNumSeed = Number(getTodayISO().replace(/-/g, '')) || 1;
+      const seed = dayNumSeed + trained + streakMessageRotation;
+
+      if (isRecord && stats && stats.completedToday) {
+        const recordPills = [
+          '¡Estás logrando un récord personal!',
+          '¡Nuevo récord en marcha — imparable!',
+          '¡Tu mejor racha hasta hoy — sigue así!',
+          '¡Rompiendo tus propios límites!'
+        ];
+        const recordTitles = [
+          '¡Estás rompiendo tu propio récord!',
+          '¡Récord personal encendido!',
+          '¡Nadie te frena — nuevo récord!'
+        ];
+        return {
+          pillText: recordPills[seed % recordPills.length],
+          modalBadge: '¡NUEVO RÉCORD PERSONAL!',
+          modalTitle: recordTitles[seed % recordTitles.length],
+          modalSubtitle: `Llevas ${totalDays} días en racha con ${trained} días entrenados. ¡Sigue haciendo historia!`
+        };
+      }
+
+      if (stats && stats.completedToday) {
+        const todayPills = [
+          '¡Estás en llamas hoy!',
+          '¡Imparable! Sigue alimentando la llama',
+          '¡Disciplina en modo bestia!',
+          '¡Un paso más hacia tu mejor versión!',
+          '¡Constancia nivel élite — racha viva!',
+          '¡Fuego encendido! Nadie te detiene',
+          '¡Misión cumplida hoy — máquina!'
+        ];
+        const todayTitles = [
+          '¡Estás en llamas hoy!',
+          '¡Así se construye el progreso!',
+          '¡Sesión conquistada!',
+          '¡Llama encendida al máximo!',
+          '¡Imparable — otro día sumado!'
+        ];
+        const todaySubtitles = [
+          'Cada sesión cumplida fortalece tu disciplina.',
+          'Tu constancia hoy marca la diferencia mañana.',
+          'Gran trabajo: mantén el fuego vivo.',
+          'Sumaste otro ladrillo a tu mejor versión.'
+        ];
+        return {
+          pillText: todayPills[seed % todayPills.length],
+          modalBadge: '¡LLAMA ENCENDIDA!',
+          modalTitle: todayTitles[seed % todayTitles.length],
+          modalSubtitle: todaySubtitles[seed % todaySubtitles.length]
+        };
+      }
+
+      const aliveRestPills = [
+        '¡Racha viva — recupera y vuelve con todo!',
+        '¡Tu llama sigue ardiendo fuerte!',
+        '¡Gran constancia — racha activa!',
+        '¡Mantén el impulso en tu próxima sesión!'
+      ];
+      return {
+        pillText: aliveRestPills[seed % aliveRestPills.length],
+        modalBadge: '¡RACHA ACTIVA!',
+        modalTitle: '¡Tu racha sigue viva!',
+        modalSubtitle: 'Sigue firme con tu planificación.'
+      };
     }
 
     function renderAthleteView(triggerRemoteFetch = true) {
@@ -5512,6 +5914,7 @@ function jsonResponse(obj) {
             : `<i data-lucide="snowflake" class="w-3 h-3"></i><span>Lista para encender</span>`;
         }
       } else {
+        const motiv = getMotivationalStreakCopy(stats, false);
         if (flameBadge) {
           flameBadge.className = 'relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border flex items-center justify-center shrink-0 transition-all duration-500 streak-badge-alive';
         }
@@ -5525,9 +5928,7 @@ function jsonResponse(obj) {
         }
         if (statusPill) {
           statusPill.className = 'inline-flex items-center gap-1 mt-1 text-[10px] font-mono px-2 py-0.5 rounded-md border font-semibold streak-pill-alive';
-          statusPill.innerHTML = stats.completedToday
-            ? `<i data-lucide="flame" class="w-3 h-3"></i><span>¡Llama encendida hoy!</span>`
-            : `<i data-lucide="flame" class="w-3 h-3"></i><span>Racha viva</span>`;
+          statusPill.innerHTML = `<i data-lucide="flame" class="w-3 h-3"></i><span>${escapeAttr(motiv.pillText)}</span>`;
         }
       }
 
@@ -5911,7 +6312,7 @@ function jsonResponse(obj) {
       const session = state.sessions[key];
       if (!session || !Array.isArray(session.ejercicios)) return;
       const ex = session.ejercicios.find(e => e.uid === uid && e.type !== 'block');
-      if (!ex || !String(ex.youtube || '').trim()) {
+      if (!ex || !hasValidVideoUrl(ex.youtube)) {
         showToast('Este ejercicio no tiene enlace de video configurado.', 'warning');
         return;
       }
@@ -5923,6 +6324,7 @@ function jsonResponse(obj) {
       const session = state.sessions[key];
       if (!session) return;
       session.feedback = val;
+      session.athleteDirty = true;
       saveState(false);
     }
 
@@ -5943,7 +6345,8 @@ function jsonResponse(obj) {
         return;
       }
 
-      const items = normalizeSessionItems(session.ejercicios, false);
+      session.ejercicios = normalizeSessionItems(session.ejercicios, false);
+      const items = session.ejercicios;
       const exercisesOnly = items.filter(i => i.type !== 'block');
       if (exercisesOnly.length === 0) {
         workspace.innerHTML = `
@@ -5957,6 +6360,7 @@ function jsonResponse(obj) {
         return;
       }
 
+      const existingSubmission = findValidHistorySubmission(state.selectedAthleteViewId, session.date);
       const totalEx = exercisesOnly.length;
       const doneEx = exercisesOnly.filter(e => e.realizado).length;
       const progressPct = Math.round((doneEx / totalEx) * 100);
@@ -5974,7 +6378,9 @@ function jsonResponse(obj) {
 
       const sessionBlocks = buildSessionBlocks(items);
       ensureAthleteBlockExpansionState(key, sessionBlocks);
-      syncBlockAutoCollapseOnCompletion(sessionBlocks);
+      if (!existingSubmission) {
+        syncBlockAutoCollapseOnCompletion(sessionBlocks);
+      }
 
       const cardsHtml = sessionBlocks.map(blk => {
         const accent = BLOCK_ACCENT_STYLES[blk.accent] || BLOCK_ACCENT_STYLES.emerald;
@@ -6019,7 +6425,7 @@ function jsonResponse(obj) {
                       <span class="hidden sm:inline">${escapeAttr(item.descanso)}</span>
                     </button>
                   ` : ''}
-                  ${String(item.youtube || '').trim() ? `
+                  ${hasValidVideoUrl(item.youtube) ? `
                     <button type="button" onclick="event.stopPropagation(); openAthleteVideoModalByUid('${item.uid}')" class="px-2.5 py-1.5 rounded-lg bg-[#2A3434] hover:bg-[#EC4624]/20 text-[#E2DAC2] hover:text-[#EC4624] border border-[#3A4747] text-xs font-medium flex items-center gap-1 transition-colors" title="Ver video de YouTube">
                       <i data-lucide="youtube" class="w-4 h-4 text-[#EC4624]"></i>
                       <i data-lucide="play" class="w-3 h-3 text-[#4FBBBC]"></i>
@@ -6131,7 +6537,6 @@ function jsonResponse(obj) {
         `;
       }).join('');
 
-      const existingSubmission = findValidHistorySubmission(state.selectedAthleteViewId, session.date);
       const sessionTypeBadge = session.tipoSesion
         ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#F39120]/18 border border-[#F39120]/60 text-[#F39120] text-[10px] font-mono font-bold uppercase tracking-wide">${escapeAttr(session.tipoSesion)}</span>`
         : '';
@@ -6395,16 +6800,19 @@ function jsonResponse(obj) {
       const ex = session.ejercicios.find(e => e.uid === uid && e.type !== 'block');
       if (!ex) return;
       ex[field] = value;
-      saveState();
+      session.athleteDirty = true;
+      saveState(false);
     }
 
     function toggleExerciseDone(uid) {
       const key = `${state.selectedAthleteViewId}__${state.athleteSelectedDate}`;
       const session = state.sessions[key];
       if (!session) return;
+      session.ejercicios = normalizeSessionItems(session.ejercicios, false);
       const ex = session.ejercicios.find(e => e.uid === uid && e.type !== 'block');
       if (!ex) return;
       ex.realizado = !ex.realizado;
+      session.athleteDirty = true;
 
       const isAlreadySubmitted = Boolean(findValidHistorySubmission(state.selectedAthleteViewId, session.date));
       if (!isAlreadySubmitted && normalizeISODate10(session.date) === getTodayISO()) {
@@ -6413,37 +6821,50 @@ function jsonResponse(obj) {
         sendAthleteLiveStatusToSheets(session, 'entrenando', false);
       }
 
-      const blocks = buildSessionBlocks(normalizeSessionItems(session.ejercicios, false));
+      const blocks = buildSessionBlocks(session.ejercicios);
       ensureAthleteBlockExpansionState(key, blocks);
       const parentIndex = blocks.findIndex(b => b.exercises.some(item => item.uid === uid));
       const parentBlock = parentIndex >= 0 ? blocks[parentIndex] : null;
       let nextBlockToScroll = null;
 
       if (parentBlock && parentBlock.exercises.length > 0) {
-        const allDoneInBlock = parentBlock.exercises.every(item => Boolean(item.realizado));
-        if (allDoneInBlock && ex.realizado) {
-          completedAutoCollapsedBlockKeys.add(parentBlock.key);
-          expandedAthleteBlockKeys.delete(parentBlock.key);
-
-          const remainingBlocks = blocks.slice(parentIndex + 1);
-          const nextBlock =
-            remainingBlocks.find(b => b.exercises.some(item => !item.realizado)) ||
-            remainingBlocks[0] ||
-            null;
-
-          if (nextBlock) {
-            expandedAthleteBlockKeys.add(nextBlock.key);
-            manuallyCollapsedBlockKeys.delete(nextBlock.key);
-            completedAutoCollapsedBlockKeys.delete(nextBlock.key);
-            nextBlockToScroll = nextBlock;
-            showToast(`Bloque ${parentBlock.code} completado → Avanzando a ${nextBlock.titulo}.`, 'success');
-          } else {
-            showToast(`Bloque ${parentBlock.code} completado — ¡último bloque finalizado!`, 'success');
-          }
-        } else if (!allDoneInBlock) {
+        if (isAlreadySubmitted) {
+          // Al modificar una entrega ya enviada, mantenemos el bloque abierto para facilitar la edición
           completedAutoCollapsedBlockKeys.delete(parentBlock.key);
-          if (!manuallyCollapsedBlockKeys.has(parentBlock.key)) {
-            expandedAthleteBlockKeys.add(parentBlock.key);
+          expandedAthleteBlockKeys.add(parentBlock.key);
+          manuallyCollapsedBlockKeys.delete(parentBlock.key);
+          showToast(
+            ex.realizado
+              ? 'Ejercicio marcado. Pulsa "Modificar Entrega" abajo para guardar el cambio.'
+              : 'Ejercicio desmarcado. Pulsa "Modificar Entrega" abajo para actualizar.',
+            'info'
+          );
+        } else {
+          const allDoneInBlock = parentBlock.exercises.every(item => Boolean(item.realizado));
+          if (allDoneInBlock && ex.realizado) {
+            completedAutoCollapsedBlockKeys.add(parentBlock.key);
+            expandedAthleteBlockKeys.delete(parentBlock.key);
+
+            const remainingBlocks = blocks.slice(parentIndex + 1);
+            const nextBlock =
+              remainingBlocks.find(b => b.exercises.some(item => !item.realizado)) ||
+              remainingBlocks[0] ||
+              null;
+
+            if (nextBlock) {
+              expandedAthleteBlockKeys.add(nextBlock.key);
+              manuallyCollapsedBlockKeys.delete(nextBlock.key);
+              completedAutoCollapsedBlockKeys.delete(nextBlock.key);
+              nextBlockToScroll = nextBlock;
+              showToast(`Bloque ${parentBlock.code} completado → Avanzando a ${nextBlock.titulo}.`, 'success');
+            } else {
+              showToast(`Bloque ${parentBlock.code} completado — ¡último bloque finalizado!`, 'success');
+            }
+          } else if (!allDoneInBlock) {
+            completedAutoCollapsedBlockKeys.delete(parentBlock.key);
+            if (!manuallyCollapsedBlockKeys.has(parentBlock.key)) {
+              expandedAthleteBlockKeys.add(parentBlock.key);
+            }
           }
         }
       }
@@ -6610,7 +7031,9 @@ function jsonResponse(obj) {
         }
       }
 
+      session.athleteDirty = false;
       saveState(true);
+      if (doneCount > 0 && !isModification) streakMessageRotation++;
       renderAthleteView(false);
       renderAthleteStreak();
       lucide.createIcons();
@@ -7321,6 +7744,14 @@ function jsonResponse(obj) {
       const rpeEl = document.getElementById('celebration-avg-rpe');
       const titleEl = document.getElementById('celebration-session-title');
       const flameWrap = document.getElementById('celebration-flame-wrap');
+      const badgeEl = document.getElementById('celebration-badge-text');
+      const headingEl = document.getElementById('celebration-heading');
+      const motivEl = document.getElementById('celebration-motivation-msg');
+
+      const motiv = getMotivationalStreakCopy(stats, false);
+      if (badgeEl) badgeEl.textContent = motiv.modalBadge;
+      if (headingEl) headingEl.textContent = motiv.modalTitle;
+      if (motivEl) motivEl.textContent = motiv.modalSubtitle;
 
       if (daysEl) daysEl.textContent = String((stats && stats.streakTotalDays) || 1);
       if (trainedEl) trainedEl.textContent = String((stats && stats.streakTrainedDays) || 1);
