@@ -4,24 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#181F1F" />
-  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KENAI" />
-  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
-  <link rel="manifest" href="manifest.webmanifest" />
-  <!-- iOS Native Launch Splash Screens -->
-  <link rel="apple-touch-startup-image" href="icons/splash/splash-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
-  <link rel="apple-touch-startup-image" href="icons/splash/splash-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
-  <link rel="apple-touch-startup-image" href="icons/splash/splash-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
-  <link rel="apple-touch-startup-image" href="icons/splash/splash-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
-  <link rel="apple-touch-startup-image" href="icons/splash/splash-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
-  <link rel="apple-touch-startup-image" href="icons/splash/splash-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
-  <link rel="apple-touch-startup-image" href="icons/splash/splash-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
-  <link rel="apple-touch-startup-image" href="icons/splash/splash-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
-  <link rel="apple-touch-startup-image" href="icons/splash/splash-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23222A2A'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%234FBBBC' stroke-width='3'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='monospace' font-weight='800' font-size='30' fill='%23E2DAC2'%3EK%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22KENAI%22%2C%22short_name%22%3A%22KENAI%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23181F1F%22%2C%22theme_color%22%3A%22%23181F1F%22%7D" />
   <title>KENAI</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -199,141 +186,9 @@
       border-color: rgba(243, 145, 32, 0.60) !important;
       color: #F39120 !important;
     }
-
-    /* KENAI Launch Splash Screen */
-    #kenai-splash {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 18px;
-      background:
-        radial-gradient(circle at 50% 42%, rgba(243, 145, 32, 0.11), transparent 46%),
-        radial-gradient(circle at 50% 56%, rgba(79, 187, 188, 0.08), transparent 52%),
-        #182424;
-      transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: opacity, transform;
-    }
-    #kenai-splash.kenai-splash-hide {
-      opacity: 0;
-      transform: scale(1.035);
-      pointer-events: none;
-    }
-    .kenai-splash-logo-wrap {
-      position: relative;
-      width: 118px;
-      height: 118px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      animation: kenai-splash-pop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-    .kenai-splash-logo-wrap::before {
-      content: "";
-      position: absolute;
-      inset: -12px;
-      border-radius: 999px;
-      background: radial-gradient(circle, rgba(243, 145, 32, 0.24) 0%, rgba(79, 187, 188, 0.10) 48%, transparent 72%);
-      animation: kenai-splash-glow 1.5s ease-in-out infinite alternate;
-    }
-    .kenai-splash-logo {
-      position: relative;
-      width: 118px;
-      height: 118px;
-      border-radius: 26px;
-      object-fit: cover;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
-    }
-    .kenai-splash-title {
-      margin: 0;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: 0.28em;
-      padding-left: 0.28em;
-      color: #E2DAC2;
-      animation: kenai-splash-fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
-    }
-    .kenai-splash-dots {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      animation: kenai-splash-fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
-    }
-    .kenai-splash-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      animation: kenai-dot-pulse 1.05s ease-in-out infinite;
-    }
-    .kenai-splash-dot:nth-child(1) { background: #4FBBBC; animation-delay: 0s; }
-    .kenai-splash-dot:nth-child(2) { background: #F39120; animation-delay: 0.16s; }
-    .kenai-splash-dot:nth-child(3) { background: #EC4624; animation-delay: 0.32s; }
-    @keyframes kenai-splash-pop {
-      0% { opacity: 0; transform: scale(0.84) translateY(8px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    @keyframes kenai-splash-fade-up {
-      0% { opacity: 0; transform: translateY(8px); }
-      100% { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes kenai-splash-glow {
-      0% { opacity: 0.55; transform: scale(0.95); }
-      100% { opacity: 1; transform: scale(1.06); }
-    }
-    @keyframes kenai-dot-pulse {
-      0%, 100% { opacity: 0.38; transform: scale(0.85); }
-      50% { opacity: 1; transform: scale(1.22); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .kenai-splash-logo-wrap, .kenai-splash-logo-wrap::before, .kenai-splash-title, .kenai-splash-dots, .kenai-splash-dot {
-        animation: none !important;
-      }
-    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-[#4FBBBC]/30 selection:text-[#4FBBBC]">
-
-  <!-- KENAI LAUNCH SPLASH SCREEN -->
-  <div id="kenai-splash" role="status" aria-label="Cargando KENAI">
-    <div class="kenai-splash-logo-wrap">
-      <img src="icons/icon-512.png" alt="KENAI" class="kenai-splash-logo" />
-    </div>
-    <p class="kenai-splash-title">KENAI</p>
-    <div class="kenai-splash-dots" aria-hidden="true">
-      <span class="kenai-splash-dot"></span>
-      <span class="kenai-splash-dot"></span>
-      <span class="kenai-splash-dot"></span>
-    </div>
-  </div>
-  <script>
-    (function () {
-      var splash = document.getElementById('kenai-splash');
-      if (!splash) return;
-      var dismissed = false;
-      var minTimeReached = false;
-      var domReady = document.readyState !== 'loading';
-      var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var minMs = reduced ? 250 : 850;
-      function dismissSplash() {
-        if (dismissed) return;
-        dismissed = true;
-        splash.classList.add('kenai-splash-hide');
-        setTimeout(function () { if (splash && splash.parentNode) splash.parentNode.removeChild(splash); }, 420);
-      }
-      function tryDismiss() {
-        if (minTimeReached && domReady) dismissSplash();
-      }
-      setTimeout(function () { minTimeReached = true; tryDismiss(); }, minMs);
-      if (!domReady) {
-        document.addEventListener('DOMContentLoaded', function () { domReady = true; tryDismiss(); }, { once: true });
-      }
-      setTimeout(dismissSplash, 1800);
-    })();
-  </script>
 
   <!-- TOP NAVIGATION BAR -->
   <header class="sticky top-0 z-40 bg-[#181F1F]/95 backdrop-blur-md border-b border-[#3A4747]">
@@ -346,7 +201,9 @@
           <span class="w-2.5 h-2.5 rounded-full bg-[#EC4624]"></span>
         </div>
         <div class="flex items-center gap-2.5 min-w-0">
-          <img src="icons/icon-192.png" alt="KENAI" class="w-8 h-8 rounded-lg border border-[#4FBBBC]/45 object-cover shrink-0" />
+          <div class="w-8 h-8 rounded-lg bg-[#4FBBBC]/15 border border-[#4FBBBC]/55 flex items-center justify-center text-[#4FBBBC] shrink-0">
+            <i data-lucide="dumbbell" class="w-4 h-4"></i>
+          </div>
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <h1 class="text-base sm:text-lg font-extrabold tracking-widest text-[#E2DAC2] truncate">KENAI</h1>
@@ -390,6 +247,16 @@
           <i data-lucide="database" class="w-3.5 h-3.5 text-[#4FBBBC]"></i>
           <span class="hidden sm:inline">Sheets Sync</span>
         </button>
+        <div id="coach-session-controls" class="hidden items-center gap-1.5">
+          <button id="btn-manage-coaches" type="button" onclick="openManageCoachesModal()" title="Mi cuenta y gestión de entrenadores" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#4FBBBC]/15 hover:bg-[#4FBBBC]/25 border border-[#4FBBBC]/55 text-xs font-semibold text-[#4FBBBC] transition-colors max-w-[160px]">
+            <i data-lucide="shield-user" class="w-3.5 h-3.5 shrink-0"></i>
+            <span id="coach-session-name" class="truncate">Coach</span>
+          </button>
+          <button id="btn-coach-logout" type="button" onclick="logoutCoachSession()" title="Cerrar sesión del entrenador" class="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[#222A2A] hover:bg-[#EC4624]/20 border border-[#3A4747] hover:border-[#EC4624]/60 text-xs font-semibold text-[#E2DAC2]/80 hover:text-[#EC4624] transition-colors">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span class="hidden md:inline">Salir</span>
+          </button>
+        </div>
       </div>
     </div>
   </header>
@@ -406,6 +273,55 @@
 
   <!-- MAIN CONTENT AREA -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 pb-24">
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 0: COACH LOGIN GATE (MULTI-COACH AUTHENTICATION)                 -->
+    <!-- ===================================================================== -->
+    <section id="view-coach-login" class="hidden max-w-md mx-auto py-8 sm:py-14">
+      <div class="bg-[#222A2A] border border-[#3A4747] rounded-2xl p-6 sm:p-7 shadow-2xl space-y-5">
+        <div class="text-center space-y-2">
+          <div class="w-12 h-12 rounded-2xl bg-[#4FBBBC]/15 border border-[#4FBBBC]/60 text-[#4FBBBC] flex items-center justify-center mx-auto">
+            <i data-lucide="lock" class="w-6 h-6"></i>
+          </div>
+          <h2 class="text-xl font-extrabold tracking-wide text-[#E2DAC2]">Acceso Entrenadores</h2>
+          <p class="text-xs text-[#E2DAC2]/65">Ingresa con tu usuario y clave de KENAI para administrar a tus deportistas.</p>
+        </div>
+
+        <form onsubmit="event.preventDefault(); submitCoachLogin();" class="space-y-3.5 text-xs">
+          <div>
+            <label for="coach-login-username" class="block text-[#E2DAC2]/75 font-mono mb-1">Nombre de Usuario</label>
+            <div class="relative">
+              <i data-lucide="user" class="w-4 h-4 text-[#4FBBBC] absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="coach-login-username" autocomplete="username" placeholder="Ej. admin" class="w-full bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl pl-9 pr-3 py-2.5 text-sm font-mono text-[#E2DAC2] outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label for="coach-login-password" class="block text-[#E2DAC2]/75 font-mono mb-1">Clave</label>
+            <div class="relative">
+              <i data-lucide="key-round" class="w-4 h-4 text-[#F39120] absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input type="password" id="coach-login-password" autocomplete="current-password" placeholder="••••" class="w-full bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl pl-9 pr-10 py-2.5 text-sm font-mono text-[#E2DAC2] outline-none" />
+              <button type="button" id="btn-toggle-login-pwd" onclick="toggleLoginPasswordVisibility()" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#E2DAC2]/55 hover:text-[#E2DAC2]" title="Mostrar u ocultar clave">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="coach-login-error" class="hidden rounded-xl bg-[#EC4624]/15 border border-[#EC4624]/60 px-3 py-2 text-xs text-[#EC4624] font-medium"></div>
+
+          <button type="submit" id="btn-coach-login-submit" class="w-full py-2.5 px-4 rounded-xl bg-[#4FBBBC] hover:bg-[#E2DAC2] text-[#222A2A] font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-[#4FBBBC]/20 transition-all">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>Iniciar Sesión</span>
+          </button>
+        </form>
+
+        <div class="pt-3 border-t border-[#3A4747]/80 space-y-1.5 text-[11px] text-[#E2DAC2]/60">
+          <p class="font-mono text-[#E2DAC2]/75">Tu sesión permanecerá abierta en este dispositivo hasta que presiones <strong class="text-[#E2DAC2]">Salir</strong>.</p>
+          <p class="text-[10px] font-mono text-[#4FBBBC]/85">Acceso inicial por defecto: usuario <strong>admin</strong> • clave <strong>6647</strong>.</p>
+          <p class="text-[10px] text-[#E2DAC2]/50">¿Eres deportista? Abre el enlace personal que te envió tu entrenador.</p>
+        </div>
+      </div>
+    </section>
 
     <!-- ===================================================================== -->
     <!-- VIEW 1: VISTA DEL ENTRENADOR (COACH HUB)                              -->
@@ -1258,13 +1174,101 @@
   </div>
 
   <!-- ======================================================================= -->
+  <!-- MODAL 2C: MANAGE COACHES & OWN ACCOUNT (MULTI-COACH SYSTEM)             -->
+  <!-- ======================================================================= -->
+  <div id="modal-manage-coaches" onclick="handleModalBackdropClick(event, closeManageCoachesModal)" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#222A2A] border border-[#3A4747] rounded-2xl max-w-2xl w-full p-5 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-[#3A4747] pb-3">
+        <h3 class="text-sm font-bold text-[#E2DAC2] flex items-center gap-2">
+          <i data-lucide="shield-user" class="w-4 h-4 text-[#4FBBBC]"></i> Cuenta y Gestión de Entrenadores
+        </h3>
+        <button type="button" onclick="closeManageCoachesModal()" class="text-[#E2DAC2]/65 hover:text-[#E2DAC2]">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- OWN ACCOUNT SETTINGS -->
+      <div class="bg-[#181F1F]/90 border border-[#3A4747] rounded-xl p-4 space-y-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[11px] font-mono uppercase tracking-wider text-[#4FBBBC] font-bold">Mi Sesión Actual</span>
+          <span id="my-coach-username-pill" class="text-[11px] font-mono px-2 py-0.5 rounded bg-[#2A3434] border border-[#3A4747] text-[#E2DAC2]">@admin</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[#E2DAC2]/65 font-mono text-[10px] mb-1">Nombre Visible</label>
+            <input type="text" id="my-coach-name-input" placeholder="Ej. Coach Rodrigo" class="w-full bg-[#222A2A] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl px-3 py-2 text-[#E2DAC2] outline-none" />
+          </div>
+          <div>
+            <label class="block text-[#E2DAC2]/65 font-mono text-[10px] mb-1">Nueva Clave (dejar vacío para mantener)</label>
+            <input type="password" id="my-coach-pwd-input" placeholder="Nueva clave..." class="w-full bg-[#222A2A] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl px-3 py-2 font-mono text-[#E2DAC2] outline-none" />
+          </div>
+        </div>
+        <div class="flex justify-end">
+          <button type="button" onclick="saveOwnCoachProfile()" class="px-3.5 py-1.5 rounded-xl bg-[#4FBBBC] hover:bg-[#E2DAC2] text-[#222A2A] font-bold text-xs transition-colors">Guardar Mi Cuenta</button>
+        </div>
+      </div>
+
+      <!-- ADMIN ONLY: CREATE & MANAGE OTHER COACHES -->
+      <div id="admin-coaches-section" class="hidden space-y-4 text-xs">
+        <div class="bg-[#2A3434]/65 border border-[#3A4747] rounded-xl p-4 space-y-3">
+          <span class="text-[11px] font-mono uppercase tracking-wider text-[#F39120] font-bold flex items-center gap-1.5">
+            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Crear Nuevo Entrenador
+          </span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[#E2DAC2]/65 font-mono text-[10px] mb-1">Usuario (único) *</label>
+              <input type="text" id="new-coach-username" placeholder="Ej. carlos_coach" class="w-full bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl px-3 py-2 font-mono text-[#E2DAC2] outline-none" />
+            </div>
+            <div>
+              <label class="block text-[#E2DAC2]/65 font-mono text-[10px] mb-1">Nombre Visible *</label>
+              <input type="text" id="new-coach-name" placeholder="Ej. Carlos Pérez" class="w-full bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl px-3 py-2 text-[#E2DAC2] outline-none" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[#E2DAC2]/65 font-mono text-[10px] mb-1">Clave de Acceso *</label>
+              <input type="text" id="new-coach-password" placeholder="Ej. 1234 o clave segura" class="w-full bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl px-3 py-2 font-mono text-[#E2DAC2] outline-none" />
+            </div>
+            <div>
+              <label class="block text-[#E2DAC2]/65 font-mono text-[10px] mb-1">Rol</label>
+              <select id="new-coach-role" class="w-full bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl px-3 py-2 font-mono text-[#E2DAC2] outline-none">
+                <option value="coach">Entrenador (solo ve a sus deportistas)</option>
+                <option value="admin">Administrador (puede gestionar entrenadores)</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button type="button" onclick="createNewCoachAccount()" class="px-4 py-2 rounded-xl bg-[#F39120] hover:bg-[#E2DAC2] text-[#222A2A] font-extrabold text-xs flex items-center gap-1.5 transition-colors">
+              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Crear Entrenador
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <span class="text-[11px] font-mono uppercase tracking-wider text-[#E2DAC2]/75 font-bold block">Entrenadores Registrados</span>
+          <div id="coaches-list-container" class="space-y-2">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-[#3A4747]">
+        <button type="button" onclick="logoutCoachSession()" class="px-3.5 py-2 rounded-xl bg-[#EC4624]/15 hover:bg-[#EC4624] text-[#EC4624] hover:text-[#E2DAC2] border border-[#EC4624]/55 text-xs font-bold flex items-center gap-1.5 transition-colors">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Cerrar Sesión
+        </button>
+        <button type="button" onclick="closeManageCoachesModal()" class="px-4 py-2 rounded-xl bg-[#2A3434] text-[#E2DAC2] text-xs font-semibold">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
   <!-- MODAL 3: GOOGLE SHEETS & APPS SCRIPT WEBHOOK CONFIG                     -->
   <!-- ======================================================================= -->
   <div id="modal-sheets" onclick="handleModalBackdropClick(event, closeSheetModal)" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#222A2A] border border-[#3A4747] rounded-2xl max-w-3xl w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-[#3A4747] pb-3">
         <h3 class="text-sm font-bold text-[#E2DAC2] flex items-center gap-2">
-          <i data-lucide="database" class="w-4 h-4 text-[#4FBBBC]"></i> Integración Google Sheets v2.5 (Sincronización Bidireccional)
+          <i data-lucide="database" class="w-4 h-4 text-[#4FBBBC]"></i> Integración Google Sheets v2.7 (Sincronización Bidireccional)
         </h3>
         <button type="button" onclick="closeSheetModal()" class="text-[#E2DAC2]/65 hover:text-[#E2DAC2]">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -1303,14 +1307,15 @@
 
         <div class="bg-[#181F1F] border border-[#3A4747] rounded-xl p-3 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-mono text-[#4FBBBC]">Código Google Apps Script v2.5 (Extensiones &gt; Apps Script &gt; Implementar nueva versión):</span>
+            <span class="text-[11px] font-mono text-[#4FBBBC]">Código Google Apps Script v2.7 (Extensiones &gt; Apps Script &gt; Implementar nueva versión):</span>
             <button type="button" onclick="copyAppsScriptCode()" class="px-2.5 py-1 rounded bg-[#2A3434] hover:bg-[#323E3E] text-[11px] font-mono text-[#E2DAC2] border border-[#3A4747] shrink-0">Copiar Código</button>
           </div>
           <pre id="apps-script-snippet" class="text-[10px] font-mono text-[#E2DAC2]/90 overflow-x-auto max-h-72 p-2.5 bg-[#222A2A] rounded-lg border border-[#3A4747]">// ============================================================================
-// KENAI - Google Apps Script Web App
+// KENAI - Google Apps Script Web App v2.7 (Multi-Entrenador + Chat + Rachas)
 // Desplegar como: Aplicación web | Ejecutar como: Yo | Acceso: Cualquier persona
 // ============================================================================
 var COACH_API_KEY = "6647";
+var DEFAULT_ADMIN_USERNAME = "admin";
 
 function doGet(e) {
   try {
@@ -1320,27 +1325,57 @@ function doGet(e) {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
 
     if (action === "ping") {
+      var pingAuth = authenticateCoach(ss, params);
       return jsonResponse({
         ok: true,
-        version: "2.5",
+        version: "2.7",
         spreadsheetName: ss.getName(),
-        coachAuthorized: isCoachAuthorized(params)
+        coachAuthorized: pingAuth.ok,
+        coach: pingAuth.ok ? sanitizeCoachForClient(pingAuth.coach) : null
+      });
+    }
+
+    if (action === "get_coaches") {
+      var coAuth = authenticateCoach(ss, params);
+      if (!coAuth.ok) {
+        return jsonResponse({ ok: false, code: "UNAUTHORIZED_COACH", error: coAuth.error || "Credenciales de entrenador inválidas." });
+      }
+      if (coAuth.coach.rol !== "admin") {
+        return jsonResponse({ ok: true, coach: sanitizeCoachForClient(coAuth.coach), coaches: [sanitizeCoachForClient(coAuth.coach)] });
+      }
+      return jsonResponse({
+        ok: true,
+        coach: sanitizeCoachForClient(coAuth.coach),
+        coaches: getCoachesWithCounts(ss)
       });
     }
 
     if (action === "get_coach_bundle") {
-      if (!isCoachAuthorized(params)) {
-        return jsonResponse({ ok: false, code: "UNAUTHORIZED_COACH", error: "Clave de entrenador inválida." });
+      var coachAuth = authenticateCoach(ss, params);
+      if (!coachAuth.ok) {
+        return jsonResponse({ ok: false, code: "UNAUTHORIZED_COACH", error: coachAuth.error || "Usuario o clave de entrenador inválidos." });
       }
-      var athletes = readAthletesFromSheet(ss);
-      var templates = readTemplatesFromSheet(ss);
+      var currentCoach = coachAuth.coach;
+      var coachUserNorm = normalizeCoachUser(currentCoach.username);
+      var allAthletes = readAthletesFromSheet(ss);
+      var athletes = allAthletes.filter(function(a) {
+        return normalizeCoachUser(a.coachUsername || DEFAULT_ADMIN_USERNAME) === coachUserNorm;
+      });
+      var allTemplates = readTemplatesFromSheet(ss);
+      var templates = allTemplates.filter(function(t) {
+        return normalizeCoachUser(t.coachUsername || DEFAULT_ADMIN_USERNAME) === coachUserNorm;
+      });
       var allFlag = String(params.all || "1") === "1";
       var sesionesByAthlete = {};
       var historialByAthlete = {};
+      var allChats = readAllChatsMap(ss);
+      var chatByAthlete = {};
 
       if (allFlag) {
         for (var aIdx = 0; aIdx &lt; athletes.length; aIdx++) {
           var ath = athletes[aIdx];
+          var athSlugKey = normalizeSlug(ath.id);
+          if (allChats[athSlugKey]) chatByAthlete[athSlugKey] = allChats[athSlugKey];
           if (ath.estado === "archivado") continue;
           sesionesByAthlete[ath.id] = readPlansForAthlete(ss, ath.nombre || ath.id);
           historialByAthlete[ath.id] = readHistoryForAthlete(ss, ath.nombre || ath.id);
@@ -1349,16 +1384,19 @@ function doGet(e) {
         var slug = normalizeSlug(deportista);
         sesionesByAthlete[slug] = readPlansForAthlete(ss, deportista);
         historialByAthlete[slug] = readHistoryForAthlete(ss, deportista);
+        if (allChats[slug]) chatByAthlete[slug] = allChats[slug];
       }
 
       return jsonResponse({
         ok: true,
-        version: "2.6",
+        version: "2.7",
+        coach: sanitizeCoachForClient(currentCoach),
+        coaches: currentCoach.rol === "admin" ? getCoachesWithCounts(ss) : [],
         athletes: athletes,
         templates: templates,
         sesionesByAthlete: sesionesByAthlete,
         historialByAthlete: historialByAthlete,
-        chatByAthlete: readAllChatsMap(ss)
+        chatByAthlete: chatByAthlete
       });
     }
 
@@ -1396,6 +1434,7 @@ function doGet(e) {
       var sharedRanking = buildSharedRankingForAthlete(ss, authCheck.athlete);
       return jsonResponse({
         ok: true,
+        version: "2.7",
         deportista: queryName,
         athlete: athleteProfile,
         sesiones: planSesiones,
@@ -1420,34 +1459,110 @@ function doPost(e) {
     var data = JSON.parse(rawBody);
     var tipoRegistro = String(data.tipoRegistro || "").trim().toUpperCase();
 
+    if (tipoRegistro === "LOGIN_COACH") {
+      var loginAuth = authenticateCoach(ss, {
+        coachUser: data.username || data.coachUser || "",
+        coachKey: data.password || data.coachKey || ""
+      });
+      if (!loginAuth.ok) {
+        return jsonResponse({ ok: false, code: "INVALID_LOGIN", error: loginAuth.error || "Usuario o clave incorrectos." });
+      }
+      return jsonResponse({
+        ok: true,
+        version: "2.7",
+        coach: sanitizeCoachForClient(loginAuth.coach),
+        coaches: loginAuth.coach.rol === "admin" ? getCoachesWithCounts(ss) : []
+      });
+    }
+
+    if (tipoRegistro === "GUARDAR_ENTRENADOR") {
+      var reqAuth = authenticateCoach(ss, data);
+      if (!reqAuth.ok) {
+        return jsonResponse({ ok: false, code: "UNAUTHORIZED_COACH", error: reqAuth.error || "Credenciales inválidas." });
+      }
+      var targetCoach = data.coach || {};
+      var targetUser = normalizeCoachUser(targetCoach.username || "");
+      if (!targetUser || targetUser.length &lt; 2) {
+        return jsonResponse({ ok: false, error: "El nombre de usuario debe tener al menos 2 caracteres." });
+      }
+      var isSelf = (targetUser === normalizeCoachUser(reqAuth.coach.username));
+      if (reqAuth.coach.rol !== "admin" &amp;&amp; !isSelf) {
+        return jsonResponse({ ok: false, error: "Solo un administrador puede crear o editar otros entrenadores." });
+      }
+      var saveCoachRes = upsertCoachInSheet(ss, {
+        username: targetUser,
+        nombre: String(targetCoach.nombre || "").trim(),
+        clave: targetCoach.clave !== undefined ? String(targetCoach.clave).trim() : undefined,
+        rol: reqAuth.coach.rol === "admin" ? String(targetCoach.rol || "coach").trim().toLowerCase() : reqAuth.coach.rol,
+        estado: reqAuth.coach.rol === "admin" ? String(targetCoach.estado || "activo").trim().toLowerCase() : reqAuth.coach.estado
+      });
+      if (!saveCoachRes.ok) return jsonResponse(saveCoachRes);
+      return jsonResponse({
+        ok: true,
+        coach: sanitizeCoachForClient(saveCoachRes.coach),
+        coaches: reqAuth.coach.rol === "admin" ? getCoachesWithCounts(ss) : []
+      });
+    }
+
+    if (tipoRegistro === "ELIMINAR_ENTRENADOR") {
+      var delCoAuth = authenticateCoach(ss, data);
+      if (!delCoAuth.ok || delCoAuth.coach.rol !== "admin") {
+        return jsonResponse({ ok: false, code: "UNAUTHORIZED_COACH", error: "Solo un administrador puede eliminar entrenadores." });
+      }
+      var delRes = deleteCoachFromSheet(ss, data.username, delCoAuth.coach.username);
+      if (!delRes.ok) return jsonResponse(delRes);
+      return jsonResponse({ ok: true, deleted: true, coaches: getCoachesWithCounts(ss) });
+    }
+
     if (tipoRegistro === "GUARDAR_ATLETA" || tipoRegistro === "SINCRONIZAR_ATLETAS") {
-      if (!isCoachAuthorized(data)) {
-        return jsonResponse({ ok: false, code: "UNAUTHORIZED_COACH", error: "Clave de entrenador inválida." });
+      var athCoachAuth = authenticateCoach(ss, data);
+      if (!athCoachAuth.ok) {
+        return jsonResponse({ ok: false, code: "UNAUTHORIZED_COACH", error: athCoachAuth.error || "Credenciales de entrenador inválidas." });
       }
       var listToSave = Array.isArray(data.athletes) ? data.athletes : (data.athlete ? [data.athlete] : []);
-      upsertAthletesInSheet(ss, listToSave);
-      return jsonResponse({ ok: true, status: "ok", savedAthletes: listToSave.length });
+      var existingAll = readAthletesFromSheet(ss);
+      var existingById = {};
+      for (var ei = 0; ei &lt; existingAll.length; ei++) existingById[existingAll[ei].id] = existingAll[ei];
+      var allowedList = [];
+      var ownerNorm = normalizeCoachUser(athCoachAuth.coach.username);
+      for (var li = 0; li &lt; listToSave.length; li++) {
+        var item = listToSave[li];
+        if (!item || !item.id) continue;
+        var prevAth = existingById[item.id];
+        if (prevAth &amp;&amp; normalizeCoachUser(prevAth.coachUsername || DEFAULT_ADMIN_USERNAME) !== ownerNorm &amp;&amp; athCoachAuth.coach.rol !== "admin") {
+          continue;
+        }
+        if (!item.coachUsername) {
+          item.coachUsername = prevAth ? (prevAth.coachUsername || ownerNorm) : ownerNorm;
+        }
+        allowedList.push(item);
+      }
+      upsertAthletesInSheet(ss, allowedList, ownerNorm);
+      return jsonResponse({ ok: true, status: "ok", savedAthletes: allowedList.length });
     }
 
     if (tipoRegistro === "GUARDAR_PLANTILLA") {
-      if (!isCoachAuthorized(data)) {
-        return jsonResponse({ ok: false, code: "UNAUTHORIZED_COACH", error: "Clave de entrenador inválida." });
+      var tplAuth = authenticateCoach(ss, data);
+      if (!tplAuth.ok) {
+        return jsonResponse({ ok: false, code: "UNAUTHORIZED_COACH", error: tplAuth.error || "Credenciales de entrenador inválidas." });
       }
-      if (data.template) upsertTemplateInSheet(ss, data.template);
+      if (data.template) upsertTemplateInSheet(ss, data.template, normalizeCoachUser(tplAuth.coach.username));
       return jsonResponse({ ok: true, status: "ok" });
     }
 
     if (tipoRegistro === "ELIMINAR_PLANTILLA") {
-      if (!isCoachAuthorized(data)) {
-        return jsonResponse({ ok: false, code: "UNAUTHORIZED_COACH", error: "Clave de entrenador inválida." });
+      var delTplAuth = authenticateCoach(ss, data);
+      if (!delTplAuth.ok) {
+        return jsonResponse({ ok: false, code: "UNAUTHORIZED_COACH", error: delTplAuth.error || "Credenciales de entrenador inválidas." });
       }
-      if (data.templateId) deleteTemplateFromSheet(ss, data.templateId);
+      if (data.templateId) deleteTemplateFromSheet(ss, data.templateId, normalizeCoachUser(delTplAuth.coach.username), delTplAuth.coach.rol === "admin");
       return jsonResponse({ ok: true, status: "ok" });
     }
 
     if (tipoRegistro === "ELIMINAR_SESION") {
-      if (!isCoachAuthorized(data)) {
-        return jsonResponse({ ok: false, code: "UNAUTHORIZED_COACH", error: "Clave de entrenador inválida." });
+      var delSesAuth = authenticateCoach(ss, data);
+      if (!delSesAuth.ok) {
+        return jsonResponse({ ok: false, code: "UNAUTHORIZED_COACH", error: delSesAuth.error || "Credenciales de entrenador inválidas." });
       }
       var delDep = String(data.deportista || data.athleteId || "").trim();
       var delFecha = formatDateValue(String(data.fecha || "").trim(), ss);
@@ -1465,8 +1580,9 @@ function doPost(e) {
     }
 
     if (tipoRegistro === "ACTUALIZAR_VIDEO_EJERCICIO") {
-      if (!isCoachAuthorized(data)) {
-        return jsonResponse({ ok: false, code: "UNAUTHORIZED_COACH", error: "Clave de entrenador inválida." });
+      var vidAuth = authenticateCoach(ss, data);
+      if (!vidAuth.ok) {
+        return jsonResponse({ ok: false, code: "UNAUTHORIZED_COACH", error: vidAuth.error || "Credenciales de entrenador inválidas." });
       }
       var exNameToUpdate = String(data.ejercicio || data.nombre || "").trim();
       var newVideoUrl = String(data.youtube || data.video || "").trim();
@@ -1480,8 +1596,9 @@ function doPost(e) {
       var chatMsg = String(data.message || data.mensaje || "").trim();
       if (!chatMsg) return jsonResponse({ ok: false, error: "Mensaje vacío." });
       if (chatSender === "coach") {
-        if (!isCoachAuthorized(data)) {
-          return jsonResponse({ ok: false, code: "UNAUTHORIZED_COACH", error: "Clave de entrenador inválida." });
+        var chatCoAuth = authenticateCoach(ss, data);
+        if (!chatCoAuth.ok) {
+          return jsonResponse({ ok: false, code: "UNAUTHORIZED_COACH", error: chatCoAuth.error || "Credenciales de entrenador inválidas." });
         }
       } else {
         var chatAuth = verifyAthleteAccess(ss, data, chatDep);
@@ -1495,7 +1612,8 @@ function doPost(e) {
     }
 
     if (tipoRegistro === "ELIMINAR_CHAT") {
-      if (!isCoachAuthorized(data)) {
+      var delChatAuth = authenticateCoach(ss, data);
+      if (!delChatAuth.ok) {
         return jsonResponse({ ok: false, code: "UNAUTHORIZED_COACH", error: "Solo el entrenador puede eliminar la conversación." });
       }
       var delChatId = normalizeSlug(data.athleteId || data.deportista || "");
@@ -1548,12 +1666,17 @@ function doPost(e) {
       return jsonResponse({ ok: true, status: "ok", liveEstado: liveEstado });
     }
 
+    if (tipoRegistro !== "" &amp;&amp; tipoRegistro !== "PLANIFICACION" &amp;&amp; tipoRegistro !== "REGISTRO_SESION") {
+      return jsonResponse({ ok: false, error: "Acción POST no soportada: " + tipoRegistro });
+    }
+
     var isPlan = (tipoRegistro === "PLANIFICACION");
     var deportistaName = String(data.deportista || data.athleteId || "General").trim();
 
     if (isPlan) {
-      if (!isCoachAuthorized(data)) {
-        return jsonResponse({ ok: false, code: "UNAUTHORIZED_COACH", error: "Clave de entrenador inválida para publicar pauta." });
+      var planAuth = authenticateCoach(ss, data);
+      if (!planAuth.ok) {
+        return jsonResponse({ ok: false, code: "UNAUTHORIZED_COACH", error: planAuth.error || "Credenciales de entrenador inválidas para publicar pauta." });
       }
     } else {
       var postAuth = verifyAthleteAccess(ss, data, deportistaName);
@@ -1612,10 +1735,202 @@ function doPost(e) {
   }
 }
 
-function isCoachAuthorized(params) {
-  if (!COACH_API_KEY) return true;
-  var provided = String((params &amp;&amp; params.coachKey) || "").trim();
-  return provided === COACH_API_KEY;
+// ============================================================================
+// MULTI-COACH AUTH &amp; ENTRENADORES SHEET HELPERS
+// ============================================================================
+function normalizeCoachUser(u) {
+  return String(u || "").trim().toLowerCase().replace(/^@+/, "").replace(/[^a-z0-9._-]/g, "");
+}
+
+function getCoachesHeaders() {
+  return ["Username", "Nombre", "Clave", "Rol", "Estado", "CreatedAt", "UpdatedAt"];
+}
+
+function ensureCoachesSheet(ss) {
+  var sh = ss.getSheetByName("Entrenadores");
+  var headers = getCoachesHeaders();
+  if (!sh) {
+    sh = ss.insertSheet("Entrenadores");
+  }
+  if (sh.getLastRow() === 0) {
+    sh.appendRow(headers);
+    formatHeaderRow(sh, headers.length);
+  }
+  if (sh.getLastRow() &lt; 2) {
+    var nowIso = new Date().toISOString();
+    sh.getRange(2, 1, 1, headers.length).setNumberFormat("@");
+    sh.appendRow([DEFAULT_ADMIN_USERNAME, "Entrenador Principal", COACH_API_KEY, "admin", "activo", nowIso, nowIso]);
+  }
+  return sh;
+}
+
+function readCoachesFromSheet(ss) {
+  var sh = ensureCoachesSheet(ss);
+  var data = sh.getDataRange().getValues();
+  var res = [];
+  for (var i = 1; i &lt; data.length; i++) {
+    var r = data[i];
+    var uname = normalizeCoachUser(r[0]);
+    if (!uname) continue;
+    res.push({
+      username: uname,
+      nombre: String(r[1] || uname).trim(),
+      clave: String(r[2] !== undefined &amp;&amp; r[2] !== null ? r[2] : "").trim(),
+      rol: String(r[3] || "coach").trim().toLowerCase() === "admin" ? "admin" : "coach",
+      estado: String(r[4] || "activo").trim().toLowerCase() === "inactivo" ? "inactivo" : "activo",
+      createdAt: String(r[5] || ""),
+      updatedAt: String(r[6] || "")
+    });
+  }
+  return res;
+}
+
+function sanitizeCoachForClient(c) {
+  if (!c) return null;
+  return {
+    username: c.username,
+    nombre: c.nombre,
+    rol: c.rol,
+    estado: c.estado,
+    createdAt: c.createdAt || "",
+    updatedAt: c.updatedAt || ""
+  };
+}
+
+function getCoachesWithCounts(ss) {
+  var coaches = readCoachesFromSheet(ss);
+  var athletes = readAthletesFromSheet(ss);
+  var counts = {};
+  for (var i = 0; i &lt; athletes.length; i++) {
+    if (athletes[i].estado === "archivado") continue;
+    var owner = normalizeCoachUser(athletes[i].coachUsername || DEFAULT_ADMIN_USERNAME);
+    counts[owner] = (counts[owner] || 0) + 1;
+  }
+  return coaches.map(function(c) {
+    var safe = sanitizeCoachForClient(c);
+    safe.athleteCount = counts[normalizeCoachUser(c.username)] || 0;
+    return safe;
+  });
+}
+
+function upsertCoachInSheet(ss, coachObj) {
+  var sh = ensureCoachesSheet(ss);
+  var headers = getCoachesHeaders();
+  var list = readCoachesFromSheet(ss);
+  var uname = normalizeCoachUser(coachObj.username);
+  if (!uname || uname.length &lt; 2) {
+    return { ok: false, error: "Usuario inválido (mínimo 2 caracteres)." };
+  }
+  var nowIso = new Date().toISOString();
+  var foundIdx = -1;
+  for (var i = 0; i &lt; list.length; i++) {
+    if (list[i].username === uname) { foundIdx = i; break; }
+  }
+  var saved;
+  if (foundIdx &gt;= 0) {
+    var prev = list[foundIdx];
+    saved = {
+      username: uname,
+      nombre: coachObj.nombre ? String(coachObj.nombre).trim() : prev.nombre,
+      clave: (coachObj.clave !== undefined &amp;&amp; String(coachObj.clave).trim() !== "") ? String(coachObj.clave).trim() : prev.clave,
+      rol: coachObj.rol === "admin" ? "admin" : (coachObj.rol === "coach" ? "coach" : prev.rol),
+      estado: coachObj.estado === "inactivo" ? "inactivo" : (coachObj.estado === "activo" ? "activo" : prev.estado),
+      createdAt: prev.createdAt || nowIso,
+      updatedAt: nowIso
+    };
+    list[foundIdx] = saved;
+  } else {
+    var pwd = String(coachObj.clave || "").trim();
+    if (pwd.length &lt; 3) {
+      return { ok: false, error: "La clave debe tener al menos 3 caracteres." };
+    }
+    saved = {
+      username: uname,
+      nombre: String(coachObj.nombre || uname).trim(),
+      clave: pwd,
+      rol: coachObj.rol === "admin" ? "admin" : "coach",
+      estado: "activo",
+      createdAt: nowIso,
+      updatedAt: nowIso
+    };
+    list.push(saved);
+  }
+
+  var activeAdmins = list.filter(function(c) { return c.rol === "admin" &amp;&amp; c.estado === "activo"; });
+  if (activeAdmins.length === 0) {
+    return { ok: false, error: "Debe existir al menos un entrenador administrador activo." };
+  }
+
+  var rows = list.map(function(c) {
+    return [c.username, c.nombre, c.clave, c.rol, c.estado, c.createdAt, c.updatedAt];
+  });
+  if (sh.getLastRow() &gt;= 2) sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).clearContent();
+  if (rows.length &gt; 0) {
+    sh.getRange(2, 1, rows.length, headers.length).setNumberFormat("@").setValues(rows);
+  }
+  return { ok: true, coach: saved };
+}
+
+function deleteCoachFromSheet(ss, targetUsername, requesterUsername) {
+  var sh = ensureCoachesSheet(ss);
+  var headers = getCoachesHeaders();
+  var target = normalizeCoachUser(targetUsername);
+  var req = normalizeCoachUser(requesterUsername);
+  if (!target) return { ok: false, error: "Usuario no especificado." };
+  if (target === req) return { ok: false, error: "No puedes eliminar tu propia cuenta activa." };
+  var list = readCoachesFromSheet(ss);
+  var next = list.filter(function(c) { return c.username !== target; });
+  if (next.length === list.length) return { ok: false, error: "Entrenador no encontrado." };
+  var activeAdmins = next.filter(function(c) { return c.rol === "admin" &amp;&amp; c.estado === "activo"; });
+  if (activeAdmins.length === 0) {
+    return { ok: false, error: "Debe quedar al menos un administrador activo." };
+  }
+  var rows = next.map(function(c) {
+    return [c.username, c.nombre, c.clave, c.rol, c.estado, c.createdAt, c.updatedAt];
+  });
+  if (sh.getLastRow() &gt;= 2) sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).clearContent();
+  if (rows.length &gt; 0) {
+    sh.getRange(2, 1, rows.length, headers.length).setNumberFormat("@").setValues(rows);
+  }
+  return { ok: true };
+}
+
+function authenticateCoach(ss, params) {
+  var p = params || {};
+  var providedUser = normalizeCoachUser(p.coachUser || p.username || "");
+  var providedKey = String(p.coachKey || p.password || "").trim();
+  if (!providedKey) {
+    return { ok: false, coach: null, error: "Debes ingresar usuario y clave de entrenador." };
+  }
+  var coaches = readCoachesFromSheet(ss);
+  if (providedUser) {
+    for (var i = 0; i &lt; coaches.length; i++) {
+      var c = coaches[i];
+      if (c.username === providedUser) {
+        if (c.estado === "inactivo") {
+          return { ok: false, coach: null, error: "Esta cuenta de entrenador está desactivada." };
+        }
+        if (String(c.clave) === providedKey) {
+          return { ok: true, coach: c };
+        }
+        return { ok: false, coach: null, error: "Usuario o clave incorrectos." };
+      }
+    }
+    return { ok: false, coach: null, error: "Usuario o clave incorrectos." };
+  }
+  // Retrocompatibilidad: solo coachKey sin coachUser
+  if (COACH_API_KEY &amp;&amp; providedKey === COACH_API_KEY) {
+    var defAdmin = coaches.filter(function(c) { return c.username === DEFAULT_ADMIN_USERNAME &amp;&amp; c.estado === "activo"; })[0]
+      || coaches.filter(function(c) { return c.rol === "admin" &amp;&amp; c.estado === "activo"; })[0]
+      || { username: DEFAULT_ADMIN_USERNAME, nombre: "Entrenador Principal", clave: COACH_API_KEY, rol: "admin", estado: "activo" };
+    return { ok: true, coach: defAdmin };
+  }
+  return { ok: false, coach: null, error: "Credenciales de entrenador inválidas." };
+}
+
+function isCoachAuthorized(params, ss) {
+  var sheet = ss || SpreadsheetApp.getActiveSpreadsheet();
+  return authenticateCoach(sheet, params).ok;
 }
 
 function verifyAthleteAccess(ss, params, deportistaQuery) {
@@ -1629,7 +1944,7 @@ function verifyAthleteAccess(ss, params, deportistaQuery) {
       break;
     }
   }
-  if (isCoachAuthorized(params)) {
+  if (authenticateCoach(ss, params).ok) {
     return { allowed: true, athlete: matched };
   }
   if (matched &amp;&amp; matched.accessToken) {
@@ -1896,7 +2211,7 @@ function getAthletesHeaders() {
     "ID", "Nombre", "Disciplina", "Objetivo", "Objetivos_Secundarios", "Meta_Semanal",
     "Equipamiento", "Lesiones", "Intensidad", "Token_Acceso", "Estado", "UpdatedAt",
     "Live_Fecha", "Live_Estado", "Live_Detalle",
-    "Perfil_Coach_JSON", "Alias_Racha", "Codigo_Racha", "Amigos_Racha"
+    "Perfil_Coach_JSON", "Alias_Racha", "Codigo_Racha", "Amigos_Racha", "Coach_Username"
   ];
 }
 
@@ -1905,11 +2220,11 @@ function generateServerStreakCode(seed) {
   var prefix = (s.slice(0, 3) || "KNA").padEnd(3, "X");
   var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   var hash = 0;
-  var src = String(seed || "") + "-" + String(new Date().getTime());
+  var src = String(seed || "kna") + "-kenai";
   for (var i = 0; i &lt; src.length; i++) hash = ((hash * 31) + src.charCodeAt(i)) &amp; 0x7fffffff;
   var suffix = "";
   for (var j = 0; j &lt; 4; j++) {
-    suffix += chars.charAt((hash + j * 13 + Math.floor(Math.random() * chars.length)) % chars.length);
+    suffix += chars.charAt((hash + j * 17) % chars.length);
   }
   return prefix + "-" + suffix;
 }
@@ -1941,6 +2256,7 @@ function readAthletesFromSheet(ss) {
   var idxAlias = findColIndex(hdrs, ["alias_racha", "alias"], -1);
   var idxCodigo = findColIndex(hdrs, ["codigo_racha", "codigo"], -1);
   var idxAmigos = findColIndex(hdrs, ["amigos_racha", "amigos"], -1);
+  var idxCoachUser = findColIndex(hdrs, ["coach_username", "entrenador"], -1);
   var res = [];
   for (var i = 1; i &lt; data.length; i++) {
     var r = data[i];
@@ -1963,6 +2279,9 @@ function readAthletesFromSheet(ss) {
       } catch (eAm) {}
     }
     var athId = id || normalizeSlug(nombre);
+    var coachUserVal = (idxCoachUser &gt;= 0 &amp;&amp; String(r[idxCoachUser] || "").trim())
+      ? normalizeCoachUser(r[idxCoachUser])
+      : DEFAULT_ADMIN_USERNAME;
     res.push({
       id: athId,
       nombre: nombre || id,
@@ -1989,13 +2308,14 @@ function readAthletesFromSheet(ss) {
       diasFijos: Array.isArray(coachExtra.diasFijos) ? coachExtra.diasFijos : [],
       alias: (idxAlias &gt;= 0 &amp;&amp; String(r[idxAlias] || "").trim()) ? String(r[idxAlias]).trim() : athId,
       codigoRacha: (idxCodigo &gt;= 0 &amp;&amp; String(r[idxCodigo] || "").trim()) ? String(r[idxCodigo]).trim().toUpperCase() : generateServerStreakCode(athId),
-      amigosRacha: amigosArr
+      amigosRacha: amigosArr,
+      coachUsername: coachUserVal
     });
   }
   return res;
 }
 
-function upsertAthletesInSheet(ss, athletesList) {
+function upsertAthletesInSheet(ss, athletesList, defaultCoachUsername) {
   var headers = getAthletesHeaders();
   var sh = ss.getSheetByName("Atletas");
   if (!sh) sh = ss.insertSheet("Atletas");
@@ -2003,6 +2323,7 @@ function upsertAthletesInSheet(ss, athletesList) {
   var existing = readAthletesFromSheet(ss);
   var map = {};
   for (var i = 0; i &lt; existing.length; i++) map[existing[i].id] = existing[i];
+  var fallbackOwner = normalizeCoachUser(defaultCoachUsername || DEFAULT_ADMIN_USERNAME) || DEFAULT_ADMIN_USERNAME;
   for (var j = 0; j &lt; athletesList.length; j++) {
     var a = athletesList[j];
     if (!a || !a.id) continue;
@@ -2010,6 +2331,7 @@ function upsertAthletesInSheet(ss, athletesList) {
     var cleanAlias = String(a.alias !== undefined ? a.alias : (prev.alias || a.id)).trim().replace(/^@+/, "");
     var cleanCode = String(a.codigoRacha || prev.codigoRacha || generateServerStreakCode(a.id)).trim().toUpperCase();
     var cleanAmigos = Array.isArray(a.amigosRacha) ? a.amigosRacha : (Array.isArray(prev.amigosRacha) ? prev.amigosRacha : []);
+    var ownerCoach = normalizeCoachUser(a.coachUsername || prev.coachUsername || fallbackOwner) || DEFAULT_ADMIN_USERNAME;
     map[a.id] = {
       id: String(a.id).trim(),
       nombre: String(a.nombre || a.id).trim(),
@@ -2036,7 +2358,8 @@ function upsertAthletesInSheet(ss, athletesList) {
       diasFijos: Array.isArray(a.diasFijos) ? a.diasFijos : (Array.isArray(prev.diasFijos) ? prev.diasFijos : []),
       alias: cleanAlias || String(a.id).trim(),
       codigoRacha: cleanCode,
-      amigosRacha: cleanAmigos
+      amigosRacha: cleanAmigos,
+      coachUsername: ownerCoach
     };
   }
   var rows = Object.keys(map).map(function(k) {
@@ -2055,7 +2378,8 @@ function upsertAthletesInSheet(ss, athletesList) {
       m.id, m.nombre, m.disciplina, m.objetivo, m.objetivosSecundarios, m.metaSemanal,
       m.equipamiento, m.lesiones, m.intensidad, m.accessToken, m.estado, m.updatedAt,
       m.liveFecha || "", m.liveEstado || "", m.liveDetalle ? JSON.stringify(m.liveDetalle) : "",
-      coachJson, m.alias || m.id, m.codigoRacha || "", JSON.stringify(m.amigosRacha || [])
+      coachJson, m.alias || m.id, m.codigoRacha || "", JSON.stringify(m.amigosRacha || []),
+      m.coachUsername || DEFAULT_ADMIN_USERNAME
     ];
   });
   if (sh.getLastRow() &gt;= 2) sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).clearContent();
@@ -2234,9 +2558,10 @@ function updateAthleteFriendsInSheet(ss, athleteId, op, codeOrAlias) {
     var cand = athletes[k];
     if (cand.estado === "archivado" || normalizeSlug(cand.id) === mySlug) continue;
     var cCode = String(cand.codigoRacha || "").trim().toUpperCase();
+    var cDetCode = generateServerStreakCode(cand.id || cand.nombre).toUpperCase();
     var cAlias = String(cand.alias || "").trim().toLowerCase();
     var cId = normalizeSlug(cand.id);
-    if (cCode === queryUpper || cAlias === queryClean || cId === querySlug) {
+    if (cCode === queryUpper || cDetCode === queryUpper || cAlias === queryClean || cId === querySlug) {
       matches.push(cand);
     }
   }
@@ -2371,7 +2696,7 @@ function buildSharedRankingForAthlete(ss, ath) {
 }
 
 function getTemplatesHeaders() {
-  return ["ID", "Nombre", "Notas", "Ejercicios_JSON", "UpdatedAt"];
+  return ["ID", "Nombre", "Notas", "Ejercicios_JSON", "UpdatedAt", "Coach_Username"];
 }
 
 function readTemplatesFromSheet(ss) {
@@ -2389,13 +2714,14 @@ function readTemplatesFromSheet(ss) {
       nombre: String(r[1] || "Plantilla"),
       notas: String(r[2] || ""),
       ejercicios: Array.isArray(ejercicios) ? ejercicios : [],
-      updatedAt: String(r[4] || "")
+      updatedAt: String(r[4] || ""),
+      coachUsername: normalizeCoachUser(r[5] || DEFAULT_ADMIN_USERNAME) || DEFAULT_ADMIN_USERNAME
     });
   }
   return res;
 }
 
-function upsertTemplateInSheet(ss, tpl) {
+function upsertTemplateInSheet(ss, tpl, ownerCoach) {
   var headers = getTemplatesHeaders();
   var sh = ss.getSheetByName("Plantillas");
   if (!sh) {
@@ -2405,26 +2731,37 @@ function upsertTemplateInSheet(ss, tpl) {
   } else if (sh.getLastRow() === 0) {
     sh.appendRow(headers);
     formatHeaderRow(sh, headers.length);
+  } else if (sh.getLastColumn() &lt; headers.length) {
+    var missing = headers.slice(sh.getLastColumn());
+    sh.getRange(1, sh.getLastColumn() + 1, 1, missing.length).setValues([missing]);
+    formatHeaderRow(sh, headers.length);
   }
+  var owner = normalizeCoachUser((tpl &amp;&amp; tpl.coachUsername) || ownerCoach || DEFAULT_ADMIN_USERNAME) || DEFAULT_ADMIN_USERNAME;
   var list = readTemplatesFromSheet(ss).filter(function(t) { return t.id !== tpl.id; });
   list.unshift({
     id: String(tpl.id || ("tpl-" + Date.now())),
     nombre: String(tpl.nombre || "Plantilla"),
     notas: String(tpl.notas || ""),
     ejercicios: Array.isArray(tpl.ejercicios) ? tpl.ejercicios : [],
-    updatedAt: new Date().toISOString()
+    updatedAt: new Date().toISOString(),
+    coachUsername: owner
   });
-  var rows = list.map(function(t) { return [t.id, t.nombre, t.notas, JSON.stringify(t.ejercicios), t.updatedAt]; });
+  var rows = list.map(function(t) { return [t.id, t.nombre, t.notas, JSON.stringify(t.ejercicios), t.updatedAt, t.coachUsername || DEFAULT_ADMIN_USERNAME]; });
   if (sh.getLastRow() &gt;= 2) sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).clearContent();
   if (rows.length &gt; 0) sh.getRange(2, 1, rows.length, headers.length).setValues(rows);
 }
 
-function deleteTemplateFromSheet(ss, templateId) {
+function deleteTemplateFromSheet(ss, templateId, requesterCoach, isAdmin) {
   var sh = ss.getSheetByName("Plantillas");
   if (!sh || sh.getLastRow() &lt; 2) return;
   var headers = getTemplatesHeaders();
-  var list = readTemplatesFromSheet(ss).filter(function(t) { return t.id !== String(templateId); });
-  var rows = list.map(function(t) { return [t.id, t.nombre, t.notas, JSON.stringify(t.ejercicios), t.updatedAt]; });
+  var reqNorm = normalizeCoachUser(requesterCoach || "");
+  var list = readTemplatesFromSheet(ss).filter(function(t) {
+    if (t.id !== String(templateId)) return true;
+    if (!isAdmin &amp;&amp; reqNorm &amp;&amp; normalizeCoachUser(t.coachUsername || DEFAULT_ADMIN_USERNAME) !== reqNorm) return true;
+    return false;
+  });
+  var rows = list.map(function(t) { return [t.id, t.nombre, t.notas, JSON.stringify(t.ejercicios), t.updatedAt, t.coachUsername || DEFAULT_ADMIN_USERNAME]; });
   sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).clearContent();
   if (rows.length &gt; 0) sh.getRange(2, 1, rows.length, headers.length).setValues(rows);
 }
@@ -3259,6 +3596,8 @@ function jsonResponse(obj) {
       sheetCsvUrl: '',
       webhookUrl: INITIAL_URL_ROUTE.qWebhook || DEFAULT_WEBHOOK_URL || '',
       coachKey: DEFAULT_COACH_KEY || '',
+      coachSession: null, // { username, nombre, rol, password, loggedInAt }
+      coaches: [],
       athletes: DEFAULT_ATHLETES.map(a => ({ ...a })),
       selectedCoachAthleteId: 'nico-tapia',
       selectedAthleteViewId: INITIAL_URL_ROUTE.athleteSlug || 'nico-tapia',
@@ -3277,8 +3616,26 @@ function jsonResponse(obj) {
     let exerciseCatalog = [...FALLBACK_EXERCISES];
     let expandedAthleteDates = new Set();
 
+    function normalizeCoachUsername(u) {
+      return String(u || '').trim().toLowerCase().replace(/^@+/, '').replace(/[^a-z0-9._-]/g, '');
+    }
+
+    function isCoachLoggedIn() {
+      return Boolean(state.coachSession && state.coachSession.username && state.coachSession.password);
+    }
+
+    function getCurrentCoachUsername() {
+      return normalizeCoachUsername((state.coachSession && state.coachSession.username) || 'admin') || 'admin';
+    }
+
     function getActiveAthletes() {
-      return state.athletes.filter(a => a && a.estado !== 'archivado');
+      const list = state.athletes.filter(a => a && a.estado !== 'archivado');
+      if (state.isolatedAthleteMode || !isCoachLoggedIn()) return list;
+      const curCoach = getCurrentCoachUsername();
+      return list.filter(a => {
+        const owner = normalizeCoachUsername(a.coachUsername || 'admin') || 'admin';
+        return owner === curCoach;
+      });
     }
 
     function generateStreakCode(seed) {
@@ -3721,7 +4078,9 @@ function jsonResponse(obj) {
             ...state,
             ...parsed,
             webhookUrl: INITIAL_URL_ROUTE.qWebhook || parsed.webhookUrl || DEFAULT_WEBHOOK_URL || '',
-            coachKey: parsed.coachKey || DEFAULT_COACH_KEY || '',
+            coachKey: (parsed.coachSession && parsed.coachSession.password) || parsed.coachKey || DEFAULT_COACH_KEY || '',
+            coachSession: INITIAL_URL_ROUTE.isIsolated ? null : (parsed.coachSession && parsed.coachSession.username && parsed.coachSession.password ? parsed.coachSession : null),
+            coaches: Array.isArray(parsed.coaches) ? parsed.coaches : [],
             mode: INITIAL_URL_ROUTE.isIsolated ? 'athlete' : (parsed.mode || 'coach'),
             isolatedAthleteMode: INITIAL_URL_ROUTE.isIsolated,
             lockedAthleteId: INITIAL_URL_ROUTE.athleteSlug || state.lockedAthleteId,
@@ -3798,6 +4157,8 @@ function jsonResponse(obj) {
           sheetCsvUrl: state.sheetCsvUrl,
           webhookUrl: state.webhookUrl,
           coachKey: state.coachKey,
+          coachSession: state.isolatedAthleteMode ? null : (state.coachSession || null),
+          coaches: state.isolatedAthleteMode ? [] : (state.coaches || []),
           athletes: state.athletes,
           selectedCoachAthleteId: state.selectedCoachAthleteId,
           selectedAthleteViewId: state.selectedAthleteViewId,
@@ -3837,7 +4198,16 @@ function jsonResponse(obj) {
         state.webhookUrl = parsed.webhookUrl || state.webhookUrl;
         state.sheetCsvUrl = parsed.sheetCsvUrl || state.sheetCsvUrl;
         state.coachKey = parsed.coachKey || state.coachKey;
+        if (!state.isolatedAthleteMode) {
+          state.coachSession = parsed.coachSession || null;
+          state.coaches = Array.isArray(parsed.coaches) ? parsed.coaches : (state.coaches || []);
+        }
         updateOfflineQueuePill();
+
+        if (!state.isolatedAthleteMode && !isCoachLoggedIn()) {
+          applyIsolationChrome();
+          return;
+        }
 
         if (state.isolatedAthleteMode || state.mode !== 'coach') {
           if (
@@ -4101,9 +4471,21 @@ function jsonResponse(obj) {
     // -------------------------------------------------------------------------
     function buildAuthPayloadFields(isCoachAction = false) {
       if (isCoachAction || !state.isolatedAthleteMode) {
-        return { coachKey: (state.coachKey || DEFAULT_COACH_KEY || '').trim() };
+        const sessionUser = (state.coachSession && state.coachSession.username) ? normalizeCoachUsername(state.coachSession.username) : '';
+        const sessionPwd = (state.coachSession && state.coachSession.password) ? String(state.coachSession.password).trim() : '';
+        return {
+          ...(sessionUser ? { coachUser: sessionUser } : {}),
+          coachKey: sessionPwd || (state.coachKey || DEFAULT_COACH_KEY || '').trim()
+        };
       }
       return { token: (state.athleteAccessToken || '').trim() };
+    }
+
+    function buildCoachAuthQueryParams() {
+      const sessionUser = (state.coachSession && state.coachSession.username) ? normalizeCoachUsername(state.coachSession.username) : '';
+      const sessionPwd = (state.coachSession && state.coachSession.password) ? String(state.coachSession.password).trim() : '';
+      const key = sessionPwd || (state.coachKey || DEFAULT_COACH_KEY || '').trim();
+      return (sessionUser ? `coachUser=${encodeURIComponent(sessionUser)}&` : '') + `coachKey=${encodeURIComponent(key)}`;
     }
 
     function enqueueOfflinePayload(payload) {
@@ -4129,8 +4511,8 @@ function jsonResponse(obj) {
       }
 
       const fullPayload = {
-        ...payload,
-        ...buildAuthPayloadFields(isCoachAction)
+        ...buildAuthPayloadFields(isCoachAction),
+        ...payload
       };
 
       if (typeof navigator !== 'undefined' && navigator.onLine === false) {
@@ -4161,7 +4543,7 @@ function jsonResponse(obj) {
             renderAthleteView();
           }
           if (!silent) showToast(`Google Sheets rechazó el envío: ${parsed.error || 'Error de permisos'}`, 'error');
-          return { ok: false, error: parsed.error };
+          return { ok: false, error: parsed.error, data: parsed };
         }
 
         if (!silent) showToast('Sincronizado con Google Sheets correctamente.', 'success');
@@ -4215,6 +4597,7 @@ function jsonResponse(obj) {
     async function testWebhookConnection() {
       const url = (document.getElementById('webhook-url-input')?.value || state.webhookUrl || '').trim();
       const key = (document.getElementById('coach-key-input')?.value || state.coachKey || DEFAULT_COACH_KEY || '').trim();
+      const user = (state.coachSession && state.coachSession.username) ? normalizeCoachUsername(state.coachSession.username) : '';
       const statusEl = document.getElementById('webhook-test-status');
       if (!url) {
         if (statusEl) statusEl.textContent = 'Estado: pega primero una URL /exec de Apps Script.';
@@ -4223,7 +4606,8 @@ function jsonResponse(obj) {
       if (statusEl) statusEl.textContent = 'Probando conexión con Apps Script...';
       try {
         const sep = url.includes('?') ? '&' : '?';
-        const resp = await fetch(`${url}${sep}action=ping&coachKey=${encodeURIComponent(key)}&_ts=${Date.now()}`, { cache: 'no-store' });
+        const userParam = user ? `coachUser=${encodeURIComponent(user)}&` : '';
+        const resp = await fetch(`${url}${sep}action=ping&${userParam}coachKey=${encodeURIComponent(key)}&_ts=${Date.now()}`, { cache: 'no-store' });
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const data = await resp.json();
         if (data && data.ok) {
@@ -4417,7 +4801,7 @@ function jsonResponse(obj) {
 
       const authParam = state.isolatedAthleteMode
         ? `&token=${encodeURIComponent(state.athleteAccessToken || '')}`
-        : `&coachKey=${encodeURIComponent(state.coachKey || DEFAULT_COACH_KEY || '')}`;
+        : `&${buildCoachAuthQueryParams()}`;
 
       const sep = state.webhookUrl.includes('?') ? '&' : '?';
       const url = `${state.webhookUrl}${sep}action=get_athlete_bundle&deportista=${encodeURIComponent(queryTarget)}${authParam}&_ts=${Date.now()}`;
@@ -4482,7 +4866,7 @@ function jsonResponse(obj) {
     }
 
     async function syncAllCoachDataFromSheets(notifyUser = false) {
-      if (state.isolatedAthleteMode) return false;
+      if (state.isolatedAthleteMode || !isCoachLoggedIn()) return false;
       if (!state.webhookUrl) {
         if (notifyUser) showToast('Configura primero tu URL Webhook en "Sheets Sync".', 'warning');
         return false;
@@ -4495,36 +4879,56 @@ function jsonResponse(obj) {
 
       try {
         const sep = state.webhookUrl.includes('?') ? '&' : '?';
-        const key = (state.coachKey || DEFAULT_COACH_KEY || '').trim();
-        const url = `${state.webhookUrl}${sep}action=get_coach_bundle&all=1&coachKey=${encodeURIComponent(key)}&_ts=${Date.now()}`;
+        const url = `${state.webhookUrl}${sep}action=get_coach_bundle&all=1&${buildCoachAuthQueryParams()}&_ts=${Date.now()}`;
         const resp = await fetch(url, { method: 'GET', cache: 'no-store' });
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const data = await resp.json();
 
         if (!data || data.ok === false) {
-          if (notifyUser) showToast(`Sync Coach: ${(data && data.error) || 'Actualiza tu Apps Script a v2.6.'}`, 'warning');
+          if (data && data.code === 'UNAUTHORIZED_COACH') {
+            showToast(data.error || 'Tu sesión de entrenador expiró o la clave cambió. Vuelve a iniciar sesión.', 'error');
+            logoutCoachSession(true);
+            return false;
+          }
+          if (notifyUser) showToast(`Sync Coach: ${(data && data.error) || 'Actualiza tu Apps Script a v2.7.'}`, 'warning');
           return false;
         }
 
-        if (Array.isArray(data.athletes) && data.athletes.length > 0) {
-          const remoteMap = new Map(data.athletes.map(a => [a.id, a]));
-          state.athletes.forEach(localAth => {
-            if (!remoteMap.has(localAth.id)) remoteMap.set(localAth.id, localAth);
-          });
-          state.athletes = [...remoteMap.values()];
-          ensureAthleteTokens();
-        } else if (state.athletes.length > 0) {
-          // Primera sincronización: subir los atletas iniciales a la pestaña Atletas
-          sendToGoogleSheetsWebhook({
-            tipoRegistro: 'SINCRONIZAR_ATLETAS',
-            athletes: state.athletes
-          }, { silent: true, isCoachAction: true });
+        const curCoachUser = getCurrentCoachUsername();
+        if (data.coach && state.coachSession) {
+          state.coachSession = {
+            ...state.coachSession,
+            nombre: data.coach.nombre || state.coachSession.nombre,
+            rol: data.coach.rol || state.coachSession.rol
+          };
+          updateCoachSessionChrome();
+        }
+        if (Array.isArray(data.coaches)) {
+          state.coaches = data.coaches;
+        }
+
+        if (Array.isArray(data.athletes)) {
+          if (data.athletes.length > 0) {
+            state.athletes = data.athletes.map(a => ({
+              ...a,
+              coachUsername: a.coachUsername || curCoachUser
+            }));
+            ensureAthleteTokens();
+          } else if (curCoachUser === 'admin' && state.athletes.length > 0 && state.athletes.every(a => !a.coachUsername || normalizeCoachUsername(a.coachUsername) === 'admin')) {
+            // Primera sincronización del admin inicial: subir los atletas base a la pestaña Atletas
+            state.athletes.forEach(a => { a.coachUsername = 'admin'; });
+            sendToGoogleSheetsWebhook({
+              tipoRegistro: 'SINCRONIZAR_ATLETAS',
+              athletes: state.athletes
+            }, { silent: true, isCoachAction: true });
+          } else {
+            // Nuevo entrenador sin deportistas todavía: iniciar lista limpia
+            state.athletes = [];
+          }
         }
 
         if (Array.isArray(data.templates)) {
-          const tplMap = new Map(data.templates.map(t => [t.id, t]));
-          (state.templates || []).forEach(lt => { if (!tplMap.has(lt.id)) tplMap.set(lt.id, lt); });
-          state.templates = [...tplMap.values()];
+          state.templates = data.templates;
         }
 
         if (data.sesionesByAthlete && typeof data.sesionesByAthlete === 'object') {
@@ -4546,6 +4950,8 @@ function jsonResponse(obj) {
         const activeList = getActiveAthletes();
         if (activeList.length > 0 && !activeList.some(a => a.id === state.selectedCoachAthleteId)) {
           state.selectedCoachAthleteId = activeList[0].id;
+        } else if (activeList.length === 0) {
+          state.selectedCoachAthleteId = '';
         }
 
         saveState(false);
@@ -4556,7 +4962,7 @@ function jsonResponse(obj) {
         return true;
       } catch (err) {
         console.warn('Error en syncAllCoachDataFromSheets:', err.message);
-        if (notifyUser) showToast('No se pudo sincronizar con Sheets. Revisa el Webhook y Apps Script v2.5.', 'warning');
+        if (notifyUser) showToast('No se pudo sincronizar con Sheets. Revisa el Webhook y Apps Script v2.7.', 'warning');
         return false;
       } finally {
         const w = document.getElementById('coach-sync-icon-wrap');
@@ -4567,23 +4973,56 @@ function jsonResponse(obj) {
     }
 
     // -------------------------------------------------------------------------
-    // 5. MODE SWITCHING & ISOLATED ATHLETE ENFORCEMENT
+    // 5. MODE SWITCHING, MULTI-COACH AUTH & ISOLATED ATHLETE ENFORCEMENT
     // -------------------------------------------------------------------------
+    function updateCoachSessionChrome() {
+      const controls = document.getElementById('coach-session-controls');
+      const nameEl = document.getElementById('coach-session-name');
+      if (!controls) return;
+      if (!state.isolatedAthleteMode && isCoachLoggedIn()) {
+        controls.classList.remove('hidden');
+        controls.classList.add('flex');
+        if (nameEl) {
+          nameEl.textContent = state.coachSession.nombre || state.coachSession.username || 'Coach';
+        }
+      } else {
+        controls.classList.add('hidden');
+        controls.classList.remove('flex');
+      }
+    }
+
     function applyIsolationChrome() {
       const switcher = document.getElementById('mode-switcher-container');
       const isolatedBadge = document.getElementById('isolated-athlete-badge');
       const sheetBtn = document.getElementById('btn-sheet-sync');
       const sheetPill = document.getElementById('sheet-status-pill');
       const subtitle = document.getElementById('header-subtitle');
-      const isAthleteContext = state.isolatedAthleteMode || state.mode === 'athlete';
+      const loginView = document.getElementById('view-coach-login');
+      const viewCoach = document.getElementById('view-coach');
+      const viewAthlete = document.getElementById('view-athlete');
+      const loggedIn = isCoachLoggedIn();
+      const isAthleteContext = state.isolatedAthleteMode || (loggedIn && state.mode === 'athlete');
+
+      updateCoachSessionChrome();
 
       if (state.isolatedAthleteMode) {
         state.mode = 'athlete';
+        if (loginView) loginView.classList.add('hidden');
         switcher.classList.add('hidden');
         isolatedBadge.classList.remove('hidden');
         isolatedBadge.classList.add('flex');
         sheetBtn.classList.add('hidden');
+      } else if (!loggedIn) {
+        // Gate de inicio de sesión para entrenadores
+        if (loginView) loginView.classList.remove('hidden');
+        if (viewCoach) viewCoach.classList.add('hidden');
+        if (viewAthlete) viewAthlete.classList.add('hidden');
+        switcher.classList.add('hidden');
+        isolatedBadge.classList.add('hidden');
+        isolatedBadge.classList.remove('flex');
+        sheetBtn.classList.add('hidden');
       } else {
+        if (loginView) loginView.classList.add('hidden');
         switcher.classList.remove('hidden');
         isolatedBadge.classList.add('hidden');
         isolatedBadge.classList.remove('flex');
@@ -4591,17 +5030,18 @@ function jsonResponse(obj) {
       }
 
       if (subtitle) {
-        if (isAthleteContext) {
+        if (isAthleteContext || (!state.isolatedAthleteMode && !loggedIn)) {
           subtitle.classList.add('hidden');
           subtitle.classList.remove('sm:block');
         } else {
-          subtitle.textContent = 'Sincronizado con DOCUMENTO MAESTRO ENTRENAMIENTO';
+          const cLabel = (state.coachSession && (state.coachSession.nombre || state.coachSession.username)) || 'Coach';
+          subtitle.textContent = `Sesión activa: ${cLabel} (@${getCurrentCoachUsername()})`;
           subtitle.classList.add('hidden', 'sm:block');
         }
       }
 
       if (sheetPill) {
-        if (isAthleteContext) {
+        if (isAthleteContext || (!state.isolatedAthleteMode && !loggedIn)) {
           sheetPill.classList.add('hidden');
           sheetPill.classList.remove('md:flex');
         } else {
@@ -4611,6 +5051,12 @@ function jsonResponse(obj) {
     }
 
     function switchMode(mode) {
+      if (!state.isolatedAthleteMode && !isCoachLoggedIn()) {
+        applyIsolationChrome();
+        lucide.createIcons();
+        return;
+      }
+
       if (state.isolatedAthleteMode || mode === 'athlete') {
         state.mode = 'athlete';
       } else {
@@ -4646,6 +5092,393 @@ function jsonResponse(obj) {
         renderAthleteView();
       }
       lucide.createIcons();
+    }
+
+    // --- Multi-Coach Login, Persistent Session & Account Manager ---
+    function toggleLoginPasswordVisibility() {
+      const inp = document.getElementById('coach-login-password');
+      if (!inp) return;
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    async function submitCoachLogin() {
+      const userInp = document.getElementById('coach-login-username');
+      const pwdInp = document.getElementById('coach-login-password');
+      const errEl = document.getElementById('coach-login-error');
+      const btn = document.getElementById('btn-coach-login-submit');
+      const username = normalizeCoachUsername(userInp ? userInp.value : '');
+      const password = String(pwdInp ? pwdInp.value : '').trim();
+
+      const showErr = (msg) => {
+        if (errEl) {
+          errEl.textContent = msg;
+          errEl.classList.remove('hidden');
+        }
+      };
+      if (errEl) errEl.classList.add('hidden');
+
+      if (!username || !password) {
+        showErr('Ingresa tu nombre de usuario y clave.');
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Verificando...</span>`;
+        lucide.createIcons();
+      }
+
+      try {
+        let verifiedCoach = null;
+        let remoteCoaches = [];
+
+        if (state.webhookUrl) {
+          const res = await sendToGoogleSheetsWebhook({
+            tipoRegistro: 'LOGIN_COACH',
+            username,
+            password,
+            coachUser: username,
+            coachKey: password
+          }, { silent: true, queueOnFailure: false, isCoachAction: true });
+
+          if (res && res.ok && res.data && res.data.ok === true && res.data.coach) {
+            verifiedCoach = res.data.coach;
+            if (Array.isArray(res.data.coaches)) remoteCoaches = res.data.coaches;
+          } else if (res && res.data && res.data.ok === false) {
+            showErr(res.data.error || 'Usuario o clave incorrectos.');
+            return;
+          } else if (username === 'admin' && password === (state.coachKey || DEFAULT_COACH_KEY || '6647')) {
+            // Fallback seguro si Apps Script aún está en versión anterior a v2.7
+            verifiedCoach = { username: 'admin', nombre: 'Entrenador Principal', rol: 'admin', estado: 'activo' };
+            showToast('Sesión iniciada. Actualiza tu Apps Script a v2.7 para activar múltiples entrenadores en la nube.', 'warning');
+          } else {
+            showErr('Usuario o clave incorrectos (o falta actualizar Apps Script a v2.7).');
+            return;
+          }
+        } else {
+          // Modo local sin Webhook
+          const localMatch = (state.coaches || []).find(c => normalizeCoachUsername(c.username) === username && c.clave === password && c.estado !== 'inactivo');
+          if (localMatch) {
+            verifiedCoach = localMatch;
+          } else if (username === 'admin' && password === (state.coachKey || DEFAULT_COACH_KEY || '6647')) {
+            verifiedCoach = { username: 'admin', nombre: 'Entrenador Principal', rol: 'admin', estado: 'activo' };
+          } else {
+            showErr('Usuario o clave incorrectos.');
+            return;
+          }
+        }
+
+        // Establecer sesión persistente y aislar datos en memoria de otro entrenador previo
+        const prevUser = state.coachSession ? normalizeCoachUsername(state.coachSession.username) : '';
+        state.coachSession = {
+          username: normalizeCoachUsername(verifiedCoach.username || username),
+          nombre: verifiedCoach.nombre || username,
+          rol: verifiedCoach.rol === 'admin' ? 'admin' : 'coach',
+          password,
+          loggedInAt: new Date().toISOString()
+        };
+        state.coachKey = password;
+        if (remoteCoaches.length > 0) state.coaches = remoteCoaches;
+
+        if (prevUser && prevUser !== state.coachSession.username) {
+          state.athletes = [];
+          state.sessions = {};
+          state.history = [];
+          state.chats = {};
+          state.templates = [];
+          state.selectedCoachAthleteId = '';
+        }
+
+        if (pwdInp) pwdInp.value = '';
+        saveState(true);
+        switchMode('coach');
+        showToast(`¡Bienvenido, ${state.coachSession.nombre}!`, 'success');
+        if (state.webhookUrl) {
+          await syncAllCoachDataFromSheets(false);
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = `<i data-lucide="log-in" class="w-4 h-4"></i><span>Iniciar Sesión</span>`;
+          lucide.createIcons();
+        }
+      }
+    }
+
+    function logoutCoachSession(silent = false) {
+      closeManageCoachesModal();
+      state.coachSession = null;
+      state.athletes = [];
+      state.sessions = {};
+      state.history = [];
+      state.chats = {};
+      state.templates = [];
+      state.coaches = [];
+      state.selectedCoachAthleteId = '';
+      state.mode = 'coach';
+      saveState(true);
+      applyIsolationChrome();
+      const userInp = document.getElementById('coach-login-username');
+      const pwdInp = document.getElementById('coach-login-password');
+      const errEl = document.getElementById('coach-login-error');
+      if (userInp) userInp.value = '';
+      if (pwdInp) pwdInp.value = '';
+      if (errEl) errEl.classList.add('hidden');
+      lucide.createIcons();
+      if (!silent) showToast('Sesión cerrada correctamente.', 'info');
+    }
+
+    async function openManageCoachesModal() {
+      if (!isCoachLoggedIn()) return;
+      const modal = document.getElementById('modal-manage-coaches');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      renderManageCoachesModal();
+      lucide.createIcons();
+
+      if (state.coachSession.rol === 'admin' && state.webhookUrl) {
+        try {
+          const sep = state.webhookUrl.includes('?') ? '&' : '?';
+          const resp = await fetch(`${state.webhookUrl}${sep}action=get_coaches&${buildCoachAuthQueryParams()}&_ts=${Date.now()}`, { cache: 'no-store' });
+          const data = await resp.json();
+          if (data && data.ok && Array.isArray(data.coaches)) {
+            state.coaches = data.coaches;
+            saveState(false);
+            renderManageCoachesModal();
+            lucide.createIcons();
+          }
+        } catch (e) {}
+      }
+    }
+
+    function closeManageCoachesModal() {
+      const modal = document.getElementById('modal-manage-coaches');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function renderManageCoachesModal() {
+      if (!isCoachLoggedIn()) return;
+      const pill = document.getElementById('my-coach-username-pill');
+      const nameInp = document.getElementById('my-coach-name-input');
+      const pwdInp = document.getElementById('my-coach-pwd-input');
+      const adminSec = document.getElementById('admin-coaches-section');
+      const listBox = document.getElementById('coaches-list-container');
+
+      if (pill) pill.textContent = `@${state.coachSession.username} • ${state.coachSession.rol === 'admin' ? 'Admin' : 'Entrenador'}`;
+      if (nameInp) nameInp.value = state.coachSession.nombre || '';
+      if (pwdInp) pwdInp.value = '';
+
+      if (!adminSec) return;
+      if (state.coachSession.rol !== 'admin') {
+        adminSec.classList.add('hidden');
+        return;
+      }
+      adminSec.classList.remove('hidden');
+
+      const coaches = Array.isArray(state.coaches) && state.coaches.length > 0
+        ? state.coaches
+        : [{ username: state.coachSession.username, nombre: state.coachSession.nombre, rol: state.coachSession.rol, estado: 'activo', athleteCount: getActiveAthletes().length }];
+
+      if (listBox) {
+        listBox.innerHTML = coaches.map(c => {
+          const isMe = normalizeCoachUsername(c.username) === getCurrentCoachUsername();
+          const isActive = c.estado !== 'inactivo';
+          return `
+            <div class="p-3 rounded-xl bg-[#181F1F]/90 border ${isMe ? 'border-[#4FBBBC]/70' : 'border-[#3A4747]'} flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-[#E2DAC2] flex flex-wrap items-center gap-1.5">
+                  <span>${escapeAttr(c.nombre || c.username)}</span>
+                  <span class="text-[10px] font-mono text-[#4FBBBC]">@${escapeAttr(c.username)}</span>
+                  ${c.rol === 'admin' ? '<span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#F39120]/20 border border-[#F39120]/50 text-[#F39120]">ADMIN</span>' : ''}
+                  ${!isActive ? '<span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#EC4624]/20 border border-[#EC4624]/50 text-[#EC4624]">INACTIVO</span>' : ''}
+                </p>
+                <p class="text-[10px] font-mono text-[#E2DAC2]/60 mt-0.5">${Number(c.athleteCount) || 0} deportista(s) asignados</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="promptResetCoachPassword('${escapeAttr(c.username)}')" class="px-2 py-1 rounded-lg bg-[#2A3434] hover:bg-[#323E3E] border border-[#3A4747] text-[10px] font-mono text-[#E2DAC2]" title="Cambiar clave">Clave</button>
+                ${!isMe ? `
+                  <button type="button" onclick="toggleCoachStatus('${escapeAttr(c.username)}', '${isActive ? 'inactivo' : 'activo'}')" class="px-2 py-1 rounded-lg bg-[#2A3434] hover:bg-[#F39120]/20 border border-[#3A4747] text-[10px] font-mono text-[#F39120]">${isActive ? 'Desactivar' : 'Activar'}</button>
+                  <button type="button" onclick="confirmDeleteCoach('${escapeAttr(c.username)}')" class="px-2 py-1 rounded-lg bg-[#EC4624]/15 hover:bg-[#EC4624] border border-[#EC4624]/55 text-[10px] font-mono text-[#EC4624] hover:text-[#E2DAC2]" title="Eliminar entrenador"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    async function saveOwnCoachProfile() {
+      if (!isCoachLoggedIn()) return;
+      const newName = (document.getElementById('my-coach-name-input')?.value || '').trim();
+      const newPwd = (document.getElementById('my-coach-pwd-input')?.value || '').trim();
+      if (!newName) {
+        showToast('Ingresa un nombre visible.', 'warning');
+        return;
+      }
+      if (newPwd && newPwd.length < 3) {
+        showToast('La nueva clave debe tener al menos 3 caracteres.', 'warning');
+        return;
+      }
+
+      if (state.webhookUrl) {
+        const res = await sendToGoogleSheetsWebhook({
+          tipoRegistro: 'GUARDAR_ENTRENADOR',
+          coach: {
+            username: state.coachSession.username,
+            nombre: newName,
+            ...(newPwd ? { clave: newPwd } : {}),
+            rol: state.coachSession.rol,
+            estado: 'activo'
+          }
+        }, { silent: true, queueOnFailure: false, isCoachAction: true });
+
+        if (!res || !res.ok || (res.data && res.data.ok === false)) {
+          showToast((res && res.error) || 'No se pudo actualizar tu cuenta. Verifica Apps Script v2.7.', 'error');
+          return;
+        }
+        if (res.data && Array.isArray(res.data.coaches)) state.coaches = res.data.coaches;
+      }
+
+      state.coachSession.nombre = newName;
+      if (newPwd) {
+        state.coachSession.password = newPwd;
+        state.coachKey = newPwd;
+      }
+      saveState(true);
+      applyIsolationChrome();
+      renderManageCoachesModal();
+      lucide.createIcons();
+      showToast('Cuenta actualizada correctamente.', 'success');
+    }
+
+    async function createNewCoachAccount() {
+      if (!isCoachLoggedIn() || state.coachSession.rol !== 'admin') return;
+      const uEl = document.getElementById('new-coach-username');
+      const nEl = document.getElementById('new-coach-name');
+      const pEl = document.getElementById('new-coach-password');
+      const rEl = document.getElementById('new-coach-role');
+
+      const username = normalizeCoachUsername(uEl ? uEl.value : '');
+      const nombre = (nEl ? nEl.value : '').trim();
+      const clave = (pEl ? pEl.value : '').trim();
+      const rol = (rEl && rEl.value === 'admin') ? 'admin' : 'coach';
+
+      if (username.length < 2) {
+        showToast('El usuario debe tener al menos 2 caracteres (letras, números, . _ -).', 'warning');
+        return;
+      }
+      if (!nombre) {
+        showToast('Ingresa el nombre visible del entrenador.', 'warning');
+        return;
+      }
+      if (clave.length < 3) {
+        showToast('La clave debe tener al menos 3 caracteres.', 'warning');
+        return;
+      }
+
+      if (state.webhookUrl) {
+        const res = await sendToGoogleSheetsWebhook({
+          tipoRegistro: 'GUARDAR_ENTRENADOR',
+          coach: { username, nombre, clave, rol, estado: 'activo' }
+        }, { silent: true, queueOnFailure: false, isCoachAction: true });
+
+        if (!res || !res.ok || (res.data && res.data.ok === false) || !(res.data && res.data.coach)) {
+          showToast((res && res.error) || 'No se pudo crear el entrenador. Actualiza tu Apps Script a v2.7.', 'error');
+          return;
+        }
+        if (Array.isArray(res.data.coaches)) state.coaches = res.data.coaches;
+      } else {
+        state.coaches = (state.coaches || []).filter(c => normalizeCoachUsername(c.username) !== username);
+        state.coaches.push({ username, nombre, clave, rol, estado: 'activo', athleteCount: 0 });
+      }
+
+      if (uEl) uEl.value = '';
+      if (nEl) nEl.value = '';
+      if (pEl) pEl.value = '';
+      saveState(false);
+      renderManageCoachesModal();
+      lucide.createIcons();
+      showToast(`Entrenador @${username} creado. Ya puede iniciar sesión con su clave.`, 'success');
+    }
+
+    async function promptResetCoachPassword(username) {
+      if (!isCoachLoggedIn() || state.coachSession.rol !== 'admin') return;
+      const newPwd = window.prompt(`Nueva clave para @${username} (mínimo 3 caracteres):`);
+      if (!newPwd || newPwd.trim().length < 3) return;
+      const target = (state.coaches || []).find(c => normalizeCoachUsername(c.username) === normalizeCoachUsername(username));
+      const res = await sendToGoogleSheetsWebhook({
+        tipoRegistro: 'GUARDAR_ENTRENADOR',
+        coach: {
+          username,
+          nombre: (target && target.nombre) || username,
+          clave: newPwd.trim(),
+          rol: (target && target.rol) || 'coach',
+          estado: (target && target.estado) || 'activo'
+        }
+      }, { silent: true, queueOnFailure: false, isCoachAction: true });
+
+      if (!res || !res.ok) {
+        showToast((res && res.error) || 'No se pudo cambiar la clave.', 'error');
+        return;
+      }
+      if (normalizeCoachUsername(username) === getCurrentCoachUsername()) {
+        state.coachSession.password = newPwd.trim();
+        state.coachKey = newPwd.trim();
+      }
+      if (res.data && Array.isArray(res.data.coaches)) state.coaches = res.data.coaches;
+      saveState(false);
+      renderManageCoachesModal();
+      lucide.createIcons();
+      showToast(`Clave actualizada para @${username}.`, 'success');
+    }
+
+    async function toggleCoachStatus(username, nextStatus) {
+      if (!isCoachLoggedIn() || state.coachSession.rol !== 'admin') return;
+      const target = (state.coaches || []).find(c => normalizeCoachUsername(c.username) === normalizeCoachUsername(username));
+      const res = await sendToGoogleSheetsWebhook({
+        tipoRegistro: 'GUARDAR_ENTRENADOR',
+        coach: {
+          username,
+          nombre: (target && target.nombre) || username,
+          rol: (target && target.rol) || 'coach',
+          estado: nextStatus
+        }
+      }, { silent: true, queueOnFailure: false, isCoachAction: true });
+
+      if (!res || !res.ok) {
+        showToast((res && res.error) || 'No se pudo actualizar el estado.', 'error');
+        return;
+      }
+      if (res.data && Array.isArray(res.data.coaches)) state.coaches = res.data.coaches;
+      saveState(false);
+      renderManageCoachesModal();
+      lucide.createIcons();
+      showToast(`Entrenador @${username} marcado como ${nextStatus}.`, 'info');
+    }
+
+    function confirmDeleteCoach(username) {
+      if (!isCoachLoggedIn() || state.coachSession.rol !== 'admin') return;
+      openConfirmModal({
+        title: `¿Eliminar cuenta @${username}?`,
+        message: 'Esta cuenta de entrenador perderá el acceso inmediatamente. Sus deportistas existentes permanecen resguardados en Google Sheets.',
+        confirmLabel: 'Sí, eliminar',
+        danger: true,
+        onConfirm: async () => {
+          const res = await sendToGoogleSheetsWebhook({
+            tipoRegistro: 'ELIMINAR_ENTRENADOR',
+            username
+          }, { silent: true, queueOnFailure: false, isCoachAction: true });
+          if (!res || !res.ok) {
+            showToast((res && res.error) || 'No se pudo eliminar el entrenador.', 'error');
+            return;
+          }
+          if (res.data && Array.isArray(res.data.coaches)) state.coaches = res.data.coaches;
+          saveState(false);
+          renderManageCoachesModal();
+          lucide.createIcons();
+          showToast(`Entrenador @${username} eliminado.`, 'info');
+        }
+      });
     }
 
     // -------------------------------------------------------------------------
@@ -4794,17 +5627,21 @@ function jsonResponse(obj) {
       const activeAthletes = getActiveAthletes();
       if (activeAthletes.length > 0 && !activeAthletes.some(a => a.id === state.selectedCoachAthleteId)) {
         state.selectedCoachAthleteId = activeAthletes[0].id;
+      } else if (activeAthletes.length === 0) {
+        state.selectedCoachAthleteId = '';
       }
 
       const select = document.getElementById('coach-athlete-select');
-      select.innerHTML = activeAthletes.map(a =>
-        `<option value="${escapeAttr(a.id)}" ${a.id === state.selectedCoachAthleteId ? 'selected' : ''}>${escapeAttr(a.nombre)} — ${escapeAttr(a.objetivo)}</option>`
-      ).join('');
+      select.innerHTML = activeAthletes.length > 0
+        ? activeAthletes.map(a =>
+            `<option value="${escapeAttr(a.id)}" ${a.id === state.selectedCoachAthleteId ? 'selected' : ''}>${escapeAttr(a.nombre)} — ${escapeAttr(a.objetivo)}</option>`
+          ).join('')
+        : `<option value="">Sin deportistas aún — crea el primero con "+ Nuevo"</option>`;
 
       const activeAth = activeAthletes.find(a => a.id === state.selectedCoachAthleteId) || activeAthletes[0];
       const linkInput = document.getElementById('coach-permanent-link-input');
-      if (linkInput && activeAth) {
-        linkInput.value = getPermanentAthleteLink(activeAth.id);
+      if (linkInput) {
+        linkInput.value = activeAth ? getPermanentAthleteLink(activeAth.id) : '';
       }
 
       document.getElementById('coach-date-picker').value = state.coachSelectedDate;
@@ -5510,8 +6347,7 @@ function jsonResponse(obj) {
       if (!ath || !state.webhookUrl) return;
       try {
         const sep = state.webhookUrl.includes('?') ? '&' : '?';
-        const key = (state.coachKey || DEFAULT_COACH_KEY || '').trim();
-        const url = `${state.webhookUrl}${sep}action=get_chat&deportista=${encodeURIComponent(ath.nombre || ath.id)}&coachKey=${encodeURIComponent(key)}&_ts=${Date.now()}`;
+        const url = `${state.webhookUrl}${sep}action=get_chat&deportista=${encodeURIComponent(ath.nombre || ath.id)}&${buildCoachAuthQueryParams()}&_ts=${Date.now()}`;
         const resp = await fetch(url, { method: 'GET', cache: 'no-store' });
         const data = await resp.json();
         if (data && data.ok && Array.isArray(data.messages)) {
@@ -7339,7 +8175,7 @@ function jsonResponse(obj) {
         const sep = state.webhookUrl.includes('?') ? '&' : '?';
         const authParam = state.isolatedAthleteMode
           ? `token=${encodeURIComponent(state.athleteAccessToken || '')}`
-          : `coachKey=${encodeURIComponent(state.coachKey || DEFAULT_COACH_KEY || '')}`;
+          : buildCoachAuthQueryParams();
         const url = `${state.webhookUrl}${sep}action=get_chat&deportista=${encodeURIComponent(ath.nombre || ath.id)}&${authParam}&_ts=${Date.now()}`;
         const resp = await fetch(url, { method: 'GET', cache: 'no-store' });
         const data = await resp.json();
@@ -7373,14 +8209,13 @@ function jsonResponse(obj) {
       friendSlugs.add(mySlug);
 
       const bySlug = new Map();
-      // Si el servidor ya nos devolvió el ranking compartido (incluye amigos en otros dispositivos), usarlo como base
+      // Incluir todos los participantes devueltos por el servidor en sharedRanking (amigos en otros dispositivos)
       if (Array.isArray(state.sharedRanking) && state.sharedRanking.length > 0) {
         state.sharedRanking.forEach(entry => {
           if (!entry || !entry.id) return;
           const eslug = slugify(entry.id);
-          if (friendSlugs.has(eslug)) {
-            bySlug.set(eslug, entry);
-          }
+          bySlug.set(eslug, entry);
+          if (eslug !== mySlug) friendSlugs.add(eslug);
         });
       }
 
@@ -7593,6 +8428,7 @@ function jsonResponse(obj) {
         return;
       }
 
+      let serverOutdated = false;
       if (state.webhookUrl) {
         const res = await sendToGoogleSheetsWebhook({
           tipoRegistro: 'ACTUALIZAR_AMIGOS_RACHA',
@@ -7602,13 +8438,49 @@ function jsonResponse(obj) {
           codeOrAlias: query
         }, { silent: true, queueOnFailure: false, isCoachAction: !state.isolatedAthleteMode });
 
-        if (res && res.ok && res.data) {
-          if (res.data.ok === false) {
-            showToast(res.data.error || 'No se encontró un deportista con ese código o alias.', 'warning');
-            return;
+        if (res && res.data && res.data.ok === false) {
+          showToast(res.data.error || res.error || 'No se encontró un deportista con ese código o alias.', 'warning');
+          return;
+        }
+
+        const hasValidServerPayload = Boolean(
+          res && res.ok && res.data && res.data.ok === true &&
+          (Array.isArray(res.data.sharedRanking) || Array.isArray(res.data.amigosRacha))
+        );
+
+        if (hasValidServerPayload) {
+          const addedId = (res.data.added && res.data.added.id) || '';
+          const nextFriends = Array.isArray(res.data.amigosRacha) ? [...res.data.amigosRacha] : (Array.isArray(ath.amigosRacha) ? [...ath.amigosRacha] : []);
+          if (addedId && !nextFriends.some(fid => slugify(fid) === slugify(addedId))) {
+            nextFriends.push(addedId);
           }
-          if (Array.isArray(res.data.amigosRacha)) ath.amigosRacha = res.data.amigosRacha;
-          if (Array.isArray(res.data.sharedRanking)) state.sharedRanking = res.data.sharedRanking;
+          ath.amigosRacha = nextFriends;
+
+          if (Array.isArray(res.data.sharedRanking) && res.data.sharedRanking.length > 0) {
+            state.sharedRanking = res.data.sharedRanking;
+          } else if (res.data.added && res.data.added.id) {
+            const existingRank = Array.isArray(state.sharedRanking) ? [...state.sharedRanking] : [];
+            if (!existingRank.some(e => slugify(e.id) === slugify(res.data.added.id))) {
+              existingRank.push({
+                id: res.data.added.id,
+                alias: res.data.added.alias || res.data.added.id,
+                nombre: res.data.added.nombre || res.data.added.alias || res.data.added.id,
+                metaSemanal: 4,
+                weekCompleted: 0,
+                weekPct: 0,
+                weekScore: 0,
+                totalCompleted: 0,
+                totalAssigned: 0,
+                histPct: 0,
+                histScore: 0,
+                streakTotalDays: 0,
+                streakTrainedDays: 0,
+                completedToday: false
+              });
+            }
+            state.sharedRanking = existingRank;
+          }
+
           input.value = '';
           saveState(true);
           renderAthleteSharedRankingPanel();
@@ -7617,26 +8489,43 @@ function jsonResponse(obj) {
           showToast(`¡${addedName} agregado a tu racha compartida!`, 'success');
           return;
         }
+
+        if (res && res.ok && res.data && !Array.isArray(res.data.sharedRanking) && !Array.isArray(res.data.amigosRacha)) {
+          // Apps Script desplegado aún es versión anterior a v2.6/v2.7
+          serverOutdated = true;
+        }
       }
 
-      // Fallback local / sin conexión
+      // Fallback local / sin conexión (o en vista previa multi-atleta del mismo navegador)
       const qUpper = query.toUpperCase();
       const qClean = query.replace(/^@+/, '').toLowerCase();
       const qSlug = slugify(qClean);
       const target = state.athletes.find(c => {
         if (c.estado === 'archivado' || slugify(c.id) === slugify(ath.id)) return false;
+        const detCode = generateStreakCode(c.id || c.nombre).toUpperCase();
         return String(c.codigoRacha || '').toUpperCase() === qUpper ||
+          detCode === qUpper ||
           String(c.alias || '').toLowerCase() === qClean ||
           slugify(c.id) === qSlug;
       });
       if (!target) {
-        showToast('No encontramos ningún deportista con ese código o alias.', 'warning');
+        if (serverOutdated) {
+          showToast('Para vincular códigos entre dispositivos, actualiza tu Google Apps Script a la versión v2.7 (en Sheets Sync).', 'warning');
+        } else {
+          showToast('No encontramos ningún deportista con ese código o alias.', 'warning');
+        }
         return;
       }
       if (!Array.isArray(ath.amigosRacha)) ath.amigosRacha = [];
-      if (!ath.amigosRacha.includes(target.id)) ath.amigosRacha.push(target.id);
+      if (!ath.amigosRacha.some(fid => slugify(fid) === slugify(target.id))) ath.amigosRacha.push(target.id);
       if (!Array.isArray(target.amigosRacha)) target.amigosRacha = [];
-      if (!target.amigosRacha.includes(ath.id)) target.amigosRacha.push(ath.id);
+      if (!target.amigosRacha.some(fid => slugify(fid) === slugify(ath.id))) target.amigosRacha.push(ath.id);
+
+      const targetRankEntry = computeLocalWeightedRankingEntry(target);
+      const rankCopy = Array.isArray(state.sharedRanking) ? state.sharedRanking.filter(e => slugify(e.id) !== slugify(target.id)) : [];
+      rankCopy.push(targetRankEntry);
+      state.sharedRanking = rankCopy;
+
       input.value = '';
       saveState(true);
       renderAthleteSharedRankingPanel();
@@ -9285,6 +10174,7 @@ function jsonResponse(obj) {
         fechaEvaluacion: (document.getElementById('new-ath-eval-date')?.value || '').trim(),
         fechaProxEvaluacion: (document.getElementById('new-ath-next-eval-date')?.value || '').trim(),
         accessToken: generateAccessToken(10),
+        coachUsername: getCurrentCoachUsername(),
         estado: 'activo'
       };
 
@@ -9377,6 +10267,7 @@ function jsonResponse(obj) {
       ath.fechaEvaluacion = (document.getElementById('edit-ath-eval-date')?.value || '').trim();
       ath.fechaProxEvaluacion = (document.getElementById('edit-ath-next-eval-date')?.value || '').trim();
       if (!ath.codigoRacha) ath.codigoRacha = generateStreakCode(ath.id || ath.nombre);
+      if (!ath.coachUsername) ath.coachUsername = getCurrentCoachUsername();
 
       saveState(true);
       closeEditAthleteModal();
@@ -9761,6 +10652,7 @@ function jsonResponse(obj) {
       closeVideoModal();
       closeNewAthleteModal();
       closeEditAthleteModal();
+      closeManageCoachesModal();
       closeSheetModal();
       closeHistoryModal();
       closeDuplicateModal();
@@ -9777,13 +10669,20 @@ function jsonResponse(obj) {
       populateCatalogFilters();
       renderCatalog();
 
-      if (state.isolatedAthleteMode || state.mode === 'athlete') {
+      if (state.isolatedAthleteMode) {
         switchMode('athlete');
-      } else {
-        switchMode('coach');
-        if (state.webhookUrl) {
-          syncAllCoachDataFromSheets(false);
+      } else if (isCoachLoggedIn()) {
+        if (state.mode === 'athlete') {
+          switchMode('athlete');
+        } else {
+          switchMode('coach');
+          if (state.webhookUrl) {
+            syncAllCoachDataFromSheets(false);
+          }
         }
+      } else {
+        // Mostrar pantalla de inicio de sesión para entrenadores
+        applyIsolationChrome();
       }
 
       lucide.createIcons();
