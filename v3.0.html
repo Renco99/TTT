@@ -269,6 +269,9 @@
     <!-- ===================================================================== -->
     <section id="view-coach" class="space-y-6">
 
+      <!-- BIRTHDAY REMINDERS BANNER (DAY BEFORE & BIRTHDAY — COACH ONLY) -->
+      <div id="coach-birthday-alerts" class="hidden space-y-2"></div>
+
       <!-- UNIFIED TOP BAR: ATHLETE SELECTOR, PROTECTED LINK, DATE & COLLAPSIBLE INFO -->
       <div class="sec-profile border rounded-2xl p-4 sm:p-5 space-y-3">
         <!-- Row 1: Athlete Selector + Sync + Date + Profile Actions -->
@@ -350,6 +353,51 @@
         <div id="sec-body-coach-live-athletes" class="hidden mt-3 pt-3 border-t border-[#3A4747]/70 space-y-2.5">
           <div id="coach-live-athletes-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
             <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- COACH DIRECT CHAT & COACH RANKING (2-COLUMN COLLAPSIBLE CARDS) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- COACH DIRECT CHAT CARD (COLLAPSED BY DEFAULT) -->
+        <div class="sec-sessions border rounded-2xl p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none" onclick="toggleCollapsibleSection('coach-chat')">
+            <div class="flex items-center gap-2 min-w-0">
+              <i data-lucide="messages-square" class="w-4 h-4 text-[#4FBBBC] shrink-0"></i>
+              <h2 class="text-xs font-mono uppercase tracking-wider text-[#E2DAC2]/90 font-semibold truncate">Chat Directo con Deportistas</h2>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="coach-chat-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#181F1F] border border-[#3A4747] text-[#E2DAC2]/75">0 msgs</span>
+              <span class="p-1.5 rounded-lg bg-[#2A3434] text-[#E2DAC2]/65">
+                <i id="sec-chev-coach-chat" data-lucide="chevron-down" class="w-4 h-4 transition-transform"></i>
+              </span>
+            </div>
+          </div>
+          <div id="sec-body-coach-chat" class="hidden mt-3 pt-3 border-t border-[#3A4747]/70 space-y-3">
+            <div id="coach-chat-panel-content" class="space-y-3">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- COACH RANKING CARD: ALL COACHED ATHLETES (COLLAPSED BY DEFAULT) -->
+        <div class="sec-streak border rounded-2xl p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none" onclick="toggleCollapsibleSection('coach-ranking')">
+            <div class="flex items-center gap-2 min-w-0">
+              <i data-lucide="trophy" class="w-4 h-4 text-[#F39120] shrink-0"></i>
+              <h2 class="text-xs font-mono uppercase tracking-wider text-[#E2DAC2]/90 font-semibold truncate">Ranking de Mis Entrenados</h2>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="coach-ranking-leader-pill" class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#F39120]/15 border border-[#F39120]/50 text-[#F39120]">Semanal / Histórico</span>
+              <span class="p-1.5 rounded-lg bg-[#2A3434] text-[#E2DAC2]/65">
+                <i id="sec-chev-coach-ranking" data-lucide="chevron-down" class="w-4 h-4 transition-transform"></i>
+              </span>
+            </div>
+          </div>
+          <div id="sec-body-coach-ranking" class="hidden mt-3 pt-3 border-t border-[#3A4747]/70 space-y-3">
+            <div id="coach-ranking-panel-content" class="space-y-3">
+              <!-- Populated dynamically -->
+            </div>
           </div>
         </div>
       </div>
@@ -707,6 +755,51 @@
           </div>
         </div>
 
+        <!-- ATHLETE DIRECT CHAT & SHARED STREAKS / RANKING (2-COLUMN COLLAPSIBLE CARDS) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- DIRECT CHAT WITH COACH (COLLAPSED BY DEFAULT) -->
+          <div class="sec-dossier border rounded-2xl p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none" onclick="toggleCollapsibleSection('athlete-chat')">
+              <h3 class="text-xs font-mono uppercase tracking-wider text-[#E2DAC2]/90 font-semibold flex items-center gap-2">
+                <i data-lucide="messages-square" class="w-4 h-4 text-[#4FBBBC]"></i>
+                <span>Chat con tu Entrenador</span>
+              </h3>
+              <div class="flex items-center gap-2">
+                <span id="athlete-chat-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#181F1F] border border-[#3A4747] text-[#E2DAC2]/70">Sin mensajes</span>
+                <span class="p-1 rounded-lg bg-[#2A3434] text-[#E2DAC2]/65">
+                  <i id="sec-chev-athlete-chat" data-lucide="chevron-down" class="w-4 h-4 transition-transform"></i>
+                </span>
+              </div>
+            </div>
+            <div id="sec-body-athlete-chat" class="hidden mt-3 pt-3 border-t border-[#3A4747]/70 space-y-3">
+              <div id="athlete-chat-panel-content" class="space-y-3">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- SHARED STREAKS & WEIGHTED RANKING (COLLAPSED BY DEFAULT) -->
+          <div class="sec-streak border rounded-2xl p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none" onclick="toggleCollapsibleSection('athlete-shared-ranking')">
+              <h3 class="text-xs font-mono uppercase tracking-wider text-[#E2DAC2]/90 font-semibold flex items-center gap-2">
+                <i data-lucide="users" class="w-4 h-4 text-[#F39120]"></i>
+                <span>Rachas Compartidas y Ranking</span>
+              </h3>
+              <div class="flex items-center gap-2">
+                <span id="athlete-shared-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#F39120]/15 border border-[#F39120]/50 text-[#F39120]">Código y Ranking</span>
+                <span class="p-1 rounded-lg bg-[#2A3434] text-[#E2DAC2]/65">
+                  <i id="sec-chev-athlete-shared-ranking" data-lucide="chevron-down" class="w-4 h-4 transition-transform"></i>
+                </span>
+              </div>
+            </div>
+            <div id="sec-body-athlete-shared-ranking" class="hidden mt-3 pt-3 border-t border-[#3A4747]/70 space-y-3">
+              <div id="athlete-shared-ranking-content" class="space-y-3">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- ACTIVE WORKOUT SESSION CONTAINER -->
         <div id="athlete-workout-workspace" class="space-y-4">
           <!-- Populated dynamically -->
@@ -782,7 +875,7 @@
   <!-- MODAL 2: ADD NEW ATHLETE                                                -->
   <!-- ======================================================================= -->
   <div id="modal-new-athlete" onclick="handleModalBackdropClick(event, closeNewAthleteModal)" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#222A2A] border border-[#3A4747] rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div class="bg-[#222A2A] border border-[#3A4747] rounded-2xl max-w-xl w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-[#3A4747] pb-3">
         <h3 class="text-sm font-bold text-[#E2DAC2] flex items-center gap-2">
           <i data-lucide="user-plus" class="w-4 h-4 text-[#4FBBBC]"></i> Nuevo Perfil de Deportista y Objetivos
@@ -798,7 +891,7 @@
             <input type="text" id="new-ath-name" placeholder="Ej. Camila Rojas" class="w-full bg-[#2A3434] border border-[#3A4747] rounded-xl px-3 py-2 text-[#E2DAC2] outline-none focus:border-[#4FBBBC]" />
           </div>
           <div>
-            <label class="block text-[#E2DAC2]/65 font-mono mb-1">Alias / Correo o Disciplina</label>
+            <label class="block text-[#E2DAC2]/65 font-mono mb-1">Disciplina / Enfoque</label>
             <input type="text" id="new-ath-discipline" placeholder="Ej. Trail Running / Hyrox" class="w-full bg-[#2A3434] border border-[#3A4747] rounded-xl px-3 py-2 text-[#E2DAC2] outline-none focus:border-[#4FBBBC]" />
           </div>
         </div>
@@ -808,13 +901,31 @@
             <input type="text" id="new-ath-goal" placeholder="Ej. Recomposición / Sub-45 10K / Fuerza" class="w-full bg-[#2A3434] border border-[#3A4747] rounded-xl px-3 py-2 text-[#E2DAC2] outline-none focus:border-[#4FBBBC]" />
           </div>
           <div>
-            <label class="block text-[#E2DAC2]/65 font-mono mb-1">Meta Semanal (Sesiones)</label>
+            <label class="block text-[#E2DAC2]/65 font-mono mb-1">Días/Semana (Meta)</label>
             <input type="number" id="new-ath-weekly-target" min="1" max="14" value="4" class="w-full bg-[#2A3434] border border-[#3A4747] rounded-xl px-3 py-2 font-mono text-[#E2DAC2] outline-none focus:border-[#4FBBBC]" />
           </div>
         </div>
         <div>
-          <label class="block text-[#E2DAC2]/65 font-mono mb-1">Objetivos Secundarios / Hitos</label>
-          <input type="text" id="new-ath-secondary-goals" placeholder="Ej. Mejorar dominadas estrictas, estabilidad de core" class="w-full bg-[#2A3434] border border-[#3A4747] rounded-xl px-3 py-2 text-[#E2DAC2] outline-none focus:border-[#4FBBBC]" />
+          <label class="block text-[#E2DAC2]/65 font-mono mb-1">Días Fijos de Entrenamiento (Opcional)</label>
+          <div id="new-ath-fixed-days" class="flex flex-wrap gap-1.5">
+            <button type="button" data-day="Lun" onclick="toggleFixedDayChip('new', 'Lun')" class="px-2.5 py-1 rounded-lg bg-[#2A3434] border border-[#3A4747] text-[11px] font-mono text-[#E2DAC2]/75 transition-colors">Lun</button>
+            <button type="button" data-day="Mar" onclick="toggleFixedDayChip('new', 'Mar')" class="px-2.5 py-1 rounded-lg bg-[#2A3434] border border-[#3A4747] text-[11px] font-mono text-[#E2DAC2]/75 transition-colors">Mar</button>
+            <button type="button" data-day="Mié" onclick="toggleFixedDayChip('new', 'Mié')" class="px-2.5 py-1 rounded-lg bg-[#2A3434] border border-[#3A4747] text-[11px] font-mono text-[#E2DAC2]/75 transition-colors">Mié</button>
+            <button type="button" data-day="Jue" onclick="toggleFixedDayChip('new', 'Jue')" class="px-2.5 py-1 rounded-lg bg-[#2A3434] border border-[#3A4747] text-[11px] font-mono text-[#E2DAC2]/75 transition-colors">Jue</button>
+            <button type="button" data-day="Vie" onclick="toggleFixedDayChip('new', 'Vie')" class="px-2.5 py-1 rounded-lg bg-[#2A3434] border border-[#3A4747] text-[11px] font-mono text-[#E2DAC2]/75 transition-colors">Vie</button>
+            <button type="button" data-day="Sáb" onclick="toggleFixedDayChip('new', 'Sáb')" class="px-2.5 py-1 rounded-lg bg-[#2A3434] border border-[#3A4747] text-[11px] font-mono text-[#E2DAC2]/75 transition-colors">Sáb</button>
+            <button type="button" data-day="Dom" onclick="toggleFixedDayChip('new', 'Dom')" class="px-2.5 py-1 rounded-lg bg-[#2A3434] border border-[#3A4747] text-[11px] font-mono text-[#E2DAC2]/75 transition-colors">Dom</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[#E2DAC2]/65 font-mono mb-1">Objetivos Secundarios / Hitos</label>
+            <input type="text" id="new-ath-secondary-goals" placeholder="Ej. Mejorar dominadas, estabilidad de core" class="w-full bg-[#2A3434] border border-[#3A4747] rounded-xl px-3 py-2 text-[#E2DAC2] outline-none focus:border-[#4FBBBC]" />
+          </div>
+          <div>
+            <label class="block text-[#E2DAC2]/65 font-mono mb-1">Alias Único (Racha / Ranking)</label>
+            <input type="text" id="new-ath-alias" placeholder="Ej. cami_rojas (opcional)" class="w-full bg-[#2A3434] border border-[#3A4747] rounded-xl px-3 py-2 font-mono text-[#E2DAC2] outline-none focus:border-[#4FBBBC]" />
+          </div>
         </div>
         <div>
           <label class="block text-[#E2DAC2]/65 font-mono mb-1">Equipamiento Disponible</label>
@@ -823,6 +934,50 @@
         <div>
           <label class="block text-[#E2DAC2]/65 font-mono mb-1">Consideraciones / Lesiones / Notas</label>
           <input type="text" id="new-ath-notes" placeholder="Ej. Sin molestias / Cuidar zona lumbar" class="w-full bg-[#2A3434] border border-[#3A4747] rounded-xl px-3 py-2 text-[#E2DAC2] outline-none focus:border-[#4FBBBC]" />
+        </div>
+
+        <!-- SOLO ENTRENADOR: DATOS CLÍNICOS, ANTROPOMETRÍA Y EVALUACIÓN -->
+        <div class="pt-3 border-t border-[#3A4747]/80 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-mono uppercase tracking-wider text-[#F39120] font-bold flex items-center gap-1.5">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Ficha Privada (Solo Entrenador — Opcional)
+            </span>
+            <span id="new-ath-age-preview" class="text-[10px] font-mono text-[#4FBBBC]"></span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[#E2DAC2]/60 font-mono text-[10px] mb-1">Fecha de Nacimiento</label>
+              <input type="date" id="new-ath-birthdate" onchange="updateModalAgePreview('new')" class="w-full bg-[#181F1F] border border-[#3A4747] rounded-xl px-2.5 py-1.5 font-mono text-[#E2DAC2] outline-none focus:border-[#4FBBBC]" />
+            </div>
+            <div>
+              <label class="block text-[#E2DAC2]/60 font-mono text-[10px] mb-1">Peso</label>
+              <input type="text" id="new-ath-weight" placeholder="Ej. 72 kg" class="w-full bg-[#181F1F] border border-[#3A4747] rounded-xl px-2.5 py-1.5 font-mono text-[#E2DAC2] outline-none focus:border-[#4FBBBC]" />
+            </div>
+            <div>
+              <label class="block text-[#E2DAC2]/60 font-mono text-[10px] mb-1">Estatura</label>
+              <input type="text" id="new-ath-height" placeholder="Ej. 176 cm" class="w-full bg-[#181F1F] border border-[#3A4747] rounded-xl px-2.5 py-1.5 font-mono text-[#E2DAC2] outline-none focus:border-[#4FBBBC]" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[#E2DAC2]/60 font-mono text-[10px] mb-1">Enfermedades / Patologías</label>
+              <input type="text" id="new-ath-illnesses" placeholder="Ej. Asma leve, hipertensión..." class="w-full bg-[#181F1F] border border-[#3A4747] rounded-xl px-2.5 py-1.5 text-[#E2DAC2] outline-none focus:border-[#4FBBBC]" />
+            </div>
+            <div>
+              <label class="block text-[#E2DAC2]/60 font-mono text-[10px] mb-1">Medicamentos</label>
+              <input type="text" id="new-ath-meds" placeholder="Ej. Ninguno / Eutirox 50mcg..." class="w-full bg-[#181F1F] border border-[#3A4747] rounded-xl px-2.5 py-1.5 text-[#E2DAC2] outline-none focus:border-[#4FBBBC]" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[#E2DAC2]/60 font-mono text-[10px] mb-1">Fecha de Evaluación</label>
+              <input type="date" id="new-ath-eval-date" class="w-full bg-[#181F1F] border border-[#3A4747] rounded-xl px-2.5 py-1.5 font-mono text-[#E2DAC2] outline-none focus:border-[#4FBBBC]" />
+            </div>
+            <div>
+              <label class="block text-[#E2DAC2]/60 font-mono text-[10px] mb-1">Siguiente Evaluación de Objetivos</label>
+              <input type="date" id="new-ath-next-eval-date" class="w-full bg-[#181F1F] border border-[#3A4747] rounded-xl px-2.5 py-1.5 font-mono text-[#E2DAC2] outline-none focus:border-[#4FBBBC]" />
+            </div>
+          </div>
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-2">
@@ -836,7 +991,7 @@
   <!-- MODAL 2B: EDIT EXISTING ATHLETE DATA & GOALS                            -->
   <!-- ======================================================================= -->
   <div id="modal-edit-athlete" onclick="handleModalBackdropClick(event, closeEditAthleteModal)" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#222A2A] border border-[#3A4747] rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div class="bg-[#222A2A] border border-[#3A4747] rounded-2xl max-w-xl w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-[#3A4747] pb-3">
         <h3 class="text-sm font-bold text-[#E2DAC2] flex items-center gap-2">
           <i data-lucide="user-cog" class="w-4 h-4 text-[#4FBBBC]"></i> Modificar Datos y Objetivos del Deportista
@@ -862,13 +1017,31 @@
             <input type="text" id="edit-ath-goal" class="w-full bg-[#2A3434] border border-[#3A4747] rounded-xl px-3 py-2 text-[#E2DAC2] outline-none focus:border-[#4FBBBC]" />
           </div>
           <div>
-            <label class="block text-[#E2DAC2]/65 font-mono mb-1">Meta Semanal</label>
+            <label class="block text-[#E2DAC2]/65 font-mono mb-1">Días/Semana (Meta)</label>
             <input type="number" id="edit-ath-weekly-target" min="1" max="14" class="w-full bg-[#2A3434] border border-[#3A4747] rounded-xl px-3 py-2 font-mono text-[#E2DAC2] outline-none focus:border-[#4FBBBC]" />
           </div>
         </div>
         <div>
-          <label class="block text-[#E2DAC2]/65 font-mono mb-1">Objetivos Secundarios / Hitos</label>
-          <input type="text" id="edit-ath-secondary-goals" class="w-full bg-[#2A3434] border border-[#3A4747] rounded-xl px-3 py-2 text-[#E2DAC2] outline-none focus:border-[#4FBBBC]" />
+          <label class="block text-[#E2DAC2]/65 font-mono mb-1">Días Fijos de Entrenamiento (Opcional)</label>
+          <div id="edit-ath-fixed-days" class="flex flex-wrap gap-1.5">
+            <button type="button" data-day="Lun" onclick="toggleFixedDayChip('edit', 'Lun')" class="px-2.5 py-1 rounded-lg bg-[#2A3434] border border-[#3A4747] text-[11px] font-mono text-[#E2DAC2]/75 transition-colors">Lun</button>
+            <button type="button" data-day="Mar" onclick="toggleFixedDayChip('edit', 'Mar')" class="px-2.5 py-1 rounded-lg bg-[#2A3434] border border-[#3A4747] text-[11px] font-mono text-[#E2DAC2]/75 transition-colors">Mar</button>
+            <button type="button" data-day="Mié" onclick="toggleFixedDayChip('edit', 'Mié')" class="px-2.5 py-1 rounded-lg bg-[#2A3434] border border-[#3A4747] text-[11px] font-mono text-[#E2DAC2]/75 transition-colors">Mié</button>
+            <button type="button" data-day="Jue" onclick="toggleFixedDayChip('edit', 'Jue')" class="px-2.5 py-1 rounded-lg bg-[#2A3434] border border-[#3A4747] text-[11px] font-mono text-[#E2DAC2]/75 transition-colors">Jue</button>
+            <button type="button" data-day="Vie" onclick="toggleFixedDayChip('edit', 'Vie')" class="px-2.5 py-1 rounded-lg bg-[#2A3434] border border-[#3A4747] text-[11px] font-mono text-[#E2DAC2]/75 transition-colors">Vie</button>
+            <button type="button" data-day="Sáb" onclick="toggleFixedDayChip('edit', 'Sáb')" class="px-2.5 py-1 rounded-lg bg-[#2A3434] border border-[#3A4747] text-[11px] font-mono text-[#E2DAC2]/75 transition-colors">Sáb</button>
+            <button type="button" data-day="Dom" onclick="toggleFixedDayChip('edit', 'Dom')" class="px-2.5 py-1 rounded-lg bg-[#2A3434] border border-[#3A4747] text-[11px] font-mono text-[#E2DAC2]/75 transition-colors">Dom</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[#E2DAC2]/65 font-mono mb-1">Objetivos Secundarios / Hitos</label>
+            <input type="text" id="edit-ath-secondary-goals" class="w-full bg-[#2A3434] border border-[#3A4747] rounded-xl px-3 py-2 text-[#E2DAC2] outline-none focus:border-[#4FBBBC]" />
+          </div>
+          <div>
+            <label class="block text-[#E2DAC2]/65 font-mono mb-1">Alias Único (Racha / Ranking)</label>
+            <input type="text" id="edit-ath-alias" class="w-full bg-[#2A3434] border border-[#3A4747] rounded-xl px-3 py-2 font-mono text-[#E2DAC2] outline-none focus:border-[#4FBBBC]" />
+          </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -883,6 +1056,50 @@
         <div>
           <label class="block text-[#E2DAC2]/65 font-mono mb-1">Consideraciones / Lesiones / Notas</label>
           <input type="text" id="edit-ath-notes" class="w-full bg-[#2A3434] border border-[#3A4747] rounded-xl px-3 py-2 text-[#E2DAC2] outline-none focus:border-[#4FBBBC]" />
+        </div>
+
+        <!-- SOLO ENTRENADOR: DATOS CLÍNICOS, ANTROPOMETRÍA Y EVALUACIÓN -->
+        <div class="pt-3 border-t border-[#3A4747]/80 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-mono uppercase tracking-wider text-[#F39120] font-bold flex items-center gap-1.5">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Ficha Privada (Solo Entrenador — Opcional)
+            </span>
+            <span id="edit-ath-age-preview" class="text-[10px] font-mono text-[#4FBBBC]"></span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[#E2DAC2]/60 font-mono text-[10px] mb-1">Fecha de Nacimiento</label>
+              <input type="date" id="edit-ath-birthdate" onchange="updateModalAgePreview('edit')" class="w-full bg-[#181F1F] border border-[#3A4747] rounded-xl px-2.5 py-1.5 font-mono text-[#E2DAC2] outline-none focus:border-[#4FBBBC]" />
+            </div>
+            <div>
+              <label class="block text-[#E2DAC2]/60 font-mono text-[10px] mb-1">Peso</label>
+              <input type="text" id="edit-ath-weight" placeholder="Ej. 72 kg" class="w-full bg-[#181F1F] border border-[#3A4747] rounded-xl px-2.5 py-1.5 font-mono text-[#E2DAC2] outline-none focus:border-[#4FBBBC]" />
+            </div>
+            <div>
+              <label class="block text-[#E2DAC2]/60 font-mono text-[10px] mb-1">Estatura</label>
+              <input type="text" id="edit-ath-height" placeholder="Ej. 176 cm" class="w-full bg-[#181F1F] border border-[#3A4747] rounded-xl px-2.5 py-1.5 font-mono text-[#E2DAC2] outline-none focus:border-[#4FBBBC]" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[#E2DAC2]/60 font-mono text-[10px] mb-1">Enfermedades / Patologías</label>
+              <input type="text" id="edit-ath-illnesses" placeholder="Ej. Asma leve, hipertensión..." class="w-full bg-[#181F1F] border border-[#3A4747] rounded-xl px-2.5 py-1.5 text-[#E2DAC2] outline-none focus:border-[#4FBBBC]" />
+            </div>
+            <div>
+              <label class="block text-[#E2DAC2]/60 font-mono text-[10px] mb-1">Medicamentos</label>
+              <input type="text" id="edit-ath-meds" placeholder="Ej. Ninguno / Eutirox 50mcg..." class="w-full bg-[#181F1F] border border-[#3A4747] rounded-xl px-2.5 py-1.5 text-[#E2DAC2] outline-none focus:border-[#4FBBBC]" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[#E2DAC2]/60 font-mono text-[10px] mb-1">Fecha de Evaluación</label>
+              <input type="date" id="edit-ath-eval-date" class="w-full bg-[#181F1F] border border-[#3A4747] rounded-xl px-2.5 py-1.5 font-mono text-[#E2DAC2] outline-none focus:border-[#4FBBBC]" />
+            </div>
+            <div>
+              <label class="block text-[#E2DAC2]/60 font-mono text-[10px] mb-1">Siguiente Evaluación de Objetivos</label>
+              <input type="date" id="edit-ath-next-eval-date" class="w-full bg-[#181F1F] border border-[#3A4747] rounded-xl px-2.5 py-1.5 font-mono text-[#E2DAC2] outline-none focus:border-[#4FBBBC]" />
+            </div>
+          </div>
         </div>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#3A4747]">
@@ -993,11 +1210,12 @@ function doGet(e) {
 
       return jsonResponse({
         ok: true,
-        version: "2.5",
+        version: "2.6",
         athletes: athletes,
         templates: templates,
         sesionesByAthlete: sesionesByAthlete,
-        historialByAthlete: historialByAthlete
+        historialByAthlete: historialByAthlete,
+        chatByAthlete: readAllChatsMap(ss)
       });
     }
 
@@ -1020,17 +1238,27 @@ function doGet(e) {
       return jsonResponse({ ok: true, deportista: deportista, historial: historial });
     }
 
+    if (action === "get_chat") {
+      var chatAthId = (authCheck.athlete &amp;&amp; authCheck.athlete.id) ? authCheck.athlete.id : normalizeSlug(deportista);
+      return jsonResponse({ ok: true, deportista: deportista, messages: readChatForAthlete(ss, chatAthId) });
+    }
+
     if (action === "get_athlete_bundle") {
       var athleteProfile = authCheck.athlete ? sanitizeAthleteForClient(authCheck.athlete) : null;
       var queryName = (athleteProfile &amp;&amp; athleteProfile.nombre) ? athleteProfile.nombre : deportista;
+      var athIdKey = (athleteProfile &amp;&amp; athleteProfile.id) ? athleteProfile.id : normalizeSlug(deportista);
       var planSesiones = readPlansForAthlete(ss, queryName);
       var histList = readHistoryForAthlete(ss, queryName);
+      var chatMessages = readChatForAthlete(ss, athIdKey);
+      var sharedRanking = buildSharedRankingForAthlete(ss, authCheck.athlete);
       return jsonResponse({
         ok: true,
         deportista: queryName,
         athlete: athleteProfile,
         sesiones: planSesiones,
-        historial: histList
+        historial: histList,
+        chatMessages: chatMessages,
+        sharedRanking: sharedRanking
       });
     }
 
@@ -1101,6 +1329,60 @@ function doPost(e) {
       var newVideoUrl = String(data.youtube || data.video || "").trim();
       var vidRes = updateExerciseVideoInCatalogSheet(ss, exNameToUpdate, newVideoUrl);
       return jsonResponse(vidRes);
+    }
+
+    if (tipoRegistro === "ENVIAR_CHAT") {
+      var chatSender = String(data.sender || "athlete").trim().toLowerCase();
+      var chatDep = String(data.deportista || data.athleteId || "").trim();
+      var chatMsg = String(data.message || data.mensaje || "").trim();
+      if (!chatMsg) return jsonResponse({ ok: false, error: "Mensaje vacío." });
+      if (chatSender === "coach") {
+        if (!isCoachAuthorized(data)) {
+          return jsonResponse({ ok: false, code: "UNAUTHORIZED_COACH", error: "Clave de entrenador inválida." });
+        }
+      } else {
+        var chatAuth = verifyAthleteAccess(ss, data, chatDep);
+        if (!chatAuth.allowed) {
+          return jsonResponse({ ok: false, code: "INVALID_TOKEN", error: chatAuth.error });
+        }
+      }
+      var chatTargetId = normalizeSlug(data.athleteId || chatDep);
+      var appended = appendChatMessage(ss, chatTargetId, chatDep || chatTargetId, chatSender, chatMsg);
+      return jsonResponse({ ok: true, message: appended, messages: readChatForAthlete(ss, chatTargetId) });
+    }
+
+    if (tipoRegistro === "ELIMINAR_CHAT") {
+      if (!isCoachAuthorized(data)) {
+        return jsonResponse({ ok: false, code: "UNAUTHORIZED_COACH", error: "Solo el entrenador puede eliminar la conversación." });
+      }
+      var delChatId = normalizeSlug(data.athleteId || data.deportista || "");
+      deleteChatForAthlete(ss, delChatId);
+      return jsonResponse({ ok: true, deleted: true, athleteId: delChatId });
+    }
+
+    if (tipoRegistro === "ACTUALIZAR_ALIAS") {
+      var aliasDep = String(data.deportista || data.athleteId || "").trim();
+      var aliasAuth = verifyAthleteAccess(ss, data, aliasDep);
+      if (!aliasAuth.allowed) {
+        return jsonResponse({ ok: false, code: "INVALID_TOKEN", error: aliasAuth.error });
+      }
+      var aliasRes = updateAthleteAliasInSheet(ss, (aliasAuth.athlete &amp;&amp; aliasAuth.athlete.id) || normalizeSlug(aliasDep), String(data.alias || ""));
+      return jsonResponse(aliasRes);
+    }
+
+    if (tipoRegistro === "ACTUALIZAR_AMIGOS_RACHA") {
+      var frDep = String(data.deportista || data.athleteId || "").trim();
+      var frAuth = verifyAthleteAccess(ss, data, frDep);
+      if (!frAuth.allowed) {
+        return jsonResponse({ ok: false, code: "INVALID_TOKEN", error: frAuth.error });
+      }
+      var frRes = updateAthleteFriendsInSheet(
+        ss,
+        (frAuth.athlete &amp;&amp; frAuth.athlete.id) || normalizeSlug(frDep),
+        String(data.op || "add").trim().toLowerCase(),
+        String(data.codeOrAlias || data.targetAthleteId || "").trim()
+      );
+      return jsonResponse(frRes);
     }
 
     if (tipoRegistro === "ESTADO_ENTRENAMIENTO") {
@@ -1229,7 +1511,10 @@ function sanitizeAthleteForClient(ath) {
     equipamiento: ath.equipamiento,
     lesiones: ath.lesiones,
     intensidad: ath.intensidad,
-    estado: ath.estado
+    estado: ath.estado,
+    alias: ath.alias || "",
+    codigoRacha: ath.codigoRacha || "",
+    amigosRacha: Array.isArray(ath.amigosRacha) ? ath.amigosRacha : []
   };
 }
 
@@ -1464,7 +1749,26 @@ function readHistoryForAthlete(ss, deportista) {
 }
 
 function getAthletesHeaders() {
-  return ["ID", "Nombre", "Disciplina", "Objetivo", "Objetivos_Secundarios", "Meta_Semanal", "Equipamiento", "Lesiones", "Intensidad", "Token_Acceso", "Estado", "UpdatedAt", "Live_Fecha", "Live_Estado", "Live_Detalle"];
+  return [
+    "ID", "Nombre", "Disciplina", "Objetivo", "Objetivos_Secundarios", "Meta_Semanal",
+    "Equipamiento", "Lesiones", "Intensidad", "Token_Acceso", "Estado", "UpdatedAt",
+    "Live_Fecha", "Live_Estado", "Live_Detalle",
+    "Perfil_Coach_JSON", "Alias_Racha", "Codigo_Racha", "Amigos_Racha"
+  ];
+}
+
+function generateServerStreakCode(seed) {
+  var s = normalizeSlug(seed || "kenai").replace(/-/g, "").toUpperCase();
+  var prefix = (s.slice(0, 3) || "KNA").padEnd(3, "X");
+  var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  var hash = 0;
+  var src = String(seed || "") + "-" + String(new Date().getTime());
+  for (var i = 0; i &lt; src.length; i++) hash = ((hash * 31) + src.charCodeAt(i)) &amp; 0x7fffffff;
+  var suffix = "";
+  for (var j = 0; j &lt; 4; j++) {
+    suffix += chars.charAt((hash + j * 13 + Math.floor(Math.random() * chars.length)) % chars.length);
+  }
+  return prefix + "-" + suffix;
 }
 
 function ensureAthletesHeaders(sh) {
@@ -1490,6 +1794,10 @@ function readAthletesFromSheet(ss) {
   var idxLiveFecha = findColIndex(hdrs, ["live_fecha"], -1);
   var idxLiveEstado = findColIndex(hdrs, ["live_estado"], -1);
   var idxLiveDetalle = findColIndex(hdrs, ["live_detalle"], -1);
+  var idxCoachJson = findColIndex(hdrs, ["perfil_coach_json"], -1);
+  var idxAlias = findColIndex(hdrs, ["alias_racha", "alias"], -1);
+  var idxCodigo = findColIndex(hdrs, ["codigo_racha", "codigo"], -1);
+  var idxAmigos = findColIndex(hdrs, ["amigos_racha", "amigos"], -1);
   var res = [];
   for (var i = 1; i &lt; data.length; i++) {
     var r = data[i];
@@ -1500,8 +1808,20 @@ function readAthletesFromSheet(ss) {
     if (idxLiveDetalle &gt;= 0 &amp;&amp; r[idxLiveDetalle]) {
       try { liveDetailObj = JSON.parse(String(r[idxLiveDetalle])); } catch (eLd) {}
     }
+    var coachExtra = {};
+    if (idxCoachJson &gt;= 0 &amp;&amp; r[idxCoachJson]) {
+      try { coachExtra = JSON.parse(String(r[idxCoachJson])) || {}; } catch (eCj) {}
+    }
+    var amigosArr = [];
+    if (idxAmigos &gt;= 0 &amp;&amp; r[idxAmigos]) {
+      try {
+        var parsedAm = JSON.parse(String(r[idxAmigos]));
+        if (Array.isArray(parsedAm)) amigosArr = parsedAm;
+      } catch (eAm) {}
+    }
+    var athId = id || normalizeSlug(nombre);
     res.push({
-      id: id || normalizeSlug(nombre),
+      id: athId,
       nombre: nombre || id,
       disciplina: String(r[findColIndex(hdrs, ["disciplina"], 2)] || "Entrenamiento Funcional").trim(),
       objetivo: String(r[findColIndex(hdrs, ["objetivo"], 3)] || "Acondicionamiento General").trim(),
@@ -1515,7 +1835,18 @@ function readAthletesFromSheet(ss) {
       updatedAt: String(r[findColIndex(hdrs, ["updatedat"], 11)] || ""),
       liveFecha: idxLiveFecha &gt;= 0 ? formatDateValue(r[idxLiveFecha], ss) : "",
       liveEstado: idxLiveEstado &gt;= 0 ? String(r[idxLiveEstado] || "").trim().toLowerCase() : "",
-      liveDetalle: liveDetailObj
+      liveDetalle: liveDetailObj,
+      enfermedades: String(coachExtra.enfermedades || "").trim(),
+      medicamentos: String(coachExtra.medicamentos || "").trim(),
+      peso: String(coachExtra.peso || "").trim(),
+      estatura: String(coachExtra.estatura || "").trim(),
+      fechaEvaluacion: String(coachExtra.fechaEvaluacion || "").trim(),
+      fechaProxEvaluacion: String(coachExtra.fechaProxEvaluacion || "").trim(),
+      fechaNacimiento: String(coachExtra.fechaNacimiento || "").trim(),
+      diasFijos: Array.isArray(coachExtra.diasFijos) ? coachExtra.diasFijos : [],
+      alias: (idxAlias &gt;= 0 &amp;&amp; String(r[idxAlias] || "").trim()) ? String(r[idxAlias]).trim() : athId,
+      codigoRacha: (idxCodigo &gt;= 0 &amp;&amp; String(r[idxCodigo] || "").trim()) ? String(r[idxCodigo]).trim().toUpperCase() : generateServerStreakCode(athId),
+      amigosRacha: amigosArr
     });
   }
   return res;
@@ -1533,6 +1864,9 @@ function upsertAthletesInSheet(ss, athletesList) {
     var a = athletesList[j];
     if (!a || !a.id) continue;
     var prev = map[a.id] || {};
+    var cleanAlias = String(a.alias !== undefined ? a.alias : (prev.alias || a.id)).trim().replace(/^@+/, "");
+    var cleanCode = String(a.codigoRacha || prev.codigoRacha || generateServerStreakCode(a.id)).trim().toUpperCase();
+    var cleanAmigos = Array.isArray(a.amigosRacha) ? a.amigosRacha : (Array.isArray(prev.amigosRacha) ? prev.amigosRacha : []);
     map[a.id] = {
       id: String(a.id).trim(),
       nombre: String(a.nombre || a.id).trim(),
@@ -1548,15 +1882,37 @@ function upsertAthletesInSheet(ss, athletesList) {
       updatedAt: new Date().toISOString(),
       liveFecha: a.liveFecha || prev.liveFecha || "",
       liveEstado: a.liveEstado || prev.liveEstado || "",
-      liveDetalle: a.liveDetalle || prev.liveDetalle || null
+      liveDetalle: a.liveDetalle || prev.liveDetalle || null,
+      enfermedades: a.enfermedades !== undefined ? String(a.enfermedades || "").trim() : (prev.enfermedades || ""),
+      medicamentos: a.medicamentos !== undefined ? String(a.medicamentos || "").trim() : (prev.medicamentos || ""),
+      peso: a.peso !== undefined ? String(a.peso || "").trim() : (prev.peso || ""),
+      estatura: a.estatura !== undefined ? String(a.estatura || "").trim() : (prev.estatura || ""),
+      fechaEvaluacion: a.fechaEvaluacion !== undefined ? String(a.fechaEvaluacion || "").trim() : (prev.fechaEvaluacion || ""),
+      fechaProxEvaluacion: a.fechaProxEvaluacion !== undefined ? String(a.fechaProxEvaluacion || "").trim() : (prev.fechaProxEvaluacion || ""),
+      fechaNacimiento: a.fechaNacimiento !== undefined ? String(a.fechaNacimiento || "").trim() : (prev.fechaNacimiento || ""),
+      diasFijos: Array.isArray(a.diasFijos) ? a.diasFijos : (Array.isArray(prev.diasFijos) ? prev.diasFijos : []),
+      alias: cleanAlias || String(a.id).trim(),
+      codigoRacha: cleanCode,
+      amigosRacha: cleanAmigos
     };
   }
   var rows = Object.keys(map).map(function(k) {
     var m = map[k];
+    var coachJson = JSON.stringify({
+      enfermedades: m.enfermedades || "",
+      medicamentos: m.medicamentos || "",
+      peso: m.peso || "",
+      estatura: m.estatura || "",
+      fechaEvaluacion: m.fechaEvaluacion || "",
+      fechaProxEvaluacion: m.fechaProxEvaluacion || "",
+      fechaNacimiento: m.fechaNacimiento || "",
+      diasFijos: Array.isArray(m.diasFijos) ? m.diasFijos : []
+    });
     return [
       m.id, m.nombre, m.disciplina, m.objetivo, m.objetivosSecundarios, m.metaSemanal,
       m.equipamiento, m.lesiones, m.intensidad, m.accessToken, m.estado, m.updatedAt,
-      m.liveFecha || "", m.liveEstado || "", m.liveDetalle ? JSON.stringify(m.liveDetalle) : ""
+      m.liveFecha || "", m.liveEstado || "", m.liveDetalle ? JSON.stringify(m.liveDetalle) : "",
+      coachJson, m.alias || m.id, m.codigoRacha || "", JSON.stringify(m.amigosRacha || [])
     ];
   });
   if (sh.getLastRow() &gt;= 2) sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).clearContent();
@@ -1591,6 +1947,284 @@ function updateAthleteLiveStatusInSheet(ss, athleteId, athleteName, liveFecha, l
       return;
     }
   }
+}
+
+function getChatHeaders() {
+  return ["ID", "Athlete_ID", "Deportista", "Remitente", "Mensaje", "Timestamp"];
+}
+
+function getOrCreateChatSheet(ss) {
+  var sh = ss.getSheetByName("Chat_Mensajes");
+  if (!sh) sh = ss.insertSheet("Chat_Mensajes");
+  if (sh.getLastRow() === 0) {
+    var h = getChatHeaders();
+    sh.appendRow(h);
+    formatHeaderRow(sh, h.length);
+  }
+  return sh;
+}
+
+function readChatForAthlete(ss, athleteId) {
+  var sh = ss.getSheetByName("Chat_Mensajes");
+  if (!sh || sh.getLastRow() &lt; 2) return [];
+  var targetSlug = normalizeSlug(athleteId);
+  var data = sh.getDataRange().getValues();
+  var res = [];
+  for (var i = 1; i &lt; data.length; i++) {
+    var row = data[i];
+    var rowAth = normalizeSlug(row[1] || row[2]);
+    if (rowAth !== targetSlug) continue;
+    var msg = String(row[4] || "").trim();
+    if (!msg) continue;
+    res.push({
+      id: String(row[0] || ("msg-" + i)),
+      athleteId: targetSlug,
+      sender: String(row[3] || "athlete").trim().toLowerCase(),
+      text: msg,
+      timestamp: formatTimestampValue(row[5], ss) || new Date().toISOString()
+    });
+  }
+  return res;
+}
+
+function readAllChatsMap(ss) {
+  var sh = ss.getSheetByName("Chat_Mensajes");
+  var map = {};
+  if (!sh || sh.getLastRow() &lt; 2) return map;
+  var data = sh.getDataRange().getValues();
+  for (var i = 1; i &lt; data.length; i++) {
+    var row = data[i];
+    var athId = normalizeSlug(row[1] || row[2]);
+    var msg = String(row[4] || "").trim();
+    if (!athId || !msg) continue;
+    if (!map[athId]) map[athId] = [];
+    map[athId].push({
+      id: String(row[0] || ("msg-" + i)),
+      athleteId: athId,
+      sender: String(row[3] || "athlete").trim().toLowerCase(),
+      text: msg,
+      timestamp: formatTimestampValue(row[5], ss) || new Date().toISOString()
+    });
+  }
+  return map;
+}
+
+function appendChatMessage(ss, athleteId, deportistaName, sender, messageText) {
+  var sh = getOrCreateChatSheet(ss);
+  var nowIso = new Date().toISOString();
+  var id = "msg-" + new Date().getTime() + "-" + Math.floor(Math.random() * 1000);
+  sh.appendRow([id, normalizeSlug(athleteId), String(deportistaName || athleteId).trim(), sender, messageText, nowIso]);
+  return { id: id, athleteId: normalizeSlug(athleteId), sender: sender, text: messageText, timestamp: nowIso };
+}
+
+function deleteChatForAthlete(ss, athleteId) {
+  var sh = ss.getSheetByName("Chat_Mensajes");
+  if (!sh || sh.getLastRow() &lt; 2) return;
+  var targetSlug = normalizeSlug(athleteId);
+  var data = sh.getDataRange().getValues();
+  var kept = [];
+  for (var i = 1; i &lt; data.length; i++) {
+    var rowAth = normalizeSlug(data[i][1] || data[i][2]);
+    if (rowAth !== targetSlug) kept.push(data[i]);
+  }
+  sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).clearContent();
+  if (kept.length &gt; 0) {
+    sh.getRange(2, 1, kept.length, kept[0].length).setValues(kept);
+  }
+}
+
+function updateAthleteAliasInSheet(ss, athleteId, rawAlias) {
+  var clean = String(rawAlias || "").trim().replace(/^@+/, "").replace(/[^a-zA-Z0-9._-]/g, "");
+  if (clean.length &lt; 2) {
+    return { ok: false, error: "El alias debe tener al menos 2 caracteres (letras, números, . o _)." };
+  }
+  var athletes = readAthletesFromSheet(ss);
+  var targetSlug = normalizeSlug(athleteId);
+  var cleanLower = clean.toLowerCase();
+  var currentAth = null;
+  for (var i = 0; i &lt; athletes.length; i++) {
+    if (normalizeSlug(athletes[i].id) === targetSlug) {
+      currentAth = athletes[i];
+    } else if (String(athletes[i].alias || "").trim().toLowerCase() === cleanLower) {
+      return { ok: false, error: "Ese alias ya está en uso por otro deportista. Elige uno distinto." };
+    }
+  }
+  if (!currentAth) return { ok: false, error: "Deportista no encontrado en Atletas." };
+  currentAth.alias = clean;
+  upsertAthletesInSheet(ss, [currentAth]);
+  return { ok: true, alias: clean, sharedRanking: buildSharedRankingForAthlete(ss, currentAth) };
+}
+
+function updateAthleteFriendsInSheet(ss, athleteId, op, codeOrAlias) {
+  var athletes = readAthletesFromSheet(ss);
+  var mySlug = normalizeSlug(athleteId);
+  var me = null;
+  for (var i = 0; i &lt; athletes.length; i++) {
+    if (normalizeSlug(athletes[i].id) === mySlug) { me = athletes[i]; break; }
+  }
+  if (!me) return { ok: false, error: "Tu perfil aún no está sincronizado en la pestaña Atletas." };
+
+  var myFriends = Array.isArray(me.amigosRacha) ? me.amigosRacha.slice() : [];
+  var query = String(codeOrAlias || "").trim();
+  var queryUpper = query.toUpperCase();
+  var queryClean = query.replace(/^@+/, "").toLowerCase();
+  var querySlug = normalizeSlug(queryClean);
+
+  if (op === "remove") {
+    var remSlug = normalizeSlug(query);
+    me.amigosRacha = myFriends.filter(function(fid) { return normalizeSlug(fid) !== remSlug; });
+    var toUpdate = [me];
+    for (var j = 0; j &lt; athletes.length; j++) {
+      if (normalizeSlug(athletes[j].id) === remSlug) {
+        athletes[j].amigosRacha = (athletes[j].amigosRacha || []).filter(function(fid) { return normalizeSlug(fid) !== mySlug; });
+        toUpdate.push(athletes[j]);
+        break;
+      }
+    }
+    upsertAthletesInSheet(ss, toUpdate);
+    return { ok: true, amigosRacha: me.amigosRacha, sharedRanking: buildSharedRankingForAthlete(ss, me) };
+  }
+
+  if (!query) return { ok: false, error: "Ingresa un código de racha o alias." };
+  var matches = [];
+  for (var k = 0; k &lt; athletes.length; k++) {
+    var cand = athletes[k];
+    if (cand.estado === "archivado" || normalizeSlug(cand.id) === mySlug) continue;
+    var cCode = String(cand.codigoRacha || "").trim().toUpperCase();
+    var cAlias = String(cand.alias || "").trim().toLowerCase();
+    var cId = normalizeSlug(cand.id);
+    if (cCode === queryUpper || cAlias === queryClean || cId === querySlug) {
+      matches.push(cand);
+    }
+  }
+  if (matches.length === 0) {
+    return { ok: false, error: "No encontramos ningún deportista con ese código o alias." };
+  }
+  var target = matches[0];
+  if (myFriends.indexOf(target.id) === -1) myFriends.push(target.id);
+  me.amigosRacha = myFriends;
+  var targetFriends = Array.isArray(target.amigosRacha) ? target.amigosRacha.slice() : [];
+  if (targetFriends.indexOf(me.id) === -1) targetFriends.push(me.id);
+  target.amigosRacha = targetFriends;
+
+  upsertAthletesInSheet(ss, [me, target]);
+  return {
+    ok: true,
+    added: { id: target.id, alias: target.alias || target.id, nombre: target.nombre },
+    amigosRacha: me.amigosRacha,
+    sharedRanking: buildSharedRankingForAthlete(ss, me)
+  };
+}
+
+function getMondayISOServer(dateISO) {
+  var p = String(dateISO || "").split("-");
+  if (p.length !== 3) return dateISO;
+  var dt = new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2])));
+  var day = dt.getUTCDay();
+  var diff = dt.getUTCDate() - day + (day === 0 ? -6 : 1);
+  dt.setUTCDate(diff);
+  return dt.toISOString().slice(0, 10);
+}
+
+function addDaysISOServer(dateISO, days) {
+  var p = String(dateISO || "").split("-");
+  var dt = new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + days));
+  return dt.toISOString().slice(0, 10);
+}
+
+function diffDaysISOServer(startISO, endISO) {
+  var p1 = String(startISO).split("-");
+  var p2 = String(endISO).split("-");
+  var t1 = Date.UTC(Number(p1[0]), Number(p1[1]) - 1, Number(p1[2]));
+  var t2 = Date.UTC(Number(p2[0]), Number(p2[1]) - 1, Number(p2[2]));
+  return Math.round((t2 - t1) / 86400000);
+}
+
+function computeServerRankingEntry(ss, ath) {
+  var today = formatDateValue(new Date(), ss);
+  var weekStart = getMondayISOServer(today);
+  var weekEnd = addDaysISOServer(weekStart, 6);
+  var plans = readPlansForAthlete(ss, ath.nombre || ath.id);
+  var hist = readHistoryForAthlete(ss, ath.nombre || ath.id).filter(function(h) {
+    return h &amp;&amp; Array.isArray(h.ejercicios) &amp;&amp; h.ejercicios.some(function(e) { return Boolean(e.realizado); });
+  });
+
+  var completedMap = {};
+  for (var i = 0; i &lt; hist.length; i++) {
+    if (hist[i].fecha) completedMap[hist[i].fecha] = true;
+  }
+  var assignedUpToToday = 0;
+  var missedDates = [];
+  for (var j = 0; j &lt; plans.length; j++) {
+    var p = plans[j];
+    if (!p || !p.fecha) continue;
+    if (p.fecha &lt;= today) assignedUpToToday++;
+    var exs = (p.ejercicios || []).filter(function(it) { return it &amp;&amp; it.type !== "block"; });
+    if (exs.length &gt; 0 &amp;&amp; exs.every(function(e) { return Boolean(e.realizado); })) {
+      completedMap[p.fecha] = true;
+    }
+    if (p.fecha &lt; today &amp;&amp; !completedMap[p.fecha]) {
+      missedDates.push(p.fecha);
+    }
+  }
+  missedDates.sort();
+  var lastMissed = missedDates.length &gt; 0 ? missedDates[missedDates.length - 1] : null;
+  var completedDates = Object.keys(completedMap).sort();
+  var activeCompleted = completedDates.filter(function(d) { return !lastMissed || d &gt; lastMissed; });
+
+  var streakTotalDays = 0;
+  var streakTrainedDays = activeCompleted.length;
+  if (activeCompleted.length &gt; 0) {
+    var endD = today &gt;= activeCompleted[activeCompleted.length - 1] ? today : activeCompleted[activeCompleted.length - 1];
+    streakTotalDays = Math.max(1, diffDaysISOServer(activeCompleted[0], endD) + 1);
+  }
+
+  var weekCompleted = completedDates.filter(function(d) { return d &gt;= weekStart &amp;&amp; d &lt;= weekEnd; }).length;
+  var meta = Math.max(1, Number(ath.metaSemanal) || 4);
+  var weekPct = Math.min(100, Math.round((weekCompleted / meta) * 100));
+  var weekScore = weekPct + (weekCompleted * 5);
+
+  var totalCompleted = completedDates.length;
+  var denomHist = Math.max(assignedUpToToday, totalCompleted);
+  var histPct = denomHist &gt; 0 ? Math.min(100, Math.round((totalCompleted / denomHist) * 100)) : 0;
+  var histScore = histPct + (totalCompleted * 2) + streakTotalDays;
+
+  return {
+    id: ath.id,
+    alias: ath.alias || ath.id,
+    nombre: ath.nombre,
+    metaSemanal: meta,
+    weekCompleted: weekCompleted,
+    weekPct: weekPct,
+    weekScore: weekScore,
+    totalCompleted: totalCompleted,
+    totalAssigned: denomHist,
+    histPct: histPct,
+    histScore: histScore,
+    streakTotalDays: streakTotalDays,
+    streakTrainedDays: streakTrainedDays,
+    completedToday: Boolean(completedMap[today])
+  };
+}
+
+function buildSharedRankingForAthlete(ss, ath) {
+  if (!ath) return [];
+  var allAthletes = readAthletesFromSheet(ss);
+  var friendSet = {};
+  friendSet[normalizeSlug(ath.id)] = true;
+  var friends = Array.isArray(ath.amigosRacha) ? ath.amigosRacha : [];
+  for (var i = 0; i &lt; friends.length; i++) {
+    friendSet[normalizeSlug(friends[i])] = true;
+  }
+  var entries = [];
+  for (var j = 0; j &lt; allAthletes.length; j++) {
+    var cand = allAthletes[j];
+    if (cand.estado === "archivado") continue;
+    if (friendSet[normalizeSlug(cand.id)]) {
+      entries.push(computeServerRankingEntry(ss, cand));
+    }
+  }
+  return entries;
 }
 
 function getTemplatesHeaders() {
@@ -2492,6 +3126,8 @@ function jsonResponse(obj) {
       sessions: {},
       history: [],
       templates: [],
+      chats: {},
+      sharedRanking: [],
       pendingSyncQueue: []
     };
 
@@ -2502,10 +3138,36 @@ function jsonResponse(obj) {
       return state.athletes.filter(a => a && a.estado !== 'archivado');
     }
 
+    function generateStreakCode(seed) {
+      const clean = slugify(seed || 'kenai').replace(/-/g, '').toUpperCase();
+      const prefix = (clean.slice(0, 3) || 'KNA').padEnd(3, 'X');
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let hash = 0;
+      const src = String(seed || 'kna') + '-kenai';
+      for (let i = 0; i < src.length; i++) hash = ((hash * 31) + src.charCodeAt(i)) & 0x7fffffff;
+      let suffix = '';
+      for (let j = 0; j < 4; j++) {
+        suffix += chars.charAt((hash + j * 17) % chars.length);
+      }
+      return `${prefix}-${suffix}`;
+    }
+
     function ensureAthleteTokens() {
+      const usedAliases = new Set();
       state.athletes.forEach(a => {
         if (!a.accessToken) a.accessToken = generateAccessToken(10);
         if (!a.estado) a.estado = 'activo';
+        if (!a.codigoRacha) a.codigoRacha = generateStreakCode(a.id || a.nombre);
+        if (!Array.isArray(a.amigosRacha)) a.amigosRacha = [];
+        if (!Array.isArray(a.diasFijos)) a.diasFijos = [];
+        let baseAlias = String(a.alias || a.id || slugify(a.nombre) || 'atleta').trim().replace(/^@+/, '');
+        let finalAlias = baseAlias;
+        let idx = 2;
+        while (usedAliases.has(finalAlias.toLowerCase())) {
+          finalAlias = `${baseAlias}${idx++}`;
+        }
+        a.alias = finalAlias;
+        usedAliases.add(finalAlias.toLowerCase());
       });
     }
 
@@ -2938,6 +3600,8 @@ function jsonResponse(obj) {
           }
           if (!Array.isArray(state.history)) state.history = [];
           if (!Array.isArray(state.templates)) state.templates = [];
+          if (!state.chats || typeof state.chats !== 'object') state.chats = {};
+          if (!Array.isArray(state.sharedRanking)) state.sharedRanking = [];
           if (!Array.isArray(state.pendingSyncQueue)) state.pendingSyncQueue = [];
 
           if (INITIAL_URL_ROUTE.isIsolated && INITIAL_URL_ROUTE.athleteSlug) {
@@ -2951,6 +3615,8 @@ function jsonResponse(obj) {
             state.athletes = [];
             state.sessions = {};
             state.history = [];
+            state.chats = {};
+            state.sharedRanking = [];
             state.selectedAthleteViewId = INITIAL_URL_ROUTE.athleteSlug || 'deportista';
             saveState(false);
           } else {
@@ -2965,6 +3631,20 @@ function jsonResponse(obj) {
           ensureAthleteTokens();
           seedDemoSessions();
         }
+      }
+    }
+
+    function isUserEditingFieldInside(containerId) {
+      try {
+        const active = document.activeElement;
+        if (!active) return false;
+        const tag = String(active.tagName || '').toUpperCase();
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') return false;
+        if (!containerId) return true;
+        const box = document.getElementById(containerId);
+        return Boolean(box && box.contains(active));
+      } catch (e) {
+        return false;
       }
     }
 
@@ -2985,6 +3665,8 @@ function jsonResponse(obj) {
           sessions: state.sessions,
           history: state.history,
           templates: state.templates,
+          chats: state.chats || {},
+          sharedRanking: state.sharedRanking || [],
           pendingSyncQueue: state.pendingSyncQueue
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(persistable));
@@ -3006,6 +3688,8 @@ function jsonResponse(obj) {
         state.sessions = parsed.sessions || state.sessions;
         state.history = parsed.history || state.history;
         state.templates = parsed.templates || state.templates;
+        state.chats = parsed.chats || state.chats || {};
+        state.sharedRanking = parsed.sharedRanking || state.sharedRanking || [];
         state.pendingSyncQueue = parsed.pendingSyncQueue || state.pendingSyncQueue;
         state.webhookUrl = parsed.webhookUrl || state.webhookUrl;
         state.sheetCsvUrl = parsed.sheetCsvUrl || state.sheetCsvUrl;
@@ -3013,8 +3697,23 @@ function jsonResponse(obj) {
         updateOfflineQueuePill();
 
         if (state.isolatedAthleteMode || state.mode !== 'coach') {
+          if (
+            isUserEditingFieldInside('athlete-workout-workspace') ||
+            isUserEditingFieldInside('athlete-chat-panel-content') ||
+            isUserEditingFieldInside('athlete-shared-ranking-content')
+          ) {
+            // No destruir el campo activo mientras el deportista escribe
+            renderAthleteStreak();
+            renderAthleteStartCta(state.selectedAthleteViewId);
+            return;
+          }
           renderAthleteView(false);
         } else {
+          if (isUserEditingFieldInside('coach-chat-panel-content') || isUserEditingFieldInside('sec-body-builder')) {
+            renderCoachLiveAthletesCard();
+            renderCoachRankingPanel();
+            return;
+          }
           renderCoachView();
         }
       } catch (e) {
@@ -3617,6 +4316,16 @@ function jsonResponse(obj) {
         if (mergeRemoteSessionsIntoState(athleteId, data.sesiones || [], { pruneMissing: true, forceOverwrite })) changed = true;
         if (mergeRemoteHistoryIntoState(athleteId, data.historial || [])) changed = true;
 
+        if (Array.isArray(data.chatMessages)) {
+          if (!state.chats || typeof state.chats !== 'object') state.chats = {};
+          state.chats[slugify(athleteId)] = data.chatMessages;
+          changed = true;
+        }
+        if (Array.isArray(data.sharedRanking)) {
+          state.sharedRanking = data.sharedRanking;
+          changed = true;
+        }
+
         if (changed) {
           selectSmartDefaultAthleteDate(athleteId);
           saveState(false);
@@ -3650,7 +4359,7 @@ function jsonResponse(obj) {
         const data = await resp.json();
 
         if (!data || data.ok === false) {
-          if (notifyUser) showToast(`Sync Coach: ${(data && data.error) || 'Actualiza tu Apps Script a v2.5.'}`, 'warning');
+          if (notifyUser) showToast(`Sync Coach: ${(data && data.error) || 'Actualiza tu Apps Script a v2.6.'}`, 'warning');
           return false;
         }
 
@@ -3685,6 +4394,10 @@ function jsonResponse(obj) {
           Object.entries(data.historialByAthlete).forEach(([athId, list]) => {
             mergeRemoteHistoryIntoState(athId, list);
           });
+        }
+
+        if (data.chatByAthlete && typeof data.chatByAthlete === 'object') {
+          state.chats = data.chatByAthlete;
         }
 
         const activeList = getActiveAthletes();
@@ -3953,8 +4666,11 @@ function jsonResponse(obj) {
 
       document.getElementById('coach-date-picker').value = state.coachSelectedDate;
 
+      renderCoachBirthdayAlerts();
       renderCoachDossier();
       renderCoachLiveAthletesCard();
+      renderCoachChatPanel();
+      renderCoachRankingPanel();
       renderCoachTrackingPanel();
       renderCoachWeekGrid();
       renderSessionBuilder();
@@ -4153,6 +4869,87 @@ function jsonResponse(obj) {
       }).join('');
     }
 
+    function calculateAgeFromISO(dobISO) {
+      const clean = normalizeISODate10(dobISO);
+      if (!clean || clean.length !== 10) return null;
+      const [y, m, d] = clean.split('-').map(Number);
+      if (!y || !m || !d) return null;
+      const todayISO = getTodayISO();
+      const [ty, tm, td] = todayISO.split('-').map(Number);
+      let age = ty - y;
+      if (tm < m || (tm === m && td < d)) age--;
+      return age >= 0 && age <= 120 ? age : null;
+    }
+
+    function getBirthdayReminderInfo(ath) {
+      if (!ath || !ath.fechaNacimiento) return null;
+      const clean = normalizeISODate10(ath.fechaNacimiento);
+      if (clean.length !== 10) return null;
+      const [birthY, birthM, birthD] = clean.split('-').map(Number);
+      if (!birthY || !birthM || !birthD) return null;
+
+      const todayISO = getTodayISO();
+      const tomorrowISO = addDaysISO(todayISO, 1);
+      const [ty, tm, td] = todayISO.split('-').map(Number);
+      const [ny, nm, nd] = tomorrowISO.split('-').map(Number);
+
+      if (birthM === tm && birthD === td) {
+        return { type: 'today', turningAge: Math.max(0, ty - birthY) };
+      }
+      if (birthM === nm && birthD === nd) {
+        return { type: 'tomorrow', turningAge: Math.max(0, ny - birthY) };
+      }
+      return null;
+    }
+
+    function renderCoachBirthdayAlerts() {
+      const box = document.getElementById('coach-birthday-alerts');
+      if (!box) return;
+      const active = getActiveAthletes();
+      const alerts = [];
+      active.forEach(ath => {
+        const info = getBirthdayReminderInfo(ath);
+        if (info) alerts.push({ ath, info });
+      });
+
+      if (alerts.length === 0) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+
+      box.classList.remove('hidden');
+      box.innerHTML = alerts.map(({ ath, info }) => {
+        const isToday = info.type === 'today';
+        return `
+          <div class="rounded-2xl px-4 py-3 border flex flex-wrap items-center justify-between gap-2 ${
+            isToday
+              ? 'bg-gradient-to-r from-[#F39120]/22 via-[#EC4624]/15 to-[#222A2A] border-[#F39120]'
+              : 'bg-[#4FBBBC]/12 border-[#4FBBBC]/65'
+          }">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                isToday ? 'bg-[#F39120] text-[#222A2A]' : 'bg-[#4FBBBC]/20 text-[#4FBBBC] border border-[#4FBBBC]/50'
+              }">
+                <i data-lucide="cake" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-extrabold ${isToday ? 'text-[#F39120]' : 'text-[#4FBBBC]'}">
+                  ${isToday
+                    ? `🎂 ¡Hoy es el cumpleaños de ${escapeAttr(ath.nombre)}! (Cumple ${info.turningAge} años)`
+                    : `🎉 Recordatorio: mañana es el cumpleaños de ${escapeAttr(ath.nombre)} (Cumplirá ${info.turningAge} años)`}
+                </p>
+                <p class="text-[11px] font-mono text-[#E2DAC2]/75">Recordatorio privado del entrenador • Puedes saludarlo directo en el chat.</p>
+              </div>
+            </div>
+            <button type="button" onclick="selectCoachChatAthlete('${escapeAttr(ath.id)}')" class="px-3 py-1.5 rounded-xl bg-[#181F1F] hover:bg-[#F39120] text-[#F39120] hover:text-[#222A2A] border border-[#F39120]/55 text-[11px] font-mono font-bold transition-colors shrink-0">
+              Abrir Chat
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderCoachDossier() {
       const ath = state.athletes.find(a => a.id === state.selectedCoachAthleteId) || getActiveAthletes()[0];
       const container = document.getElementById('coach-athlete-dossier');
@@ -4160,6 +4957,16 @@ function jsonResponse(obj) {
 
       const stats = computeAthleteStats(ath.id);
       const isDossierOpen = expandedSections.has('dossier');
+      const age = calculateAgeFromISO(ath.fechaNacimiento);
+      const bdayInfo = getBirthdayReminderInfo(ath);
+      const fixedDaysArr = Array.isArray(ath.diasFijos) ? ath.diasFijos : [];
+      const fixedDaysText = fixedDaysArr.length > 0 ? fixedDaysArr.join(' · ') : 'Flexibles (sin días fijos)';
+
+      const hasClinicalData = Boolean(
+        ath.fechaNacimiento || ath.peso || ath.estatura || ath.enfermedades ||
+        ath.medicamentos || ath.fechaEvaluacion || ath.fechaProxEvaluacion
+      );
+
       container.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none" onclick="toggleCollapsibleSection('dossier')">
           <div class="flex flex-wrap items-center gap-2 text-xs min-w-0">
@@ -4167,8 +4974,9 @@ function jsonResponse(obj) {
               <i data-lucide="info" class="w-3.5 h-3.5"></i> Ver información del deportista
             </span>
             <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#2A3434] text-[#E2DAC2]/90 border border-[#3A4747]">${escapeAttr(ath.disciplina || 'Entrenamiento')}</span>
-            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F39120]/15 text-[#F39120] border border-[#F39120]/45">Semana: ${stats.weekCompletedCount}/${escapeAttr(ath.metaSemanal || 4)}</span>
-            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#2A3434] text-[#E2DAC2]/85 border border-[#3A4747]">RPE Base: ${escapeAttr(ath.intensidad || 'RPE 7 - 8')}</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F39120]/15 text-[#F39120] border border-[#F39120]/45">Semana: ${stats.weekCompletedCount}/${escapeAttr(ath.metaSemanal || 4)}${fixedDaysArr.length > 0 ? ` (${escapeAttr(fixedDaysArr.join(', '))})` : ''}</span>
+            ${age !== null ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#2A3434] text-[#E2DAC2]/85 border border-[#3A4747]">${age} años</span>` : ''}
+            ${bdayInfo ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F39120] text-[#222A2A] font-extrabold">${bdayInfo.type === 'today' ? '🎂 Cumple hoy' : '🎉 Cumple mañana'}</span>` : ''}
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <span class="text-[11px] font-mono text-[#E2DAC2]/60 hidden sm:inline">${isDossierOpen ? 'Ocultar' : 'Desplegar'}</span>
@@ -4177,25 +4985,403 @@ function jsonResponse(obj) {
             </span>
           </div>
         </div>
-        <div id="sec-body-dossier" class="${isDossierOpen ? '' : 'hidden'} mt-3 pt-3 border-t border-[#3A4747]/70 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
-          <div class="bg-[#2A3434] border border-[#3A4747] rounded-xl p-2.5">
-            <span class="text-[10px] font-mono uppercase text-[#4FBBBC] block mb-0.5">Objetivo Principal</span>
-            <p class="text-[#E2DAC2] font-medium">${escapeAttr(ath.objetivo || 'No especificado')}</p>
+        <div id="sec-body-dossier" class="${isDossierOpen ? '' : 'hidden'} mt-3 pt-3 border-t border-[#3A4747]/70 space-y-2.5 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <div class="bg-[#2A3434] border border-[#3A4747] rounded-xl p-2.5">
+              <span class="text-[10px] font-mono uppercase text-[#4FBBBC] block mb-0.5">Objetivo Principal</span>
+              <p class="text-[#E2DAC2] font-medium">${escapeAttr(ath.objetivo || 'No especificado')}</p>
+            </div>
+            <div class="bg-[#2A3434] border border-[#3A4747] rounded-xl p-2.5">
+              <span class="text-[10px] font-mono uppercase text-[#E2DAC2]/60 block mb-0.5">Objetivos Secundarios</span>
+              <p class="text-[#E2DAC2] font-medium">${escapeAttr(ath.objetivosSecundarios || 'Progresión constante de carga y técnica')}</p>
+            </div>
+            <div class="bg-[#2A3434] border border-[#3A4747] rounded-xl p-2.5">
+              <span class="text-[10px] font-mono uppercase text-[#E2DAC2]/60 block mb-0.5">Equipamiento / Frecuencia</span>
+              <p class="text-[#E2DAC2] font-medium">${escapeAttr(ath.equipamiento || 'No especificado')}</p>
+              <p class="text-[10px] font-mono text-[#4FBBBC] mt-1">${escapeAttr(ath.metaSemanal || 4)} días/sem • ${escapeAttr(fixedDaysText)}</p>
+            </div>
+            <div class="bg-[#2A3434] border border-[#3A4747] rounded-xl p-2.5">
+              <span class="text-[10px] font-mono uppercase text-[#F39120] block mb-0.5">Consideraciones / Lesiones</span>
+              <p class="text-[#E2DAC2] font-medium">${escapeAttr(ath.lesiones || 'Sin observaciones')}</p>
+              <p class="text-[10px] font-mono text-[#E2DAC2]/60 mt-1">Alias: @${escapeAttr(ath.alias || ath.id)} • Cód: ${escapeAttr(ath.codigoRacha || '-')}</p>
+            </div>
           </div>
-          <div class="bg-[#2A3434] border border-[#3A4747] rounded-xl p-2.5">
-            <span class="text-[10px] font-mono uppercase text-[#E2DAC2]/60 block mb-0.5">Objetivos Secundarios</span>
-            <p class="text-[#E2DAC2] font-medium">${escapeAttr(ath.objetivosSecundarios || 'Progresión constante de carga y técnica')}</p>
-          </div>
-          <div class="bg-[#2A3434] border border-[#3A4747] rounded-xl p-2.5">
-            <span class="text-[10px] font-mono uppercase text-[#E2DAC2]/60 block mb-0.5">Equipamiento Disponible</span>
-            <p class="text-[#E2DAC2] font-medium">${escapeAttr(ath.equipamiento || 'No especificado')}</p>
-          </div>
-          <div class="bg-[#2A3434] border border-[#3A4747] rounded-xl p-2.5">
-            <span class="text-[10px] font-mono uppercase text-[#F39120] block mb-0.5">Consideraciones / Lesiones</span>
-            <p class="text-[#E2DAC2] font-medium">${escapeAttr(ath.lesiones || 'Sin observaciones')}</p>
+
+          <!-- FICHA PRIVADA DEL ENTRENADOR (NUNCA VISIBLE AL DEPORTISTA) -->
+          <div class="bg-[#181F1F]/80 border border-[#F39120]/35 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-mono uppercase tracking-wider text-[#F39120] font-bold flex items-center gap-1.5">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Ficha Privada (Solo Entrenador)
+              </span>
+              <button type="button" onclick="openEditAthleteModal()" class="text-[10px] font-mono text-[#4FBBBC] hover:underline">Editar ficha</button>
+            </div>
+            ${hasClinicalData ? `
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+                <div class="bg-[#222A2A] border border-[#3A4747] rounded-lg px-2.5 py-1.5">
+                  <span class="text-[9px] font-mono uppercase text-[#E2DAC2]/55 block">Edad / Nacimiento</span>
+                  <span class="text-[#E2DAC2] font-mono font-semibold">${age !== null ? `${age} años` : '—'}${ath.fechaNacimiento ? ` (${formatCompactDate(ath.fechaNacimiento)})` : ''}</span>
+                </div>
+                <div class="bg-[#222A2A] border border-[#3A4747] rounded-lg px-2.5 py-1.5">
+                  <span class="text-[9px] font-mono uppercase text-[#E2DAC2]/55 block">Peso / Estatura</span>
+                  <span class="text-[#E2DAC2] font-mono font-semibold">${escapeAttr(ath.peso || '—')} / ${escapeAttr(ath.estatura || '—')}</span>
+                </div>
+                <div class="bg-[#222A2A] border border-[#3A4747] rounded-lg px-2.5 py-1.5">
+                  <span class="text-[9px] font-mono uppercase text-[#E2DAC2]/55 block">Evaluación</span>
+                  <span class="text-[#E2DAC2] font-mono font-semibold">${ath.fechaEvaluacion ? formatHumanDate(ath.fechaEvaluacion) : '—'}</span>
+                </div>
+                <div class="bg-[#222A2A] border border-[#3A4747] rounded-lg px-2.5 py-1.5">
+                  <span class="text-[9px] font-mono uppercase text-[#4FBBBC] block">Próxima Evaluación</span>
+                  <span class="text-[#4FBBBC] font-mono font-semibold">${ath.fechaProxEvaluacion ? formatHumanDate(ath.fechaProxEvaluacion) : 'No definida'}</span>
+                </div>
+                <div class="col-span-2 bg-[#222A2A] border border-[#3A4747] rounded-lg px-2.5 py-1.5">
+                  <span class="text-[9px] font-mono uppercase text-[#EC4624]/90 block">Enfermedades / Patologías</span>
+                  <span class="text-[#E2DAC2]">${escapeAttr(ath.enfermedades || 'Ninguna registrada')}</span>
+                </div>
+                <div class="col-span-2 bg-[#222A2A] border border-[#3A4747] rounded-lg px-2.5 py-1.5">
+                  <span class="text-[9px] font-mono uppercase text-[#F39120] block">Medicamentos</span>
+                  <span class="text-[#E2DAC2]">${escapeAttr(ath.medicamentos || 'Ninguno registrado')}</span>
+                </div>
+              </div>
+            ` : `
+              <p class="text-[11px] text-[#E2DAC2]/60">Aún no has completado datos clínicos, antropometría, cumpleaños o fechas de evaluación para este deportista. Pulsa <strong>Editar ficha</strong> para añadirlos.</p>
+            `}
           </div>
         </div>
       `;
+    }
+
+    // --- Weighted Fair Ranking Helpers (Coach & Athlete Shared) ---
+    let coachRankingMode = 'week'; // 'week' | 'history'
+
+    function computeLocalWeightedRankingEntry(ath) {
+      const stats = computeAthleteStats(ath.id);
+      const today = getTodayISO();
+      const targetSlug = slugify(ath.id);
+      const assignedUpToToday = Object.values(state.sessions).filter(s =>
+        s &&
+        (s.athleteId === ath.id || (targetSlug && slugify(s.athleteId) === targetSlug)) &&
+        s.published &&
+        Array.isArray(s.ejercicios) &&
+        s.ejercicios.some(i => i.type !== 'block') &&
+        normalizeISODate10(s.date) <= today
+      ).length;
+
+      const meta = Math.max(1, Number(ath.metaSemanal) || 4);
+      const weekCompleted = stats.weekCompletedCount || 0;
+      const weekPct = Math.min(100, Math.round((weekCompleted / meta) * 100));
+      const weekScore = weekPct + (weekCompleted * 5);
+
+      const totalCompleted = stats.totalCompleted || 0;
+      const denomHist = Math.max(assignedUpToToday, totalCompleted);
+      const histPct = denomHist > 0 ? Math.min(100, Math.round((totalCompleted / denomHist) * 100)) : 0;
+      const histScore = histPct + (totalCompleted * 2) + (stats.streakTotalDays || 0);
+
+      return {
+        id: ath.id,
+        alias: ath.alias || ath.id,
+        nombre: ath.nombre,
+        metaSemanal: meta,
+        weekCompleted,
+        weekPct,
+        weekScore,
+        totalCompleted,
+        totalAssigned: denomHist,
+        histPct,
+        histScore,
+        streakTotalDays: stats.streakTotalDays || 0,
+        streakTrainedDays: stats.streakTrainedDays || 0,
+        completedToday: Boolean(stats.completedToday)
+      };
+    }
+
+    function setCoachRankingMode(mode) {
+      coachRankingMode = (mode === 'history') ? 'history' : 'week';
+      renderCoachRankingPanel();
+      lucide.createIcons();
+    }
+
+    function selectCoachAthleteFromRanking(athId) {
+      state.selectedCoachAthleteId = athId;
+      saveState(false);
+      renderCoachView();
+    }
+
+    function renderCoachRankingPanel() {
+      const container = document.getElementById('coach-ranking-panel-content');
+      const leaderPill = document.getElementById('coach-ranking-leader-pill');
+      if (!container) return;
+
+      const active = getActiveAthletes();
+      const entries = active.map(ath => computeLocalWeightedRankingEntry(ath));
+      const isWeek = coachRankingMode === 'week';
+
+      entries.sort((a, b) => {
+        if (isWeek) {
+          return (b.weekScore - a.weekScore) || (b.weekPct - a.weekPct) || (b.weekCompleted - a.weekCompleted) || (b.streakTotalDays - a.streakTotalDays);
+        }
+        return (b.histScore - a.histScore) || (b.histPct - a.histPct) || (b.totalCompleted - a.totalCompleted) || (b.streakTotalDays - a.streakTotalDays);
+      });
+
+      if (leaderPill) {
+        if (entries.length > 0 && (isWeek ? entries[0].weekScore > 0 : entries[0].histScore > 0)) {
+          leaderPill.textContent = `#1 ${entries[0].nombre} (${isWeek ? entries[0].weekPct : entries[0].histPct}%)`;
+        } else {
+          leaderPill.textContent = `${entries.length} entrenados`;
+        }
+      }
+
+      const rowsHtml = entries.map((e, idx) => {
+        const rank = idx + 1;
+        const badgeStyle = rank === 1
+          ? 'bg-[#F39120] text-[#222A2A] font-black'
+          : rank === 2
+            ? 'bg-[#E2DAC2] text-[#222A2A] font-black'
+            : rank === 3
+              ? 'bg-[#4FBBBC] text-[#222A2A] font-black'
+              : 'bg-[#181F1F] text-[#E2DAC2]/75 border border-[#3A4747]';
+        const pct = isWeek ? e.weekPct : e.histPct;
+        const sesText = isWeek ? `${e.weekCompleted}/${e.metaSemanal} sem` : `${e.totalCompleted}/${e.totalAssigned} hist`;
+        const pts = isWeek ? e.weekScore : e.histScore;
+        const isCurrent = e.id === state.selectedCoachAthleteId;
+
+        return `
+          <button type="button" onclick="selectCoachAthleteFromRanking('${escapeAttr(e.id)}')" class="w-full text-left p-2.5 rounded-xl border transition-all flex items-center justify-between gap-2.5 ${
+            isCurrent ? 'bg-[#4FBBBC]/12 border-[#4FBBBC]/70' : 'bg-[#2A3434]/80 border-[#3A4747] hover:border-[#E2DAC2]/40'
+          }">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 h-6 rounded-lg text-[11px] font-mono flex items-center justify-center shrink-0 ${badgeStyle}">#${rank}</span>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-[#E2DAC2] truncate">
+                  ${escapeAttr(e.nombre)}
+                  <span class="text-[10px] font-mono font-normal text-[#E2DAC2]/55">@${escapeAttr(e.alias)}</span>
+                </p>
+                <div class="flex flex-wrap items-center gap-2 text-[10px] font-mono text-[#E2DAC2]/70 mt-0.5">
+                  <span class="text-[#4FBBBC] font-bold">${pct}% cumpl.</span>
+                  <span>• ${sesText}</span>
+                  <span class="text-[#F39120]">• 🔥 ${e.streakTotalDays}d</span>
+                </div>
+              </div>
+            </div>
+            <span class="px-2 py-0.5 rounded-md bg-[#181F1F] border border-[#F39120]/45 text-[#F39120] text-[11px] font-mono font-extrabold shrink-0">${pts} pts</span>
+          </button>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex items-center bg-[#181F1F] p-1 rounded-xl border border-[#3A4747]">
+            <button type="button" onclick="setCoachRankingMode('week')" class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold transition-all ${
+              isWeek ? 'bg-[#F39120] text-[#222A2A]' : 'text-[#E2DAC2]/70 hover:text-[#E2DAC2]'
+            }">Semanal</button>
+            <button type="button" onclick="setCoachRankingMode('history')" class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold transition-all ${
+              !isWeek ? 'bg-[#F39120] text-[#222A2A]' : 'text-[#E2DAC2]/70 hover:text-[#E2DAC2]'
+            }">Histórico</button>
+          </div>
+          <span class="text-[10px] font-mono text-[#E2DAC2]/55" title="Puntaje justo: % de cumplimiento + bono por volumen de sesiones">Ponderado: % cumpl. + volumen</span>
+        </div>
+        <div class="space-y-1.5 max-h-[300px] overflow-y-auto pr-0.5">
+          ${rowsHtml || '<p class="text-xs text-[#E2DAC2]/60">Sin deportistas activos aún.</p>'}
+        </div>
+      `;
+    }
+
+    // --- Direct Chat Helpers (Coach Hub) ---
+    function getChatMessagesForAthlete(athId) {
+      if (!state.chats || typeof state.chats !== 'object') state.chats = {};
+      const key = slugify(athId);
+      if (Array.isArray(state.chats[key])) return state.chats[key];
+      if (Array.isArray(state.chats[athId])) return state.chats[athId];
+      return [];
+    }
+
+    function formatChatTimestamp(isoStr) {
+      if (!isoStr) return '';
+      const dt = new Date(isoStr);
+      if (isNaN(dt.getTime())) return '';
+      const dISO = formatDateISO(dt);
+      const time = dt.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+      return dISO === getTodayISO() ? `Hoy ${time}` : `${formatCompactDate(dISO)} ${time}`;
+    }
+
+    function selectCoachChatAthlete(athId) {
+      state.selectedCoachAthleteId = athId;
+      saveState(false);
+      if (!expandedSections.has('coach-chat')) toggleCollapsibleSection('coach-chat');
+      renderCoachView();
+      const chatBox = document.getElementById('sec-body-coach-chat');
+      if (chatBox) chatBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function renderCoachChatPanel() {
+      const container = document.getElementById('coach-chat-panel-content');
+      const badge = document.getElementById('coach-chat-badge');
+      if (!container) return;
+
+      const active = getActiveAthletes();
+      const ath = active.find(a => a.id === state.selectedCoachAthleteId) || active[0];
+      const totalMsgs = active.reduce((acc, a) => acc + getChatMessagesForAthlete(a.id).length, 0);
+      if (badge) {
+        badge.textContent = totalMsgs === 0 ? 'Sin mensajes' : `${totalMsgs} msg${totalMsgs === 1 ? '' : 's'}`;
+        badge.className = totalMsgs > 0
+          ? 'text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#4FBBBC]/15 border border-[#4FBBBC]/55 text-[#4FBBBC] font-bold'
+          : 'text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#181F1F] border border-[#3A4747] text-[#E2DAC2]/70';
+      }
+
+      if (!ath) {
+        container.innerHTML = `<p class="text-xs text-[#E2DAC2]/60">Selecciona un deportista para abrir el chat.</p>`;
+        return;
+      }
+
+      const msgs = getChatMessagesForAthlete(ath.id);
+      const athletesWithChats = active.filter(a => getChatMessagesForAthlete(a.id).length > 0);
+      const quickTabsHtml = athletesWithChats.length > 0 ? `
+        <div class="flex flex-wrap items-center gap-1.5">
+          ${athletesWithChats.map(a => {
+            const cnt = getChatMessagesForAthlete(a.id).length;
+            const isSel = a.id === ath.id;
+            return `<button type="button" onclick="selectCoachChatAthlete('${escapeAttr(a.id)}')" class="px-2 py-0.5 rounded-lg text-[10px] font-mono border transition-colors ${
+              isSel ? 'bg-[#4FBBBC] text-[#222A2A] border-[#4FBBBC] font-bold' : 'bg-[#181F1F] text-[#E2DAC2]/80 border-[#3A4747] hover:border-[#4FBBBC]'
+            }">${escapeAttr(a.nombre)} (${cnt})</button>`;
+          }).join('')}
+        </div>
+      ` : '';
+
+      const threadHtml = msgs.length === 0
+        ? `<div class="py-6 text-center text-xs text-[#E2DAC2]/55">Sin mensajes activos con <strong>${escapeAttr(ath.nombre)}</strong>.</div>`
+        : msgs.map(m => {
+            const isCoach = m.sender === 'coach';
+            return `
+              <div class="flex flex-col ${isCoach ? 'items-end' : 'items-start'}">
+                <div class="max-w-[85%] rounded-xl px-3 py-2 text-xs border ${
+                  isCoach
+                    ? 'bg-[#4FBBBC]/15 border-[#4FBBBC]/50 text-[#E2DAC2]'
+                    : 'bg-[#F39120]/15 border-[#F39120]/50 text-[#E2DAC2]'
+                }">
+                  <p class="whitespace-pre-wrap break-words">${escapeAttr(m.text)}</p>
+                  <span class="block text-[9px] font-mono opacity-65 mt-1 ${isCoach ? 'text-right' : 'text-left'}">${isCoach ? 'Tú (Coach)' : escapeAttr(ath.nombre)} • ${formatChatTimestamp(m.timestamp)}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      container.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-[#4FBBBC] font-bold">Conversación con ${escapeAttr(ath.nombre)}</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="refreshCoachChat()" class="px-2 py-1 rounded-lg bg-[#2A3434] hover:bg-[#323E3E] border border-[#3A4747] text-[10px] font-mono text-[#4FBBBC] flex items-center gap-1">
+              <i data-lucide="refresh-cw" class="w-3 h-3"></i> Refrescar
+            </button>
+            ${msgs.length > 0 ? `
+              <button type="button" onclick="confirmDeleteCoachChat()" class="px-2 py-1 rounded-lg bg-[#EC4624]/15 hover:bg-[#EC4624] text-[#EC4624] hover:text-[#E2DAC2] border border-[#EC4624]/55 text-[10px] font-mono font-bold flex items-center gap-1 transition-colors" title="Eliminar conversación para ambos">
+                <i data-lucide="trash-2" class="w-3 h-3"></i> Borrar chat
+              </button>
+            ` : ''}
+          </div>
+        </div>
+        ${quickTabsHtml}
+        <div id="coach-chat-messages-box" class="bg-[#181F1F]/85 border border-[#3A4747] rounded-xl p-3 space-y-2 max-h-[240px] overflow-y-auto">
+          ${threadHtml}
+        </div>
+        <div class="flex gap-2">
+          <input type="text" id="coach-chat-input" onkeydown="if(event.key==='Enter'){event.preventDefault();sendCoachChatMessage();}" placeholder="Escribe un mensaje a ${escapeAttr(ath.nombre)}..." class="flex-1 bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl px-3 py-2 text-xs text-[#E2DAC2] outline-none" />
+          <button type="button" onclick="sendCoachChatMessage()" class="px-3.5 py-2 rounded-xl bg-[#4FBBBC] hover:bg-[#E2DAC2] text-[#222A2A] font-extrabold text-xs flex items-center gap-1 shrink-0 transition-colors">
+            <i data-lucide="send" class="w-3.5 h-3.5"></i> Enviar
+          </button>
+        </div>
+      `;
+
+      const box = document.getElementById('coach-chat-messages-box');
+      if (box) box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendCoachChatMessage() {
+      const ath = state.athletes.find(a => a.id === state.selectedCoachAthleteId);
+      const input = document.getElementById('coach-chat-input');
+      if (!ath || !input) return;
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+
+      const key = slugify(ath.id);
+      if (!state.chats || typeof state.chats !== 'object') state.chats = {};
+      if (!Array.isArray(state.chats[key])) state.chats[key] = [];
+      state.chats[key].push({
+        id: 'msg-local-' + Date.now(),
+        athleteId: key,
+        sender: 'coach',
+        text,
+        timestamp: new Date().toISOString()
+      });
+      saveState(true);
+      renderCoachChatPanel();
+      lucide.createIcons();
+
+      if (state.webhookUrl) {
+        const res = await sendToGoogleSheetsWebhook({
+          tipoRegistro: 'ENVIAR_CHAT',
+          athleteId: ath.id,
+          deportista: ath.nombre,
+          sender: 'coach',
+          message: text
+        }, { silent: true, isCoachAction: true });
+        if (res && res.ok && res.data && Array.isArray(res.data.messages)) {
+          state.chats[key] = res.data.messages;
+          saveState(false);
+          renderCoachChatPanel();
+          lucide.createIcons();
+        }
+      }
+    }
+
+    function confirmDeleteCoachChat() {
+      const ath = state.athletes.find(a => a.id === state.selectedCoachAthleteId);
+      if (!ath) return;
+      openConfirmModal({
+        title: `¿Eliminar conversación con ${ath.nombre}?`,
+        message: 'Al eliminar el chat desaparecerá tanto de tu vista como de la vista del deportista. Si prefieres mantener el registro, cancela.',
+        confirmLabel: 'Sí, borrar conversación',
+        danger: true,
+        onConfirm: async () => {
+          const key = slugify(ath.id);
+          if (!state.chats || typeof state.chats !== 'object') state.chats = {};
+          state.chats[key] = [];
+          delete state.chats[ath.id];
+          saveState(true);
+          renderCoachChatPanel();
+          lucide.createIcons();
+          showToast(`Conversación con ${ath.nombre} eliminada.`, 'info');
+
+          if (state.webhookUrl) {
+            await sendToGoogleSheetsWebhook({
+              tipoRegistro: 'ELIMINAR_CHAT',
+              athleteId: ath.id,
+              deportista: ath.nombre
+            }, { silent: true, isCoachAction: true });
+          }
+        }
+      });
+    }
+
+    async function refreshCoachChat() {
+      const ath = state.athletes.find(a => a.id === state.selectedCoachAthleteId);
+      if (!ath || !state.webhookUrl) return;
+      try {
+        const sep = state.webhookUrl.includes('?') ? '&' : '?';
+        const key = (state.coachKey || DEFAULT_COACH_KEY || '').trim();
+        const url = `${state.webhookUrl}${sep}action=get_chat&deportista=${encodeURIComponent(ath.nombre || ath.id)}&coachKey=${encodeURIComponent(key)}&_ts=${Date.now()}`;
+        const resp = await fetch(url, { method: 'GET', cache: 'no-store' });
+        const data = await resp.json();
+        if (data && data.ok && Array.isArray(data.messages)) {
+          if (!state.chats || typeof state.chats !== 'object') state.chats = {};
+          state.chats[slugify(ath.id)] = data.messages;
+          saveState(false);
+          renderCoachChatPanel();
+          lucide.createIcons();
+          showToast('Chat actualizado.', 'success');
+        }
+      } catch (e) {
+        showToast('No se pudo actualizar el chat.', 'warning');
+      }
     }
 
     // --- Coach Compliance Weekly / Monthly Calendar State & Helpers ---
@@ -5856,14 +7042,34 @@ function jsonResponse(obj) {
       renderAthleteStartCta(ath.id);
       renderAthleteStreak();
       renderAthleteAssignedDates();
+      renderAthleteChatPanel();
+      renderAthleteSharedRankingPanel();
       renderAthleteWorkoutWorkspace();
 
       if (triggerRemoteFetch && state.webhookUrl && !state._fetchingPlan) {
         state._fetchingPlan = true;
         fetchAthleteBundleFromSheets(ath.id, ath.nombre).then(res => {
           state._fetchingPlan = false;
-          if (res && (res.denied || res.changed)) {
+          if (!res) return;
+          if (res.denied) {
             renderAthleteView(false);
+            return;
+          }
+          if (res.changed) {
+            const editingWorkout = isUserEditingFieldInside('athlete-workout-workspace');
+            const editingChat = isUserEditingFieldInside('athlete-chat-panel-content');
+            const editingRanking = isUserEditingFieldInside('athlete-shared-ranking-content');
+            if (editingWorkout || editingChat || editingRanking) {
+              // Nunca interrumpir al deportista mientras escribe en Carga/Material/RPE, Chat o Ranking
+              renderAthleteStartCta(ath.id);
+              renderAthleteStreak();
+              renderAthleteAssignedDates();
+              if (!editingChat) renderAthleteChatPanel();
+              if (!editingRanking) renderAthleteSharedRankingPanel();
+              lucide.createIcons();
+            } else {
+              renderAthleteView(false);
+            }
           }
         });
       }
@@ -5877,6 +7083,459 @@ function jsonResponse(obj) {
       athleteAgendaPreviewDate = '';
       saveState(false);
       renderAthleteView();
+    }
+
+    // --- Direct Chat Helpers (Athlete Hub) ---
+    function renderAthleteChatPanel() {
+      const container = document.getElementById('athlete-chat-panel-content');
+      const badge = document.getElementById('athlete-chat-badge');
+      if (!container) return;
+
+      const ath = state.athletes.find(a => a.id === state.selectedAthleteViewId);
+      if (!ath) {
+        container.innerHTML = `<p class="text-xs text-[#E2DAC2]/60">Selecciona un perfil para abrir el chat.</p>`;
+        return;
+      }
+
+      const msgs = getChatMessagesForAthlete(ath.id);
+      if (badge) {
+        badge.textContent = msgs.length === 0 ? 'Sin mensajes' : `${msgs.length} msg${msgs.length === 1 ? '' : 's'}`;
+        badge.className = msgs.length > 0
+          ? 'text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#4FBBBC]/15 border border-[#4FBBBC]/55 text-[#4FBBBC] font-bold'
+          : 'text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#181F1F] border border-[#3A4747] text-[#E2DAC2]/70';
+      }
+
+      const threadHtml = msgs.length === 0
+        ? `<div class="py-6 text-center text-xs text-[#E2DAC2]/55">Sin conversación activa. Escribe un mensaje directo a tu entrenador cuando lo necesites.</div>`
+        : msgs.map(m => {
+            const isAthlete = m.sender !== 'coach';
+            return `
+              <div class="flex flex-col ${isAthlete ? 'items-end' : 'items-start'}">
+                <div class="max-w-[85%] rounded-xl px-3 py-2 text-xs border ${
+                  isAthlete
+                    ? 'bg-[#F39120]/15 border-[#F39120]/50 text-[#E2DAC2]'
+                    : 'bg-[#4FBBBC]/15 border-[#4FBBBC]/50 text-[#E2DAC2]'
+                }">
+                  <p class="whitespace-pre-wrap break-words">${escapeAttr(m.text)}</p>
+                  <span class="block text-[9px] font-mono opacity-65 mt-1 ${isAthlete ? 'text-right' : 'text-left'}">${isAthlete ? 'Tú' : 'Entrenador'} • ${formatChatTimestamp(m.timestamp)}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      container.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-[#4FBBBC] font-bold">Mensajes directos con tu Coach</span>
+          <button type="button" onclick="refreshAthleteChat()" class="px-2 py-1 rounded-lg bg-[#2A3434] hover:bg-[#323E3E] border border-[#3A4747] text-[10px] font-mono text-[#4FBBBC] flex items-center gap-1">
+            <i data-lucide="refresh-cw" class="w-3 h-3"></i> Actualizar
+          </button>
+        </div>
+        <div id="athlete-chat-messages-box" class="bg-[#181F1F]/85 border border-[#3A4747] rounded-xl p-3 space-y-2 max-h-[240px] overflow-y-auto">
+          ${threadHtml}
+        </div>
+        <div class="flex gap-2">
+          <input type="text" id="athlete-chat-input" onclick="event.stopPropagation()" onkeydown="if(event.key==='Enter'){event.preventDefault();sendAthleteChatMessage();}" placeholder="Escríbele a tu entrenador..." class="flex-1 bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl px-3 py-2 text-xs text-[#E2DAC2] outline-none" />
+          <button type="button" onclick="sendAthleteChatMessage()" class="px-3.5 py-2 rounded-xl bg-[#4FBBBC] hover:bg-[#E2DAC2] text-[#222A2A] font-extrabold text-xs flex items-center gap-1 shrink-0 transition-colors">
+            <i data-lucide="send" class="w-3.5 h-3.5"></i> Enviar
+          </button>
+        </div>
+        <p class="text-[10px] font-mono text-[#E2DAC2]/50">Este chat es independiente del comentario de sesión. Si tu entrenador borra la conversación, desaparecerá automáticamente.</p>
+      `;
+
+      const box = document.getElementById('athlete-chat-messages-box');
+      if (box) box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendAthleteChatMessage() {
+      const ath = state.athletes.find(a => a.id === state.selectedAthleteViewId);
+      const input = document.getElementById('athlete-chat-input');
+      if (!ath || !input) return;
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+
+      const key = slugify(ath.id);
+      if (!state.chats || typeof state.chats !== 'object') state.chats = {};
+      if (!Array.isArray(state.chats[key])) state.chats[key] = [];
+      state.chats[key].push({
+        id: 'msg-local-' + Date.now(),
+        athleteId: key,
+        sender: 'athlete',
+        text,
+        timestamp: new Date().toISOString()
+      });
+      saveState(true);
+      renderAthleteChatPanel();
+      lucide.createIcons();
+
+      if (state.webhookUrl) {
+        const res = await sendToGoogleSheetsWebhook({
+          tipoRegistro: 'ENVIAR_CHAT',
+          athleteId: ath.id,
+          deportista: ath.nombre,
+          sender: 'athlete',
+          message: text
+        }, { silent: true, isCoachAction: !state.isolatedAthleteMode });
+        if (res && res.ok && res.data && Array.isArray(res.data.messages)) {
+          state.chats[key] = res.data.messages;
+          saveState(false);
+          renderAthleteChatPanel();
+          lucide.createIcons();
+        }
+      }
+    }
+
+    async function refreshAthleteChat() {
+      const ath = state.athletes.find(a => a.id === state.selectedAthleteViewId);
+      if (!ath || !state.webhookUrl) {
+        renderAthleteChatPanel();
+        lucide.createIcons();
+        return;
+      }
+      try {
+        const sep = state.webhookUrl.includes('?') ? '&' : '?';
+        const authParam = state.isolatedAthleteMode
+          ? `token=${encodeURIComponent(state.athleteAccessToken || '')}`
+          : `coachKey=${encodeURIComponent(state.coachKey || DEFAULT_COACH_KEY || '')}`;
+        const url = `${state.webhookUrl}${sep}action=get_chat&deportista=${encodeURIComponent(ath.nombre || ath.id)}&${authParam}&_ts=${Date.now()}`;
+        const resp = await fetch(url, { method: 'GET', cache: 'no-store' });
+        const data = await resp.json();
+        if (data && data.ok && Array.isArray(data.messages)) {
+          if (!state.chats || typeof state.chats !== 'object') state.chats = {};
+          state.chats[slugify(ath.id)] = data.messages;
+          saveState(false);
+          renderAthleteChatPanel();
+          lucide.createIcons();
+          showToast('Chat actualizado.', 'success');
+        }
+      } catch (err) {
+        console.warn('Error refrescando chat del deportista:', err.message);
+      }
+    }
+
+    // --- Shared Streaks & Weighted Ranking (Athlete Hub) ---
+    let athleteRankingMode = 'week'; // 'week' | 'history'
+
+    function setAthleteRankingMode(mode) {
+      athleteRankingMode = (mode === 'history') ? 'history' : 'week';
+      renderAthleteSharedRankingPanel();
+      lucide.createIcons();
+    }
+
+    function getAthleteSharedRankingEntries(ath) {
+      if (!ath) return [];
+      const mySlug = slugify(ath.id);
+      const localMe = computeLocalWeightedRankingEntry(ath);
+      const friendSlugs = new Set((Array.isArray(ath.amigosRacha) ? ath.amigosRacha : []).map(fid => slugify(fid)));
+      friendSlugs.add(mySlug);
+
+      const bySlug = new Map();
+      // Si el servidor ya nos devolvió el ranking compartido (incluye amigos en otros dispositivos), usarlo como base
+      if (Array.isArray(state.sharedRanking) && state.sharedRanking.length > 0) {
+        state.sharedRanking.forEach(entry => {
+          if (!entry || !entry.id) return;
+          const eslug = slugify(entry.id);
+          if (friendSlugs.has(eslug)) {
+            bySlug.set(eslug, entry);
+          }
+        });
+      }
+
+      // Complementar con datos locales para amigos presentes en el estado local
+      state.athletes.forEach(cand => {
+        if (!cand || cand.estado === 'archivado') return;
+        const cslug = slugify(cand.id);
+        if (friendSlugs.has(cslug) && !bySlug.has(cslug)) {
+          bySlug.set(cslug, computeLocalWeightedRankingEntry(cand));
+        }
+      });
+
+      // Mantener siempre al propio deportista con sus números locales en tiempo real
+      bySlug.set(mySlug, localMe);
+      return Array.from(bySlug.values());
+    }
+
+    function renderAthleteSharedRankingPanel() {
+      const container = document.getElementById('athlete-shared-ranking-content');
+      const badge = document.getElementById('athlete-shared-badge');
+      if (!container) return;
+
+      const ath = state.athletes.find(a => a.id === state.selectedAthleteViewId);
+      if (!ath) {
+        container.innerHTML = `<p class="text-xs text-[#E2DAC2]/60">Selecciona un perfil para ver tus rachas compartidas.</p>`;
+        return;
+      }
+
+      if (!ath.codigoRacha || !ath.alias || !Array.isArray(ath.amigosRacha)) {
+        ensureAthleteTokens();
+      }
+
+      const entries = getAthleteSharedRankingEntries(ath);
+      const isWeek = athleteRankingMode === 'week';
+      entries.sort((a, b) => {
+        if (isWeek) {
+          return (b.weekScore - a.weekScore) || (b.weekPct - a.weekPct) || (b.weekCompleted - a.weekCompleted) || (b.streakTotalDays - a.streakTotalDays);
+        }
+        return (b.histScore - a.histScore) || (b.histPct - a.histPct) || (b.totalCompleted - a.totalCompleted) || (b.streakTotalDays - a.streakTotalDays);
+      });
+
+      const mySlug = slugify(ath.id);
+      const myRankIdx = entries.findIndex(e => slugify(e.id) === mySlug);
+      const friendsCount = Math.max(0, entries.length - 1);
+
+      if (badge) {
+        badge.textContent = friendsCount > 0
+          ? `#${myRankIdx + 1} de ${entries.length} • ${ath.codigoRacha}`
+          : `Código: ${ath.codigoRacha}`;
+      }
+
+      const friendEntries = entries.filter(e => slugify(e.id) !== mySlug);
+      const friendPillsHtml = friendEntries.length > 0 ? `
+        <div class="flex flex-wrap items-center gap-1.5">
+          ${friendEntries.map(f => `
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-[#181F1F] border border-[#3A4747] text-[10px] font-mono text-[#E2DAC2]">
+              <span>@${escapeAttr(f.alias || f.id)}</span>
+              <button type="button" onclick="removeFriendFromSharedStreak('${escapeAttr(f.id)}')" class="text-[#EC4624] hover:text-[#E2DAC2] font-bold leading-none" title="Quitar de tu racha compartida">×</button>
+            </span>
+          `).join('')}
+        </div>
+      ` : `<p class="text-[11px] text-[#E2DAC2]/55">Aún no agregas compañeros. Comparte tu código o agrega el de alguien para competir.</p>`;
+
+      const rowsHtml = entries.map((e, idx) => {
+        const rank = idx + 1;
+        const isMe = slugify(e.id) === mySlug;
+        const badgeStyle = rank === 1
+          ? 'bg-[#F39120] text-[#222A2A] font-black'
+          : rank === 2
+            ? 'bg-[#E2DAC2] text-[#222A2A] font-black'
+            : rank === 3
+              ? 'bg-[#4FBBBC] text-[#222A2A] font-black'
+              : 'bg-[#181F1F] text-[#E2DAC2]/75 border border-[#3A4747]';
+        const pct = isWeek ? e.weekPct : e.histPct;
+        const sesText = isWeek ? `${e.weekCompleted}/${e.metaSemanal} sem` : `${e.totalCompleted}/${e.totalAssigned} hist`;
+        const pts = isWeek ? e.weekScore : e.histScore;
+
+        return `
+          <div class="p-2.5 rounded-xl border flex items-center justify-between gap-2.5 ${
+            isMe ? 'bg-[#4FBBBC]/12 border-[#4FBBBC]/70' : 'bg-[#2A3434]/80 border-[#3A4747]'
+          }">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 h-6 rounded-lg text-[11px] font-mono flex items-center justify-center shrink-0 ${badgeStyle}">#${rank}</span>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-[#E2DAC2] truncate">
+                  ${escapeAttr(e.nombre)} ${isMe ? '<span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#4FBBBC]/20 text-[#4FBBBC] ml-1">TÚ</span>' : ''}
+                  <span class="text-[10px] font-mono font-normal text-[#E2DAC2]/55">@${escapeAttr(e.alias || e.id)}</span>
+                </p>
+                <div class="flex flex-wrap items-center gap-2 text-[10px] font-mono text-[#E2DAC2]/70 mt-0.5">
+                  <span class="text-[#4FBBBC] font-bold">${pct}% cumpl.</span>
+                  <span>• ${sesText}</span>
+                  <span class="text-[#F39120]">• 🔥 ${e.streakTotalDays}d</span>
+                </div>
+              </div>
+            </div>
+            <span class="px-2 py-0.5 rounded-md bg-[#181F1F] border border-[#F39120]/45 text-[#F39120] text-[11px] font-mono font-extrabold shrink-0">${pts} pts</span>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="bg-[#181F1F]/85 border border-[#3A4747] rounded-xl p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-mono uppercase text-[#E2DAC2]/55 block">Tu Código de Racha</span>
+              <span class="text-sm font-mono font-extrabold text-[#F39120] tracking-wider">${escapeAttr(ath.codigoRacha)}</span>
+            </div>
+            <button type="button" onclick="copyAthleteStreakCode()" class="px-2.5 py-1.5 rounded-lg bg-[#F39120]/15 hover:bg-[#F39120] text-[#F39120] hover:text-[#222A2A] border border-[#F39120]/55 text-[11px] font-mono font-bold flex items-center gap-1 transition-colors">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar código
+            </button>
+          </div>
+          <div class="flex gap-1.5 items-center pt-1.5 border-t border-[#3A4747]/70">
+            <span class="text-xs font-mono text-[#4FBBBC]">@</span>
+            <input type="text" id="athlete-own-alias-input" onclick="event.stopPropagation()" value="${escapeAttr(ath.alias || ath.id)}" placeholder="tu_alias_unico" class="flex-1 bg-[#222A2A] border border-[#3A4747] focus:border-[#4FBBBC] rounded-lg px-2.5 py-1.5 text-xs font-mono text-[#E2DAC2] outline-none" />
+            <button type="button" onclick="saveAthleteOwnAlias()" class="px-2.5 py-1.5 rounded-lg bg-[#2A3434] hover:bg-[#4FBBBC] text-[#E2DAC2] hover:text-[#222A2A] border border-[#3A4747] text-[11px] font-mono font-bold transition-colors">Guardar alias</button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex gap-2">
+            <input type="text" id="athlete-add-friend-input" onclick="event.stopPropagation()" onkeydown="if(event.key==='Enter'){event.preventDefault();addFriendToSharedStreak();}" placeholder="Código (ej. NIC-7K2M) o @alias..." class="flex-1 bg-[#181F1F] border border-[#3A4747] focus:border-[#F39120] rounded-xl px-3 py-2 text-xs font-mono text-[#E2DAC2] outline-none" />
+            <button type="button" onclick="addFriendToSharedStreak()" class="px-3.5 py-2 rounded-xl bg-[#F39120] hover:bg-[#E2DAC2] text-[#222A2A] font-extrabold text-xs flex items-center gap-1 shrink-0 transition-colors">
+              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Agregar
+            </button>
+          </div>
+          ${friendPillsHtml}
+        </div>
+
+        <div class="pt-2 border-t border-[#3A4747]/70 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex items-center bg-[#181F1F] p-1 rounded-xl border border-[#3A4747]">
+              <button type="button" onclick="setAthleteRankingMode('week')" class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold transition-all ${
+                isWeek ? 'bg-[#F39120] text-[#222A2A]' : 'text-[#E2DAC2]/70 hover:text-[#E2DAC2]'
+              }">Semanal</button>
+              <button type="button" onclick="setAthleteRankingMode('history')" class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold transition-all ${
+                !isWeek ? 'bg-[#F39120] text-[#222A2A]' : 'text-[#E2DAC2]/70 hover:text-[#E2DAC2]'
+              }">Histórico</button>
+            </div>
+            <span class="text-[10px] font-mono text-[#E2DAC2]/55" title="Puntaje ponderado: % de cumplimiento + bono por volumen de sesiones">% cumpl. + bono volumen</span>
+          </div>
+          <div class="space-y-1.5 max-h-[260px] overflow-y-auto pr-0.5">
+            ${rowsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function copyAthleteStreakCode() {
+      const ath = state.athletes.find(a => a.id === state.selectedAthleteViewId);
+      if (!ath) return;
+      if (!ath.codigoRacha) ensureAthleteTokens();
+      const code = ath.codigoRacha;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => {
+          showToast(`Código ${code} copiado. ¡Compártelo para sumar a tu racha!`, 'success');
+        }).catch(() => fallbackCopyText(code, `Código ${code} copiado.`));
+      } else {
+        fallbackCopyText(code, `Código ${code} copiado.`);
+      }
+    }
+
+    async function saveAthleteOwnAlias() {
+      const ath = state.athletes.find(a => a.id === state.selectedAthleteViewId);
+      const input = document.getElementById('athlete-own-alias-input');
+      if (!ath || !input) return;
+      const clean = input.value.trim().replace(/^@+/, '').replace(/[^a-zA-Z0-9._-]/g, '');
+      if (clean.length < 3) {
+        showToast('El alias debe tener al menos 3 caracteres (letras, números, . _ -).', 'warning');
+        return;
+      }
+
+      const duplicateLocal = state.athletes.some(a =>
+        a.id !== ath.id && String(a.alias || '').trim().toLowerCase() === clean.toLowerCase()
+      );
+      if (duplicateLocal) {
+        showToast('Ese alias ya está en uso por otro deportista. Elige otro.', 'warning');
+        return;
+      }
+
+      if (state.webhookUrl) {
+        const res = await sendToGoogleSheetsWebhook({
+          tipoRegistro: 'ACTUALIZAR_ALIAS',
+          athleteId: ath.id,
+          deportista: ath.nombre,
+          alias: clean
+        }, { silent: true, queueOnFailure: false, isCoachAction: !state.isolatedAthleteMode });
+        if (res && res.data && res.data.ok === false) {
+          showToast(res.data.error || 'No se pudo actualizar el alias.', 'warning');
+          return;
+        }
+        if (res && res.data && Array.isArray(res.data.sharedRanking)) {
+          state.sharedRanking = res.data.sharedRanking;
+        }
+      }
+
+      ath.alias = clean;
+      saveState(true);
+      renderAthleteSharedRankingPanel();
+      lucide.createIcons();
+      showToast(`Tu alias único quedó como @${clean}.`, 'success');
+    }
+
+    async function addFriendToSharedStreak() {
+      const ath = state.athletes.find(a => a.id === state.selectedAthleteViewId);
+      const input = document.getElementById('athlete-add-friend-input');
+      if (!ath || !input) return;
+      const query = input.value.trim();
+      if (!query) {
+        showToast('Ingresa un código de racha o @alias para agregar.', 'warning');
+        return;
+      }
+
+      if (state.webhookUrl) {
+        const res = await sendToGoogleSheetsWebhook({
+          tipoRegistro: 'ACTUALIZAR_AMIGOS_RACHA',
+          athleteId: ath.id,
+          deportista: ath.nombre,
+          op: 'add',
+          codeOrAlias: query
+        }, { silent: true, queueOnFailure: false, isCoachAction: !state.isolatedAthleteMode });
+
+        if (res && res.ok && res.data) {
+          if (res.data.ok === false) {
+            showToast(res.data.error || 'No se encontró un deportista con ese código o alias.', 'warning');
+            return;
+          }
+          if (Array.isArray(res.data.amigosRacha)) ath.amigosRacha = res.data.amigosRacha;
+          if (Array.isArray(res.data.sharedRanking)) state.sharedRanking = res.data.sharedRanking;
+          input.value = '';
+          saveState(true);
+          renderAthleteSharedRankingPanel();
+          lucide.createIcons();
+          const addedName = (res.data.added && (res.data.added.nombre || res.data.added.alias)) || query;
+          showToast(`¡${addedName} agregado a tu racha compartida!`, 'success');
+          return;
+        }
+      }
+
+      // Fallback local / sin conexión
+      const qUpper = query.toUpperCase();
+      const qClean = query.replace(/^@+/, '').toLowerCase();
+      const qSlug = slugify(qClean);
+      const target = state.athletes.find(c => {
+        if (c.estado === 'archivado' || slugify(c.id) === slugify(ath.id)) return false;
+        return String(c.codigoRacha || '').toUpperCase() === qUpper ||
+          String(c.alias || '').toLowerCase() === qClean ||
+          slugify(c.id) === qSlug;
+      });
+      if (!target) {
+        showToast('No encontramos ningún deportista con ese código o alias.', 'warning');
+        return;
+      }
+      if (!Array.isArray(ath.amigosRacha)) ath.amigosRacha = [];
+      if (!ath.amigosRacha.includes(target.id)) ath.amigosRacha.push(target.id);
+      if (!Array.isArray(target.amigosRacha)) target.amigosRacha = [];
+      if (!target.amigosRacha.includes(ath.id)) target.amigosRacha.push(ath.id);
+      input.value = '';
+      saveState(true);
+      renderAthleteSharedRankingPanel();
+      lucide.createIcons();
+      showToast(`¡${target.nombre} agregado a tu racha compartida!`, 'success');
+    }
+
+    async function removeFriendFromSharedStreak(friendId) {
+      const ath = state.athletes.find(a => a.id === state.selectedAthleteViewId);
+      if (!ath || !friendId) return;
+      const remSlug = slugify(friendId);
+
+      ath.amigosRacha = (Array.isArray(ath.amigosRacha) ? ath.amigosRacha : []).filter(fid => slugify(fid) !== remSlug);
+      const localTarget = state.athletes.find(a => slugify(a.id) === remSlug);
+      if (localTarget && Array.isArray(localTarget.amigosRacha)) {
+        localTarget.amigosRacha = localTarget.amigosRacha.filter(fid => slugify(fid) !== slugify(ath.id));
+      }
+      if (Array.isArray(state.sharedRanking)) {
+        state.sharedRanking = state.sharedRanking.filter(e => slugify(e.id) !== remSlug);
+      }
+
+      saveState(true);
+      renderAthleteSharedRankingPanel();
+      lucide.createIcons();
+      showToast('Compañero eliminado de tu racha compartida.', 'info');
+
+      if (state.webhookUrl) {
+        const res = await sendToGoogleSheetsWebhook({
+          tipoRegistro: 'ACTUALIZAR_AMIGOS_RACHA',
+          athleteId: ath.id,
+          deportista: ath.nombre,
+          op: 'remove',
+          codeOrAlias: friendId
+        }, { silent: true, queueOnFailure: false, isCoachAction: !state.isolatedAthleteMode });
+        if (res && res.ok && res.data && res.data.ok) {
+          if (Array.isArray(res.data.amigosRacha)) ath.amigosRacha = res.data.amigosRacha;
+          if (Array.isArray(res.data.sharedRanking)) state.sharedRanking = res.data.sharedRanking;
+          saveState(false);
+          renderAthleteSharedRankingPanel();
+          lucide.createIcons();
+        }
+      }
     }
 
     function renderAthleteStreak() {
@@ -6319,13 +7978,31 @@ function jsonResponse(obj) {
       openVideoModal(String(ex.youtube).trim(), ex.nombre || 'Demostración Técnica');
     }
 
+    let _athleteExecSaveTimer = null;
+
+    function scheduleAthleteExecSave() {
+      if (_athleteExecSaveTimer) clearTimeout(_athleteExecSaveTimer);
+      _athleteExecSaveTimer = setTimeout(() => {
+        _athleteExecSaveTimer = null;
+        saveState(false);
+      }, 400);
+    }
+
+    function flushAthleteExecutionSave() {
+      if (_athleteExecSaveTimer) {
+        clearTimeout(_athleteExecSaveTimer);
+        _athleteExecSaveTimer = null;
+        saveState(false);
+      }
+    }
+
     function updateAthleteSessionFeedback(val) {
       const key = `${state.selectedAthleteViewId}__${state.athleteSelectedDate}`;
       const session = state.sessions[key];
       if (!session) return;
       session.feedback = val;
       session.athleteDirty = true;
-      saveState(false);
+      scheduleAthleteExecSave();
     }
 
     function renderAthleteWorkoutWorkspace() {
@@ -6411,7 +8088,7 @@ function jsonResponse(obj) {
                     <div class="flex flex-wrap items-center gap-2">
                       <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#2A3434] text-[#4FBBBC] border border-[#3A4747]">Bloque ${escapeAttr(item.bloque || blk.code)}</span>
                       <span class="text-[11px] font-mono text-[#E2DAC2]/65">${escapeAttr(item.series)} × ${escapeAttr(item.reps)}</span>
-                      <span class="text-[11px] font-mono text-[#E2DAC2] bg-[#2A3434] px-2 py-0.5 rounded">${escapeAttr(item.cargaReal || item.carga)}</span>
+                      <span id="ath-carga-pill-${item.uid}" class="text-[11px] font-mono text-[#E2DAC2] bg-[#2A3434] px-2 py-0.5 rounded">${escapeAttr(item.cargaReal || item.carga)}</span>
                       ${isDone ? `<span class="text-[10px] font-mono font-bold text-[#4FBBBC]">✓ REALIZADO (RPE ${escapeAttr(item.rpe)})</span>` : ''}
                     </div>
                     <h4 class="text-sm sm:text-base font-bold text-[#E2DAC2] mt-1 truncate">${escapeAttr(item.nombre)}</h4>
@@ -6478,15 +8155,15 @@ function jsonResponse(obj) {
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end pt-1">
                   <div class="sm:col-span-3">
                     <label class="block text-[10px] font-mono uppercase text-[#E2DAC2]/65 mb-1">Carga Real Utilizada</label>
-                    <input type="text" value="${escapeAttr(item.cargaReal || item.carga)}" oninput="updateAthleteExecution('${item.uid}', 'cargaReal', this.value)" class="w-full bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl px-3 py-2 text-xs font-mono font-bold text-[#E2DAC2] outline-none" />
+                    <input type="text" value="${escapeAttr(item.cargaReal || item.carga)}" onclick="event.stopPropagation()" oninput="updateAthleteExecution('${item.uid}', 'cargaReal', this.value)" onblur="flushAthleteExecutionSave()" class="w-full bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl px-3 py-2 text-xs font-mono font-bold text-[#E2DAC2] outline-none" />
                   </div>
                   <div class="sm:col-span-4">
                     <label class="block text-[10px] font-mono uppercase text-[#E2DAC2]/65 mb-1">Material / Implemento Usado</label>
-                    <input type="text" value="${escapeAttr(item.materialReal || item.equipamiento)}" oninput="updateAthleteExecution('${item.uid}', 'materialReal', this.value)" class="w-full bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl px-3 py-2 text-xs text-[#E2DAC2] outline-none" />
+                    <input type="text" value="${escapeAttr(item.materialReal || item.equipamiento)}" onclick="event.stopPropagation()" oninput="updateAthleteExecution('${item.uid}', 'materialReal', this.value)" onblur="flushAthleteExecutionSave()" class="w-full bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl px-3 py-2 text-xs text-[#E2DAC2] outline-none" />
                   </div>
                   <div class="sm:col-span-2">
                     <label class="block text-[10px] font-mono uppercase text-[#E2DAC2]/65 mb-1">RPE (1 - 10)</label>
-                    <select onchange="updateAthleteExecution('${item.uid}', 'rpe', Number(this.value))" class="w-full bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl px-2.5 py-2 text-xs font-mono font-bold text-[#4FBBBC] outline-none">
+                    <select onclick="event.stopPropagation()" onchange="updateAthleteExecution('${item.uid}', 'rpe', Number(this.value)); flushAthleteExecutionSave()" class="w-full bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl px-2.5 py-2 text-xs font-mono font-bold text-[#4FBBBC] outline-none">
                       ${[1,2,3,4,5,6,7,8,9,10].map(n =>
                         `<option value="${n}" ${Number(item.rpe) === n ? 'selected' : ''}>RPE ${n}</option>`
                       ).join('')}
@@ -6590,7 +8267,7 @@ function jsonResponse(obj) {
             <label for="athlete-session-feedback" class="block text-[11px] font-mono uppercase text-[#F39120] mb-1.5 flex items-center gap-1.5">
               <i data-lucide="message-square" class="w-3.5 h-3.5"></i> Comentarios para tu Entrenador (Opcional)
             </label>
-            <textarea id="athlete-session-feedback" rows="2" oninput="updateAthleteSessionFeedback(this.value)" placeholder="¿Cómo te sentiste? ¿Alguna molestia, ajuste de carga o sensación en los bloques?" class="w-full bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl px-3.5 py-2.5 text-xs text-[#E2DAC2] placeholder-[#E2DAC2]/45 outline-none resize-y">${escapeAttr(session.feedback || '')}</textarea>
+            <textarea id="athlete-session-feedback" rows="2" onclick="event.stopPropagation()" oninput="updateAthleteSessionFeedback(this.value)" onblur="flushAthleteExecutionSave()" placeholder="¿Cómo te sentiste? ¿Alguna molestia, ajuste de carga o sensación en los bloques?" class="w-full bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl px-3.5 py-2.5 text-xs text-[#E2DAC2] placeholder-[#E2DAC2]/45 outline-none resize-y">${escapeAttr(session.feedback || '')}</textarea>
           </div>
           <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2 border-t border-[#3A4747]/70">
             ${existingSubmission ? `
@@ -6801,7 +8478,11 @@ function jsonResponse(obj) {
       if (!ex) return;
       ex[field] = value;
       session.athleteDirty = true;
-      saveState(false);
+      if (field === 'cargaReal') {
+        const pill = document.getElementById(`ath-carga-pill-${uid}`);
+        if (pill) pill.textContent = String(value || ex.carga || '');
+      }
+      scheduleAthleteExecSave();
     }
 
     function toggleExerciseDone(uid) {
@@ -6946,6 +8627,7 @@ function jsonResponse(obj) {
     }
 
     async function commitFinishWorkoutSession(isModification = false) {
+      flushAthleteExecutionSave();
       const key = `${state.selectedAthleteViewId}__${state.athleteSelectedDate}`;
       const session = state.sessions[key];
       if (!session) return;
@@ -7318,6 +9000,60 @@ function jsonResponse(obj) {
       document.getElementById('modal-video').classList.add('hidden');
     }
 
+    const WEEKDAY_CHIP_ORDER = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+
+    function setSelectedFixedDays(prefix, daysArr) {
+      const container = document.getElementById(`${prefix}-ath-fixed-days`);
+      if (!container) return;
+      const selectedSet = new Set(Array.isArray(daysArr) ? daysArr : []);
+      container.querySelectorAll('button[data-day]').forEach(btn => {
+        const day = btn.getAttribute('data-day');
+        const active = selectedSet.has(day);
+        btn.setAttribute('data-selected', active ? '1' : '0');
+        btn.className = active
+          ? 'px-2.5 py-1 rounded-lg bg-[#4FBBBC] border border-[#4FBBBC] text-[11px] font-mono font-bold text-[#222A2A] transition-colors'
+          : 'px-2.5 py-1 rounded-lg bg-[#2A3434] border border-[#3A4747] text-[11px] font-mono text-[#E2DAC2]/75 hover:border-[#4FBBBC]/60 transition-colors';
+      });
+    }
+
+    function toggleFixedDayChip(prefix, day) {
+      const current = getSelectedFixedDays(prefix);
+      const next = current.includes(day)
+        ? current.filter(d => d !== day)
+        : [...current, day];
+      setSelectedFixedDays(prefix, next);
+    }
+
+    function getSelectedFixedDays(prefix) {
+      const container = document.getElementById(`${prefix}-ath-fixed-days`);
+      if (!container) return [];
+      const chosen = [];
+      container.querySelectorAll('button[data-day][data-selected="1"]').forEach(btn => {
+        chosen.push(btn.getAttribute('data-day'));
+      });
+      return WEEKDAY_CHIP_ORDER.filter(d => chosen.includes(d));
+    }
+
+    function updateModalAgePreview(prefix) {
+      const input = document.getElementById(`${prefix}-ath-birthdate`);
+      const preview = document.getElementById(`${prefix}-ath-age-preview`);
+      if (!input || !preview) return;
+      const val = input.value.trim();
+      const age = calculateAgeFromISO(val);
+      if (age === null) {
+        preview.textContent = '';
+        return;
+      }
+      const bday = getBirthdayReminderInfo({ fechaNacimiento: val });
+      if (bday && bday.type === 'today') {
+        preview.textContent = `Edad: ${age} años • 🎂 ¡Hoy cumple años!`;
+      } else if (bday && bday.type === 'tomorrow') {
+        preview.textContent = `Edad: ${age} años • 🎂 ¡Cumple mañana!`;
+      } else {
+        preview.textContent = `Edad calculada: ${age} años`;
+      }
+    }
+
     function openNewAthleteModal() {
       document.getElementById('new-ath-name').value = '';
       document.getElementById('new-ath-discipline').value = '';
@@ -7326,6 +9062,24 @@ function jsonResponse(obj) {
       document.getElementById('new-ath-secondary-goals').value = '';
       document.getElementById('new-ath-equip').value = '';
       document.getElementById('new-ath-notes').value = '';
+      const aliasEl = document.getElementById('new-ath-alias');
+      if (aliasEl) aliasEl.value = '';
+      const bdayEl = document.getElementById('new-ath-birthdate');
+      if (bdayEl) bdayEl.value = '';
+      const weightEl = document.getElementById('new-ath-weight');
+      if (weightEl) weightEl.value = '';
+      const heightEl = document.getElementById('new-ath-height');
+      if (heightEl) heightEl.value = '';
+      const illEl = document.getElementById('new-ath-illnesses');
+      if (illEl) illEl.value = '';
+      const medsEl = document.getElementById('new-ath-meds');
+      if (medsEl) medsEl.value = '';
+      const evalEl = document.getElementById('new-ath-eval-date');
+      if (evalEl) evalEl.value = '';
+      const nextEvalEl = document.getElementById('new-ath-next-eval-date');
+      if (nextEvalEl) nextEvalEl.value = '';
+      setSelectedFixedDays('new', []);
+      updateModalAgePreview('new');
       document.getElementById('modal-new-athlete').classList.remove('hidden');
       lucide.createIcons();
     }
@@ -7347,16 +9101,46 @@ function jsonResponse(obj) {
         uniqueId = `${baseSlug}-${counter++}`;
       }
 
+      const rawAlias = (document.getElementById('new-ath-alias')?.value || '').trim().replace(/^@+/, '').replace(/[^a-zA-Z0-9._-]/g, '');
+      let finalAlias = rawAlias || uniqueId;
+      if (rawAlias) {
+        if (rawAlias.length < 3) {
+          showToast('El alias debe tener al menos 3 caracteres (o déjalo vacío para generarlo automático).', 'warning');
+          return;
+        }
+        const dup = state.athletes.some(a => String(a.alias || '').trim().toLowerCase() === rawAlias.toLowerCase());
+        if (dup) {
+          showToast(`El alias @${rawAlias} ya está en uso por otro deportista. Elige uno distinto.`, 'warning');
+          return;
+        }
+      } else {
+        let aIdx = 2;
+        while (state.athletes.some(a => String(a.alias || '').trim().toLowerCase() === finalAlias.toLowerCase())) {
+          finalAlias = `${uniqueId}${aIdx++}`;
+        }
+      }
+
       const newAthlete = {
         id: uniqueId,
         nombre: name,
         disciplina: document.getElementById('new-ath-discipline').value.trim() || 'Entrenamiento Funcional',
         objetivo: document.getElementById('new-ath-goal').value.trim() || 'Acondicionamiento General',
         metaSemanal: Number(document.getElementById('new-ath-weekly-target').value) || 4,
+        diasFijos: getSelectedFixedDays('new'),
         objetivosSecundarios: document.getElementById('new-ath-secondary-goals').value.trim() || 'Constancia y técnica',
         equipamiento: document.getElementById('new-ath-equip').value.trim() || 'Gimnasio / Funcional',
         lesiones: document.getElementById('new-ath-notes').value.trim() || 'Sin observaciones',
         intensidad: 'RPE 7 - 8',
+        alias: finalAlias,
+        codigoRacha: generateStreakCode(uniqueId),
+        amigosRacha: [],
+        fechaNacimiento: (document.getElementById('new-ath-birthdate')?.value || '').trim(),
+        peso: (document.getElementById('new-ath-weight')?.value || '').trim(),
+        estatura: (document.getElementById('new-ath-height')?.value || '').trim(),
+        enfermedades: (document.getElementById('new-ath-illnesses')?.value || '').trim(),
+        medicamentos: (document.getElementById('new-ath-meds')?.value || '').trim(),
+        fechaEvaluacion: (document.getElementById('new-ath-eval-date')?.value || '').trim(),
+        fechaProxEvaluacion: (document.getElementById('new-ath-next-eval-date')?.value || '').trim(),
         accessToken: generateAccessToken(10),
         estado: 'activo'
       };
@@ -7384,6 +9168,24 @@ function jsonResponse(obj) {
       document.getElementById('edit-ath-intensity').value = ath.intensidad || 'RPE 7 - 8';
       document.getElementById('edit-ath-equip').value = ath.equipamiento || '';
       document.getElementById('edit-ath-notes').value = ath.lesiones || '';
+      const aliasEl = document.getElementById('edit-ath-alias');
+      if (aliasEl) aliasEl.value = ath.alias || ath.id || '';
+      const bdayEl = document.getElementById('edit-ath-birthdate');
+      if (bdayEl) bdayEl.value = ath.fechaNacimiento || '';
+      const weightEl = document.getElementById('edit-ath-weight');
+      if (weightEl) weightEl.value = ath.peso || '';
+      const heightEl = document.getElementById('edit-ath-height');
+      if (heightEl) heightEl.value = ath.estatura || '';
+      const illEl = document.getElementById('edit-ath-illnesses');
+      if (illEl) illEl.value = ath.enfermedades || '';
+      const medsEl = document.getElementById('edit-ath-meds');
+      if (medsEl) medsEl.value = ath.medicamentos || '';
+      const evalEl = document.getElementById('edit-ath-eval-date');
+      if (evalEl) evalEl.value = ath.fechaEvaluacion || '';
+      const nextEvalEl = document.getElementById('edit-ath-next-eval-date');
+      if (nextEvalEl) nextEvalEl.value = ath.fechaProxEvaluacion || '';
+      setSelectedFixedDays('edit', Array.isArray(ath.diasFijos) ? ath.diasFijos : []);
+      updateModalAgePreview('edit');
       document.getElementById('modal-edit-athlete').classList.remove('hidden');
       lucide.createIcons();
     }
@@ -7400,14 +9202,38 @@ function jsonResponse(obj) {
         showToast('El nombre del deportista no puede estar vacío.', 'warning');
         return;
       }
+
+      const rawAlias = (document.getElementById('edit-ath-alias')?.value || '').trim().replace(/^@+/, '').replace(/[^a-zA-Z0-9._-]/g, '');
+      if (rawAlias) {
+        if (rawAlias.length < 3) {
+          showToast('El alias debe tener al menos 3 caracteres.', 'warning');
+          return;
+        }
+        const dup = state.athletes.some(a => a.id !== ath.id && String(a.alias || '').trim().toLowerCase() === rawAlias.toLowerCase());
+        if (dup) {
+          showToast(`El alias @${rawAlias} ya está en uso por otro deportista. Elige uno distinto.`, 'warning');
+          return;
+        }
+        ath.alias = rawAlias;
+      }
+
       ath.nombre = newName;
       ath.disciplina = document.getElementById('edit-ath-discipline').value.trim() || 'Entrenamiento';
       ath.objetivo = document.getElementById('edit-ath-goal').value.trim() || 'Acondicionamiento General';
       ath.metaSemanal = Number(document.getElementById('edit-ath-weekly-target').value) || 4;
+      ath.diasFijos = getSelectedFixedDays('edit');
       ath.objetivosSecundarios = document.getElementById('edit-ath-secondary-goals').value.trim();
       ath.intensidad = document.getElementById('edit-ath-intensity').value.trim() || 'RPE 7 - 8';
       ath.equipamiento = document.getElementById('edit-ath-equip').value.trim() || 'Gimnasio / Funcional';
       ath.lesiones = document.getElementById('edit-ath-notes').value.trim() || 'Sin observaciones';
+      ath.fechaNacimiento = (document.getElementById('edit-ath-birthdate')?.value || '').trim();
+      ath.peso = (document.getElementById('edit-ath-weight')?.value || '').trim();
+      ath.estatura = (document.getElementById('edit-ath-height')?.value || '').trim();
+      ath.enfermedades = (document.getElementById('edit-ath-illnesses')?.value || '').trim();
+      ath.medicamentos = (document.getElementById('edit-ath-meds')?.value || '').trim();
+      ath.fechaEvaluacion = (document.getElementById('edit-ath-eval-date')?.value || '').trim();
+      ath.fechaProxEvaluacion = (document.getElementById('edit-ath-next-eval-date')?.value || '').trim();
+      if (!ath.codigoRacha) ath.codigoRacha = generateStreakCode(ath.id || ath.nombre);
 
       saveState(true);
       closeEditAthleteModal();
