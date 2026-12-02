@@ -4,24 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#181F1F" />
-  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KENAI" />
-  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
-  <link rel="manifest" href="manifest.webmanifest" />
-  <!-- iOS Native Launch Splash Screens -->
-  <link rel="apple-touch-startup-image" href="icons/splash/splash-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
-  <link rel="apple-touch-startup-image" href="icons/splash/splash-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
-  <link rel="apple-touch-startup-image" href="icons/splash/splash-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
-  <link rel="apple-touch-startup-image" href="icons/splash/splash-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
-  <link rel="apple-touch-startup-image" href="icons/splash/splash-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
-  <link rel="apple-touch-startup-image" href="icons/splash/splash-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
-  <link rel="apple-touch-startup-image" href="icons/splash/splash-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
-  <link rel="apple-touch-startup-image" href="icons/splash/splash-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
-  <link rel="apple-touch-startup-image" href="icons/splash/splash-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23222A2A'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%234FBBBC' stroke-width='3'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='monospace' font-weight='800' font-size='30' fill='%23E2DAC2'%3EK%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22KENAI%22%2C%22short_name%22%3A%22KENAI%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23181F1F%22%2C%22theme_color%22%3A%22%23181F1F%22%7D" />
   <title>KENAI</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -199,141 +186,9 @@
       border-color: rgba(243, 145, 32, 0.60) !important;
       color: #F39120 !important;
     }
-
-    /* KENAI Launch Splash Screen */
-    #kenai-splash {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 18px;
-      background:
-        radial-gradient(circle at 50% 42%, rgba(243, 145, 32, 0.11), transparent 46%),
-        radial-gradient(circle at 50% 56%, rgba(79, 187, 188, 0.08), transparent 52%),
-        #182424;
-      transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: opacity, transform;
-    }
-    #kenai-splash.kenai-splash-hide {
-      opacity: 0;
-      transform: scale(1.035);
-      pointer-events: none;
-    }
-    .kenai-splash-logo-wrap {
-      position: relative;
-      width: 118px;
-      height: 118px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      animation: kenai-splash-pop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-    .kenai-splash-logo-wrap::before {
-      content: "";
-      position: absolute;
-      inset: -12px;
-      border-radius: 999px;
-      background: radial-gradient(circle, rgba(243, 145, 32, 0.24) 0%, rgba(79, 187, 188, 0.10) 48%, transparent 72%);
-      animation: kenai-splash-glow 1.5s ease-in-out infinite alternate;
-    }
-    .kenai-splash-logo {
-      position: relative;
-      width: 118px;
-      height: 118px;
-      border-radius: 26px;
-      object-fit: cover;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
-    }
-    .kenai-splash-title {
-      margin: 0;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: 0.28em;
-      padding-left: 0.28em;
-      color: #E2DAC2;
-      animation: kenai-splash-fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
-    }
-    .kenai-splash-dots {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      animation: kenai-splash-fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
-    }
-    .kenai-splash-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      animation: kenai-dot-pulse 1.05s ease-in-out infinite;
-    }
-    .kenai-splash-dot:nth-child(1) { background: #4FBBBC; animation-delay: 0s; }
-    .kenai-splash-dot:nth-child(2) { background: #F39120; animation-delay: 0.16s; }
-    .kenai-splash-dot:nth-child(3) { background: #EC4624; animation-delay: 0.32s; }
-    @keyframes kenai-splash-pop {
-      0% { opacity: 0; transform: scale(0.84) translateY(8px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    @keyframes kenai-splash-fade-up {
-      0% { opacity: 0; transform: translateY(8px); }
-      100% { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes kenai-splash-glow {
-      0% { opacity: 0.55; transform: scale(0.95); }
-      100% { opacity: 1; transform: scale(1.06); }
-    }
-    @keyframes kenai-dot-pulse {
-      0%, 100% { opacity: 0.38; transform: scale(0.85); }
-      50% { opacity: 1; transform: scale(1.22); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .kenai-splash-logo-wrap, .kenai-splash-logo-wrap::before, .kenai-splash-title, .kenai-splash-dots, .kenai-splash-dot {
-        animation: none !important;
-      }
-    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-[#4FBBBC]/30 selection:text-[#4FBBBC]">
-
-  <!-- KENAI LAUNCH SPLASH SCREEN -->
-  <div id="kenai-splash" role="status" aria-label="Cargando KENAI">
-    <div class="kenai-splash-logo-wrap">
-      <img src="icons/icon-512.png" alt="KENAI" class="kenai-splash-logo" />
-    </div>
-    <p class="kenai-splash-title">KENAI</p>
-    <div class="kenai-splash-dots" aria-hidden="true">
-      <span class="kenai-splash-dot"></span>
-      <span class="kenai-splash-dot"></span>
-      <span class="kenai-splash-dot"></span>
-    </div>
-  </div>
-  <script>
-    (function () {
-      var splash = document.getElementById('kenai-splash');
-      if (!splash) return;
-      var dismissed = false;
-      var minTimeReached = false;
-      var domReady = document.readyState !== 'loading';
-      var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var minMs = reduced ? 250 : 850;
-      function dismissSplash() {
-        if (dismissed) return;
-        dismissed = true;
-        splash.classList.add('kenai-splash-hide');
-        setTimeout(function () { if (splash && splash.parentNode) splash.parentNode.removeChild(splash); }, 420);
-      }
-      function tryDismiss() {
-        if (minTimeReached && domReady) dismissSplash();
-      }
-      setTimeout(function () { minTimeReached = true; tryDismiss(); }, minMs);
-      if (!domReady) {
-        document.addEventListener('DOMContentLoaded', function () { domReady = true; tryDismiss(); }, { once: true });
-      }
-      setTimeout(dismissSplash, 1800);
-    })();
-  </script>
 
   <!-- TOP NAVIGATION BAR -->
   <header class="sticky top-0 z-40 bg-[#181F1F]/95 backdrop-blur-md border-b border-[#3A4747]">
@@ -346,7 +201,9 @@
           <span class="w-2.5 h-2.5 rounded-full bg-[#EC4624]"></span>
         </div>
         <div class="flex items-center gap-2.5 min-w-0">
-          <img src="icons/icon-192.png" alt="KENAI" class="w-8 h-8 rounded-lg border border-[#4FBBBC]/45 object-cover shrink-0" />
+          <div class="w-8 h-8 rounded-lg bg-[#4FBBBC]/15 border border-[#4FBBBC]/55 flex items-center justify-center text-[#4FBBBC] shrink-0">
+            <i data-lucide="dumbbell" class="w-4 h-4"></i>
+          </div>
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <h1 class="text-base sm:text-lg font-extrabold tracking-widest text-[#E2DAC2] truncate">KENAI</h1>
@@ -435,7 +292,7 @@
             <label for="coach-login-username" class="block text-[#E2DAC2]/75 font-mono mb-1">Nombre de Usuario</label>
             <div class="relative">
               <i data-lucide="user" class="w-4 h-4 text-[#4FBBBC] absolute left-3 top-1/2 -translate-y-1/2"></i>
-              <input type="text" id="coach-login-username" autocomplete="username" placeholder="Ej. admin" class="w-full bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl pl-9 pr-3 py-2.5 text-sm font-mono text-[#E2DAC2] outline-none" />
+              <input type="text" id="coach-login-username" value="" autocomplete="username" placeholder="Ingresa tu usuario" class="w-full bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl pl-9 pr-3 py-2.5 text-sm font-mono text-[#E2DAC2] outline-none" />
             </div>
           </div>
 
@@ -443,7 +300,7 @@
             <label for="coach-login-password" class="block text-[#E2DAC2]/75 font-mono mb-1">Clave</label>
             <div class="relative">
               <i data-lucide="key-round" class="w-4 h-4 text-[#F39120] absolute left-3 top-1/2 -translate-y-1/2"></i>
-              <input type="password" id="coach-login-password" autocomplete="current-password" placeholder="••••" class="w-full bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl pl-9 pr-10 py-2.5 text-sm font-mono text-[#E2DAC2] outline-none" />
+              <input type="password" id="coach-login-password" value="" autocomplete="current-password" placeholder="Ingresa tu clave" class="w-full bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl pl-9 pr-10 py-2.5 text-sm font-mono text-[#E2DAC2] outline-none" />
               <button type="button" id="btn-toggle-login-pwd" onclick="toggleLoginPasswordVisibility()" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#E2DAC2]/55 hover:text-[#E2DAC2]" title="Mostrar u ocultar clave">
                 <i data-lucide="eye" class="w-4 h-4"></i>
               </button>
@@ -460,7 +317,6 @@
 
         <div class="pt-3 border-t border-[#3A4747]/80 space-y-1.5 text-[11px] text-[#E2DAC2]/60">
           <p class="font-mono text-[#E2DAC2]/75">Tu sesión permanecerá abierta en este dispositivo hasta que presiones <strong class="text-[#E2DAC2]">Salir</strong>.</p>
-          <p class="text-[10px] font-mono text-[#4FBBBC]/85">Acceso inicial por defecto: usuario <strong>admin</strong> • clave <strong>6647</strong>.</p>
           <p class="text-[10px] text-[#E2DAC2]/50">¿Eres deportista? Abre el enlace personal que te envió tu entrenador.</p>
         </div>
       </div>
@@ -1438,7 +1294,7 @@
           </div>
           <div class="sm:col-span-4">
             <label class="block font-semibold text-[#E2DAC2] mb-1">3. Clave Coach (`COACH_API_KEY`):</label>
-            <input type="text" id="coach-key-input" placeholder="6647" class="w-full bg-[#2A3434] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl px-3 py-2 font-mono text-xs text-[#E2DAC2] outline-none" />
+            <input type="password" id="coach-key-input" placeholder="Tu clave de entrenador" class="w-full bg-[#2A3434] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl px-3 py-2 font-mono text-xs text-[#E2DAC2] outline-none" />
             <p class="text-[11px] text-[#E2DAC2]/65 mt-1">Debe coincidir con el Apps Script.</p>
           </div>
         </div>
@@ -1464,7 +1320,7 @@
 // KENAI - Google Apps Script Web App v2.7 (Multi-Entrenador + Chat + Rachas)
 // Desplegar como: Aplicación web | Ejecutar como: Yo | Acceso: Cualquier persona
 // ============================================================================
-var COACH_API_KEY = "6647";
+var COACH_API_KEY = "CAMBIA_ESTA_CLAVE";
 var DEFAULT_ADMIN_USERNAME = "admin";
 
 function doGet(e) {
@@ -3477,8 +3333,8 @@ function jsonResponse(obj) {
 
     // Fija aquí tu URL /exec de Google Apps Script para que los links permanentes sean cortos (sin ?webhook=...)
     const DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwJUG2gSiOlZ6qTZMsEBCfVRtJcvlCqRAZu-GPBmwa2ZX9Q2GeRdVihtou3zdN0SBi_/exec';
-    // Debe coincidir con COACH_API_KEY en tu Google Apps Script
-    const DEFAULT_COACH_KEY = '6647';
+    // Las credenciales de entrenadores se validan directamente contra Google Sheets (pestaña Entrenadores)
+    const DEFAULT_COACH_KEY = '';
 
     const STORAGE_KEY = 'ttt_workout_hub_v2_state';
     const BROADCAST_CHANNEL_NAME = 'ttt_workout_hub_sync_v22';
@@ -5339,12 +5195,8 @@ function jsonResponse(obj) {
           } else if (res && res.data && res.data.ok === false) {
             showErr(res.data.error || 'Usuario o clave incorrectos.');
             return;
-          } else if (username === 'admin' && password === (state.coachKey || DEFAULT_COACH_KEY || '6647')) {
-            // Fallback seguro si Apps Script aún está en versión anterior a v2.7
-            verifiedCoach = { username: 'admin', nombre: 'Entrenador Principal', rol: 'admin', estado: 'activo' };
-            showToast('Sesión iniciada. Revisa "Sheets Sync" → "Probar Conexión" para verificar tu Apps Script v2.7.', 'warning');
           } else {
-            showErr((res && res.error) || 'Usuario o clave incorrectos (o falta actualizar Apps Script a v2.7).');
+            showErr((res && res.error) || 'No se pudo validar tu usuario y clave. Revisa tu conexión.');
             return;
           }
         } else {
@@ -5352,8 +5204,6 @@ function jsonResponse(obj) {
           const localMatch = (state.coaches || []).find(c => normalizeCoachUsername(c.username) === username && c.clave === password && c.estado !== 'inactivo');
           if (localMatch) {
             verifiedCoach = localMatch;
-          } else if (username === 'admin' && password === (state.coachKey || DEFAULT_COACH_KEY || '6647')) {
-            verifiedCoach = { username: 'admin', nombre: 'Entrenador Principal', rol: 'admin', estado: 'activo' };
           } else {
             showErr('Usuario o clave incorrectos.');
             return;
@@ -5400,6 +5250,7 @@ function jsonResponse(obj) {
     function logoutCoachSession(silent = false) {
       closeManageCoachesModal();
       state.coachSession = null;
+      state.coachKey = '';
       state.athletes = [];
       state.sessions = {};
       state.history = [];
