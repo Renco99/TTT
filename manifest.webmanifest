@@ -1,0 +1,28 @@
+{
+  "name": "KENAI",
+  "short_name": "KENAI",
+  "description": "KENAI — Training to Titans",
+  "display": "standalone",
+  "background_color": "#182424",
+  "theme_color": "#181F1F",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
