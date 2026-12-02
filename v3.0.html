@@ -695,54 +695,54 @@
       <!-- ATHLETE MAIN CONTENT WRAPPER (Hidden when access is denied) -->
       <div id="athlete-main-content" class="space-y-6">
 
-        <!-- ATHLETE HEADER + COMPACT ANIMATED STREAK WIDGET -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-          <!-- Welcome, Profile Selector & Quick Start CTA -->
-          <div class="lg:col-span-6 sec-profile border rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3">
-            <div class="flex items-start justify-between gap-3">
-              <div class="min-w-0">
-                <h2 id="athlete-greeting" class="text-xl sm:text-2xl font-extrabold text-[#E2DAC2] leading-tight truncate">Hola, Deportista</h2>
-                <p id="athlete-today-str" class="text-xs font-mono text-[#E2DAC2]/65 mt-0.5"></p>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <button id="btn-athlete-refresh" type="button" onclick="refreshAthleteDataFromSheets(true)" title="Actualizar pauta e historial desde Google Sheets" class="px-2.5 py-2 rounded-xl bg-[#2A3434] hover:bg-[#323E3E] border border-[#3A4747] hover:border-[#4FBBBC]/60 text-xs font-semibold text-[#4FBBBC] flex items-center gap-1.5 transition-colors">
-                  <span id="athlete-refresh-icon-wrap" class="inline-flex"><i id="athlete-refresh-icon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i></span>
-                  <span class="hidden sm:inline">Actualizar</span>
-                </button>
-                <div id="athlete-switcher-wrapper" class="w-36 sm:w-44">
-                  <label class="block text-[10px] font-mono uppercase text-[#E2DAC2]/55 mb-1">Perfil</label>
-                  <select id="athlete-profile-select" onchange="onAthleteProfileSwitch()" class="w-full bg-[#2A3434] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl px-2.5 py-1.5 text-xs font-semibold text-[#E2DAC2] outline-none">
-                  </select>
-                </div>
-              </div>
+        <!-- ATHLETE HERO HEADER + QUICK START CTA -->
+        <div class="sec-profile border rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h2 id="athlete-greeting" class="text-xl sm:text-2xl font-extrabold text-[#E2DAC2] leading-tight truncate">Hola, Deportista</h2>
+              <p id="athlete-today-str" class="text-xs font-mono text-[#E2DAC2]/65 mt-0.5"></p>
             </div>
-
-            <!-- Prominent Start Today's Session CTA -->
-            <div id="athlete-start-cta-container">
-              <!-- Populated dynamically -->
-            </div>
-
-            <!-- Collapsible Athlete Info (Collapsed by default to keep screen clean) -->
-            <div class="pt-2.5 border-t border-[#3A4747]/80">
-              <button type="button" onclick="toggleCollapsibleSection('athlete-profile-info')" class="w-full flex items-center justify-between gap-2 text-[11px] font-mono text-[#E2DAC2]/75 hover:text-[#4FBBBC] transition-colors select-none">
-                <span class="flex items-center gap-1.5">
-                  <i data-lucide="info" class="w-3.5 h-3.5 text-[#4FBBBC]"></i>
-                  <span>Ver perfil, objetivos y equipamiento</span>
-                </span>
-                <span class="p-1 rounded-md bg-[#2A3434] text-[#E2DAC2]/65">
-                  <i id="sec-chev-athlete-profile-info" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform"></i>
-                </span>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="btn-athlete-refresh" type="button" onclick="refreshAthleteDataFromSheets(true)" title="Actualizar pauta e historial desde Google Sheets" class="px-2.5 py-2 rounded-xl bg-[#2A3434] hover:bg-[#323E3E] border border-[#3A4747] hover:border-[#4FBBBC]/60 text-xs font-semibold text-[#4FBBBC] flex items-center gap-1.5 transition-colors">
+                <span id="athlete-refresh-icon-wrap" class="inline-flex"><i id="athlete-refresh-icon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i></span>
+                <span class="hidden sm:inline">Actualizar</span>
               </button>
-              <div id="sec-body-athlete-profile-info" class="hidden mt-2.5 pt-2.5 border-t border-[#3A4747]/60">
-                <div id="athlete-goal-bar" class="space-y-1.5 text-xs">
-                  <!-- Objective, secondary goals & equipment summary -->
-                </div>
+              <div id="athlete-switcher-wrapper" class="w-36 sm:w-44">
+                <label class="block text-[10px] font-mono uppercase text-[#E2DAC2]/55 mb-1">Perfil</label>
+                <select id="athlete-profile-select" onchange="onAthleteProfileSwitch()" class="w-full bg-[#2A3434] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl px-2.5 py-1.5 text-xs font-semibold text-[#E2DAC2] outline-none">
+                </select>
               </div>
             </div>
           </div>
 
-          <!-- COMPACT ANIMATED STREAK TRACKER & WEEKLY GOAL WIDGET -->
-          <div class="lg:col-span-6 sec-streak border rounded-2xl p-4 sm:p-5 neon-glow flex flex-col justify-between gap-3">
+          <!-- Prominent Start Today's Session CTA -->
+          <div id="athlete-start-cta-container">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Collapsible Athlete Info (Collapsed by default to keep screen clean) -->
+          <div class="pt-2.5 border-t border-[#3A4747]/80">
+            <button type="button" onclick="toggleCollapsibleSection('athlete-profile-info')" class="w-full flex items-center justify-between gap-2 text-[11px] font-mono text-[#E2DAC2]/75 hover:text-[#4FBBBC] transition-colors select-none">
+              <span class="flex items-center gap-1.5">
+                <i data-lucide="info" class="w-3.5 h-3.5 text-[#4FBBBC]"></i>
+                <span>Ver perfil, objetivos y equipamiento</span>
+              </span>
+              <span class="p-1 rounded-md bg-[#2A3434] text-[#E2DAC2]/65">
+                <i id="sec-chev-athlete-profile-info" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform"></i>
+              </span>
+            </button>
+            <div id="sec-body-athlete-profile-info" class="hidden mt-2.5 pt-2.5 border-t border-[#3A4747]/60">
+              <div id="athlete-goal-bar" class="space-y-1.5 text-xs">
+                <!-- Objective, secondary goals & equipment summary -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TWO STREAK CARDS SIDE BY SIDE: PERSONAL STREAK + SHARED STREAKS & RANKING -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+          <!-- CARD 1: PERSONAL ANIMATED STREAK TRACKER & WEEKLY GOAL WIDGET -->
+          <div class="sec-streak border rounded-2xl p-4 sm:p-5 neon-glow flex flex-col justify-between gap-3">
             <div class="flex items-center justify-between gap-3">
               <!-- Hero Flame (Frozen when workout pending today / Alive when completed) + Big Streak Days -->
               <div class="flex items-center gap-3 min-w-0">
@@ -805,6 +805,54 @@
               </div>
             </div>
           </div>
+
+          <!-- CARD 2: SHARED STREAKS & WEIGHTED RANKING (TWIN CARD NEXT TO PERSONAL STREAK) -->
+          <div class="sec-streak border rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3">
+            <!-- Top Summary Header matching Personal Streak aesthetics -->
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#F39120]/20 via-[#4FBBBC]/12 to-[#222A2A] border border-[#F39120]/60 flex items-center justify-center shrink-0 text-[#F39120]">
+                  <i data-lucide="users" class="w-6 h-6 sm:w-7 sm:h-7"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-baseline gap-2">
+                    <span id="athlete-shared-rank-num" class="text-3xl sm:text-4xl font-black text-[#F39120] font-mono leading-none">#1</span>
+                    <div class="leading-tight min-w-0">
+                      <span class="block text-xs font-extrabold uppercase tracking-wider text-[#E2DAC2]">Racha Compartida</span>
+                      <span id="athlete-shared-friends-sub" class="block text-[11px] font-mono text-[#4FBBBC] font-semibold truncate">Invita amigos con tu código</span>
+                    </div>
+                  </div>
+                  <span id="athlete-shared-badge" class="inline-flex items-center gap-1 mt-1 text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#F39120]/15 border border-[#F39120]/50 text-[#F39120]">Código y Ranking</span>
+                </div>
+              </div>
+
+              <button type="button" onclick="copyAthleteStreakCode()" class="px-2.5 py-2 rounded-xl bg-[#181F1F]/85 hover:bg-[#F39120] text-[#F39120] hover:text-[#222A2A] border border-[#F39120]/55 text-[11px] font-mono font-bold flex items-center gap-1.5 shrink-0 transition-colors" title="Copiar tu código de racha">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span id="athlete-shared-code-quick" class="hidden sm:inline">Copiar</span>
+              </button>
+            </div>
+
+            <!-- Compact Live Mini-Leaderboard Preview -->
+            <div id="athlete-shared-mini-preview" class="bg-[#181F1F]/75 border border-[#3A4747] rounded-xl px-3 py-2 text-[11px] text-[#E2DAC2]/75">
+              <!-- Populated dynamically -->
+            </div>
+
+            <!-- Expandable Full Controls (Alias, Add Friend, Weekly/Historical Ranking) -->
+            <div class="pt-2 border-t border-[#3A4747]/80">
+              <div class="flex items-center justify-between text-[11px] font-mono text-[#E2DAC2]/75 hover:text-[#F39120] cursor-pointer select-none transition-colors" onclick="toggleCollapsibleSection('athlete-shared-ranking')">
+                <span class="flex items-center gap-1.5">
+                  <i id="sec-chev-athlete-shared-ranking" data-lucide="chevron-down" class="w-3.5 h-3.5 text-[#F39120] transition-transform"></i>
+                  <span>Ver ranking completo, alias y agregar amigos</span>
+                </span>
+                <span class="text-[10px] text-[#4FBBBC] font-semibold">Semanal / Hist.</span>
+              </div>
+              <div id="sec-body-athlete-shared-ranking" class="hidden mt-3 pt-3 border-t border-[#3A4747]/70 space-y-3">
+                <div id="athlete-shared-ranking-content" class="space-y-3">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- COLLAPSIBLE AGENDA (WEEKLY / MONTHLY) OF ASSIGNED & COMPLETED SESSIONS -->
@@ -828,47 +876,23 @@
           </div>
         </div>
 
-        <!-- ATHLETE DIRECT CHAT & SHARED STREAKS / RANKING (2-COLUMN COLLAPSIBLE CARDS) -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <!-- DIRECT CHAT WITH COACH (COLLAPSED BY DEFAULT) -->
-          <div class="sec-dossier border rounded-2xl p-4 sm:p-5">
-            <div class="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none" onclick="toggleCollapsibleSection('athlete-chat')">
-              <h3 class="text-xs font-mono uppercase tracking-wider text-[#E2DAC2]/90 font-semibold flex items-center gap-2">
-                <i data-lucide="messages-square" class="w-4 h-4 text-[#4FBBBC]"></i>
-                <span>Chat con tu Entrenador</span>
-              </h3>
-              <div class="flex items-center gap-2">
-                <span id="athlete-chat-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#181F1F] border border-[#3A4747] text-[#E2DAC2]/70">Sin mensajes</span>
-                <span class="p-1 rounded-lg bg-[#2A3434] text-[#E2DAC2]/65">
-                  <i id="sec-chev-athlete-chat" data-lucide="chevron-down" class="w-4 h-4 transition-transform"></i>
-                </span>
-              </div>
-            </div>
-            <div id="sec-body-athlete-chat" class="hidden mt-3 pt-3 border-t border-[#3A4747]/70 space-y-3">
-              <div id="athlete-chat-panel-content" class="space-y-3">
-                <!-- Populated dynamically -->
-              </div>
+        <!-- DIRECT CHAT WITH COACH (COLLAPSED BY DEFAULT) -->
+        <div class="sec-dossier border rounded-2xl p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none" onclick="toggleCollapsibleSection('athlete-chat')">
+            <h3 class="text-xs font-mono uppercase tracking-wider text-[#E2DAC2]/90 font-semibold flex items-center gap-2">
+              <i data-lucide="messages-square" class="w-4 h-4 text-[#4FBBBC]"></i>
+              <span>Chat con tu Entrenador</span>
+            </h3>
+            <div class="flex items-center gap-2">
+              <span id="athlete-chat-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#181F1F] border border-[#3A4747] text-[#E2DAC2]/70">Sin mensajes</span>
+              <span class="p-1 rounded-lg bg-[#2A3434] text-[#E2DAC2]/65">
+                <i id="sec-chev-athlete-chat" data-lucide="chevron-down" class="w-4 h-4 transition-transform"></i>
+              </span>
             </div>
           </div>
-
-          <!-- SHARED STREAKS & WEIGHTED RANKING (COLLAPSED BY DEFAULT) -->
-          <div class="sec-streak border rounded-2xl p-4 sm:p-5">
-            <div class="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none" onclick="toggleCollapsibleSection('athlete-shared-ranking')">
-              <h3 class="text-xs font-mono uppercase tracking-wider text-[#E2DAC2]/90 font-semibold flex items-center gap-2">
-                <i data-lucide="users" class="w-4 h-4 text-[#F39120]"></i>
-                <span>Rachas Compartidas y Ranking</span>
-              </h3>
-              <div class="flex items-center gap-2">
-                <span id="athlete-shared-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#F39120]/15 border border-[#F39120]/50 text-[#F39120]">Código y Ranking</span>
-                <span class="p-1 rounded-lg bg-[#2A3434] text-[#E2DAC2]/65">
-                  <i id="sec-chev-athlete-shared-ranking" data-lucide="chevron-down" class="w-4 h-4 transition-transform"></i>
-                </span>
-              </div>
-            </div>
-            <div id="sec-body-athlete-shared-ranking" class="hidden mt-3 pt-3 border-t border-[#3A4747]/70 space-y-3">
-              <div id="athlete-shared-ranking-content" class="space-y-3">
-                <!-- Populated dynamically -->
-              </div>
+          <div id="sec-body-athlete-chat" class="hidden mt-3 pt-3 border-t border-[#3A4747]/70 space-y-3">
+            <div id="athlete-chat-panel-content" class="space-y-3">
+              <!-- Populated dynamically -->
             </div>
           </div>
         </div>
@@ -1328,11 +1352,11 @@
 
         <div class="bg-[#181F1F] border border-[#3A4747] rounded-xl p-3 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-mono text-[#4FBBBC]">Código Google Apps Script v2.7 (Extensiones &gt; Apps Script &gt; Implementar nueva versión):</span>
+            <span class="text-[11px] font-mono text-[#4FBBBC]">Código Google Apps Script v2.8 (Extensiones &gt; Apps Script &gt; Implementar nueva versión):</span>
             <button type="button" onclick="copyAppsScriptCode()" class="px-2.5 py-1 rounded bg-[#2A3434] hover:bg-[#323E3E] text-[11px] font-mono text-[#E2DAC2] border border-[#3A4747] shrink-0">Copiar Código</button>
           </div>
           <pre id="apps-script-snippet" class="text-[10px] font-mono text-[#E2DAC2]/90 overflow-x-auto max-h-72 p-2.5 bg-[#222A2A] rounded-lg border border-[#3A4747]">// ============================================================================
-// KENAI - Google Apps Script Web App v2.7 (Multi-Entrenador + Chat + Rachas)
+// KENAI - Google Apps Script Web App v2.8 (Multi-Entrenador + Auto-Recuperación + Chat + Rachas)
 // Desplegar como: Aplicación web | Ejecutar como: Yo | Acceso: Cualquier persona
 // ============================================================================
 var COACH_API_KEY = "CAMBIA_ESTA_CLAVE";
@@ -1349,7 +1373,7 @@ function doGet(e) {
       var pingAuth = authenticateCoach(ss, params);
       return jsonResponse({
         ok: true,
-        version: "2.7",
+        version: "2.8",
         spreadsheetName: ss.getName(),
         coachAuthorized: pingAuth.ok,
         coach: pingAuth.ok ? sanitizeCoachForClient(pingAuth.coach) : null
@@ -1379,9 +1403,20 @@ function doGet(e) {
       var currentCoach = coachAuth.coach;
       var coachUserNorm = normalizeCoachUser(currentCoach.username);
       var allAthletes = readAthletesFromSheet(ss);
+      var recoveredAthletes = [];
+      if (currentCoach.rol === "admin" || coachUserNorm === DEFAULT_ADMIN_USERNAME) {
+        recoveredAthletes = discoverMissingAthletesFromSheets(ss, allAthletes, coachUserNorm);
+        if (recoveredAthletes.length &gt; 0) {
+          allAthletes = readAthletesFromSheet(ss);
+        }
+      }
       var athletes = allAthletes.filter(function(a) {
-        return normalizeCoachUser(a.coachUsername || DEFAULT_ADMIN_USERNAME) === coachUserNorm;
+        var owner = normalizeCoachUser(a.coachUsername || DEFAULT_ADMIN_USERNAME);
+        if (owner === coachUserNorm) return true;
+        if (currentCoach.rol === "admin" &amp;&amp; !a.hasExplicitCoach) return true;
+        return false;
       });
+      var archivedCount = athletes.filter(function(a) { return a.estado === "archivado"; }).length;
       var allTemplates = readTemplatesFromSheet(ss);
       var templates = allTemplates.filter(function(t) {
         return normalizeCoachUser(t.coachUsername || DEFAULT_ADMIN_USERNAME) === coachUserNorm;
@@ -1398,22 +1433,29 @@ function doGet(e) {
           var athSlugKey = normalizeSlug(ath.id);
           if (allChats[athSlugKey]) chatByAthlete[athSlugKey] = allChats[athSlugKey];
           if (ath.estado === "archivado") continue;
-          sesionesByAthlete[ath.id] = readPlansForAthlete(ss, ath.nombre || ath.id);
-          historialByAthlete[ath.id] = readHistoryForAthlete(ss, ath.nombre || ath.id);
+          sesionesByAthlete[ath.id] = readPlansForAthlete(ss, ath.nombre || ath.id, ath.id);
+          historialByAthlete[ath.id] = readHistoryForAthlete(ss, ath.nombre || ath.id, ath.id);
         }
       } else if (deportista) {
         var slug = normalizeSlug(deportista);
-        sesionesByAthlete[slug] = readPlansForAthlete(ss, deportista);
-        historialByAthlete[slug] = readHistoryForAthlete(ss, deportista);
+        sesionesByAthlete[slug] = readPlansForAthlete(ss, deportista, slug);
+        historialByAthlete[slug] = readHistoryForAthlete(ss, deportista, slug);
         if (allChats[slug]) chatByAthlete[slug] = allChats[slug];
       }
 
       return jsonResponse({
         ok: true,
-        version: "2.7",
+        version: "2.8",
         coach: sanitizeCoachForClient(currentCoach),
         coaches: currentCoach.rol === "admin" ? getCoachesWithCounts(ss) : [],
         athletes: athletes,
+        recoveredAthletes: recoveredAthletes.map(function(r) { return r.nombre || r.id; }),
+        diagnostics: {
+          totalInAtletas: allAthletes.length,
+          coachTotal: athletes.length,
+          archivedCount: archivedCount,
+          otherCoachesCount: Math.max(0, allAthletes.length - athletes.length)
+        },
         templates: templates,
         sesionesByAthlete: sesionesByAthlete,
         historialByAthlete: historialByAthlete,
@@ -1431,13 +1473,17 @@ function doGet(e) {
     }
 
     if (action === "get_plan") {
-      var sesiones = readPlansForAthlete(ss, deportista);
-      return jsonResponse({ ok: true, deportista: deportista, sesiones: sesiones });
+      var planAthId = (authCheck.athlete &amp;&amp; authCheck.athlete.id) ? authCheck.athlete.id : normalizeSlug(deportista);
+      var planAthName = (authCheck.athlete &amp;&amp; authCheck.athlete.nombre) ? authCheck.athlete.nombre : deportista;
+      var sesiones = readPlansForAthlete(ss, planAthName, planAthId);
+      return jsonResponse({ ok: true, deportista: planAthName, sesiones: sesiones });
     }
 
     if (action === "get_history") {
-      var historial = readHistoryForAthlete(ss, deportista);
-      return jsonResponse({ ok: true, deportista: deportista, historial: historial });
+      var histAthId = (authCheck.athlete &amp;&amp; authCheck.athlete.id) ? authCheck.athlete.id : normalizeSlug(deportista);
+      var histAthName = (authCheck.athlete &amp;&amp; authCheck.athlete.nombre) ? authCheck.athlete.nombre : deportista;
+      var historial = readHistoryForAthlete(ss, histAthName, histAthId);
+      return jsonResponse({ ok: true, deportista: histAthName, historial: historial });
     }
 
     if (action === "get_chat") {
@@ -1449,13 +1495,13 @@ function doGet(e) {
       var athleteProfile = authCheck.athlete ? sanitizeAthleteForClient(authCheck.athlete) : null;
       var queryName = (athleteProfile &amp;&amp; athleteProfile.nombre) ? athleteProfile.nombre : deportista;
       var athIdKey = (athleteProfile &amp;&amp; athleteProfile.id) ? athleteProfile.id : normalizeSlug(deportista);
-      var planSesiones = readPlansForAthlete(ss, queryName);
-      var histList = readHistoryForAthlete(ss, queryName);
+      var planSesiones = readPlansForAthlete(ss, queryName, athIdKey);
+      var histList = readHistoryForAthlete(ss, queryName, athIdKey);
       var chatMessages = readChatForAthlete(ss, athIdKey);
       var sharedRanking = buildSharedRankingForAthlete(ss, authCheck.athlete);
       return jsonResponse({
         ok: true,
-        version: "2.7",
+        version: "2.8",
         deportista: queryName,
         athlete: athleteProfile,
         sesiones: planSesiones,
@@ -1490,7 +1536,7 @@ function doPost(e) {
       }
       return jsonResponse({
         ok: true,
-        version: "2.7",
+        version: "2.8",
         coach: sanitizeCoachForClient(loginAuth.coach),
         coaches: loginAuth.coach.rol === "admin" ? getCoachesWithCounts(ss) : []
       });
@@ -1997,10 +2043,17 @@ function sanitizeAthleteForClient(ath) {
   };
 }
 
-function readPlansForAthlete(ss, deportista) {
-  var targetSlug = normalizeSlug(deportista);
+function readPlansForAthlete(ss, deportista, altId) {
+  var targetSlugs = {};
+  var s1 = normalizeSlug(deportista);
+  var s2 = normalizeSlug(altId);
+  if (s1) targetSlugs[s1] = true;
+  if (s2) targetSlugs[s2] = true;
+  var primarySlug = s2 || s1;
+  var lowerName = String(deportista || "").trim().toLowerCase();
   var sesionesByDate = {};
-  var candidateSheets = [];
+  var generalSheets = [];
+  var dedicatedSheets = [];
   var seenSheetNames = {};
   var allSheets = ss.getSheets();
 
@@ -2008,19 +2061,21 @@ function readPlansForAthlete(ss, deportista) {
     var sh = allSheets[sIdx];
     var shName = sh.getName();
     var shSlug = normalizeSlug(shName);
-    var sheetAthletePart = shSlug.replace(/^plan(?:ificaciones)?[-_]*/, "");
-    if (shSlug === "planificaciones" || sheetAthletePart === targetSlug || shSlug === "plan-" + targetSlug) {
-      if (!seenSheetNames[shName]) {
-        seenSheetNames[shName] = true;
-        candidateSheets.push(sh);
-      }
+    if (seenSheetNames[shName]) continue;
+    if (shSlug === "planificaciones") {
+      seenSheetNames[shName] = true;
+      generalSheets.push(sh);
+      continue;
+    }
+    var planPrefixMatch = shSlug.match(/^plan(?:ificaciones)?[-_]+(.+)$/);
+    if (planPrefixMatch &amp;&amp; targetSlugs[planPrefixMatch[1]]) {
+      seenSheetNames[shName] = true;
+      dedicatedSheets.push(sh);
     }
   }
 
-  var dedicatedSheets = candidateSheets.filter(function(s) {
-    return normalizeSlug(s.getName()) !== "planificaciones";
-  });
-  var sheetsToRead = dedicatedSheets.length &gt; 0 ? dedicatedSheets : candidateSheets;
+  // Leer primero Planificaciones (general) y luego pestañas dedicadas (Plan - ...) para no perder fechas nunca
+  var sheetsToRead = generalSheets.concat(dedicatedSheets);
 
   for (var cIdx = 0; cIdx &lt; sheetsToRead.length; cIdx++) {
     var planSheet = sheetsToRead[cIdx];
@@ -2037,11 +2092,11 @@ function readPlansForAthlete(ss, deportista) {
       var depVal = cols.dep &gt;= 0 ? String(row[cols.dep] || "").trim() : "";
       var depSlug = normalizeSlug(depVal);
       var matchesAthlete = isDedicatedAthleteSheet ||
-                           (depSlug &amp;&amp; depSlug === targetSlug) ||
-                           (depVal &amp;&amp; depVal.toLowerCase() === deportista.toLowerCase());
+                           (depSlug &amp;&amp; Boolean(targetSlugs[depSlug])) ||
+                           (depVal &amp;&amp; lowerName &amp;&amp; depVal.toLowerCase() === lowerName);
 
       if (!matchesAthlete) continue;
-      if (tipoVal &amp;&amp; tipoVal.indexOf("PLAN") !== 0 &amp;&amp; tipoVal !== "SESION") continue;
+      if (tipoVal &amp;&amp; tipoVal.indexOf("PLAN") !== 0 &amp;&amp; tipoVal !== "SESION" &amp;&amp; tipoVal !== "RUTINA") continue;
 
       var fechaSesion = formatDateValue(cols.fecha &gt;= 0 ? row[cols.fecha] : "", ss);
       if (!fechaSesion) continue;
@@ -2063,7 +2118,7 @@ function readPlansForAthlete(ss, deportista) {
           ejercicios: []
         };
       } else {
-        sesionesByDate[fechaSesion].titulo = tituloSesion;
+        if (tituloSesion) sesionesByDate[fechaSesion].titulo = tituloSesion;
         if (tipoSesionVal) sesionesByDate[fechaSesion].tipoSesion = tipoSesionVal;
         if (notasSesion) sesionesByDate[fechaSesion].notas = notasSesion;
         if (feedbackVal) sesionesByDate[fechaSesion].feedback = feedbackVal;
@@ -2131,10 +2186,17 @@ function readPlansForAthlete(ss, deportista) {
   });
 }
 
-function readHistoryForAthlete(ss, deportista) {
-  var targetSlug = normalizeSlug(deportista);
+function readHistoryForAthlete(ss, deportista, altId) {
+  var targetSlugs = {};
+  var s1 = normalizeSlug(deportista);
+  var s2 = normalizeSlug(altId);
+  if (s1) targetSlugs[s1] = true;
+  if (s2) targetSlugs[s2] = true;
+  var targetSlug = s2 || s1;
+  var lowerName = String(deportista || "").trim().toLowerCase();
   var histByDate = {};
-  var candidateSheets = [];
+  var generalSheets = [];
+  var dedicatedSheets = [];
   var seen = {};
   var allSheets = ss.getSheets();
 
@@ -2142,20 +2204,20 @@ function readHistoryForAthlete(ss, deportista) {
     var sh = allSheets[sIdx];
     var shName = sh.getName();
     var shSlug = normalizeSlug(shName);
-    var athPart = shSlug.replace(/^historial(?:_entrenamientos)?[-_]*/, "");
-    if (shSlug === "historial-entrenamientos" || shSlug === "historial_entrenamientos" || athPart === targetSlug || shSlug === "historial-" + targetSlug) {
-      if (!seen[shName]) {
-        seen[shName] = true;
-        candidateSheets.push(sh);
-      }
+    if (seen[shName]) continue;
+    if (shSlug === "historial-entrenamientos" || shSlug === "historial_entrenamientos") {
+      seen[shName] = true;
+      generalSheets.push(sh);
+      continue;
+    }
+    var histPrefixMatch = shSlug.match(/^historial(?:[-_]entrenamientos)?[-_]+(.+)$/);
+    if (histPrefixMatch &amp;&amp; targetSlugs[histPrefixMatch[1]]) {
+      seen[shName] = true;
+      dedicatedSheets.push(sh);
     }
   }
 
-  var dedicated = candidateSheets.filter(function(s) {
-    var sl = normalizeSlug(s.getName());
-    return sl !== "historial-entrenamientos" &amp;&amp; sl !== "historial_entrenamientos";
-  });
-  var sheetsToRead = dedicated.length &gt; 0 ? dedicated : candidateSheets;
+  var sheetsToRead = generalSheets.concat(dedicatedSheets);
 
   for (var cIdx = 0; cIdx &lt; sheetsToRead.length; cIdx++) {
     var shHist = sheetsToRead[cIdx];
@@ -2163,13 +2225,16 @@ function readHistoryForAthlete(ss, deportista) {
     var data = shHist.getDataRange().getValues();
     var headers = data[0].map(function(h) { return normalizeHeader(h); });
     var cols = mapStructuredColIndices(headers);
-    var isDedicated = (normalizeSlug(shHist.getName()) !== "historial-entrenamientos");
+    var slName = normalizeSlug(shHist.getName());
+    var isDedicated = (slName !== "historial-entrenamientos" &amp;&amp; slName !== "historial_entrenamientos");
 
     for (var i = 1; i &lt; data.length; i++) {
       var row = data[i];
       var depVal = cols.dep &gt;= 0 ? String(row[cols.dep] || "").trim() : "";
       var depSlug = normalizeSlug(depVal);
-      var matchesAthlete = isDedicated || (depSlug &amp;&amp; depSlug === targetSlug) || (depVal &amp;&amp; depVal.toLowerCase() === deportista.toLowerCase());
+      var matchesAthlete = isDedicated ||
+                           (depSlug &amp;&amp; Boolean(targetSlugs[depSlug])) ||
+                           (depVal &amp;&amp; lowerName &amp;&amp; depVal.toLowerCase() === lowerName);
       if (!matchesAthlete) continue;
 
       var fechaSesion = formatDateValue(cols.fecha &gt;= 0 ? row[cols.fecha] : "", ss);
@@ -2300,9 +2365,9 @@ function readAthletesFromSheet(ss) {
       } catch (eAm) {}
     }
     var athId = id || normalizeSlug(nombre);
-    var coachUserVal = (idxCoachUser &gt;= 0 &amp;&amp; String(r[idxCoachUser] || "").trim())
-      ? normalizeCoachUser(r[idxCoachUser])
-      : DEFAULT_ADMIN_USERNAME;
+    var rawCoachCell = (idxCoachUser &gt;= 0) ? String(r[idxCoachUser] || "").trim() : "";
+    var hasExplicitCoach = Boolean(rawCoachCell);
+    var coachUserVal = hasExplicitCoach ? normalizeCoachUser(rawCoachCell) : DEFAULT_ADMIN_USERNAME;
     res.push({
       id: athId,
       nombre: nombre || id,
@@ -2330,10 +2395,110 @@ function readAthletesFromSheet(ss) {
       alias: (idxAlias &gt;= 0 &amp;&amp; String(r[idxAlias] || "").trim()) ? String(r[idxAlias]).trim() : athId,
       codigoRacha: (idxCodigo &gt;= 0 &amp;&amp; String(r[idxCodigo] || "").trim()) ? String(r[idxCodigo]).trim().toUpperCase() : generateServerStreakCode(athId),
       amigosRacha: amigosArr,
-      coachUsername: coachUserVal
+      coachUsername: coachUserVal,
+      hasExplicitCoach: hasExplicitCoach
     });
   }
   return res;
+}
+
+function generateServerAccessToken(seed) {
+  var chars = "abcdefghjkmnpqrstuvwxyz23456789";
+  var src = String(seed || "kenai") + "-" + String(new Date().getTime()) + "-tk";
+  var hash = 0;
+  for (var i = 0; i &lt; src.length; i++) hash = ((hash * 33) + src.charCodeAt(i)) &amp; 0x7fffffff;
+  var out = "";
+  for (var j = 0; j &lt; 10; j++) {
+    out += chars.charAt((hash + j * 19 + Math.floor(Math.random() * chars.length)) % chars.length);
+  }
+  return out;
+}
+
+function discoverMissingAthletesFromSheets(ss, existingAthletes, defaultCoachUsername) {
+  var knownSlugs = {};
+  var list = Array.isArray(existingAthletes) ? existingAthletes : [];
+  for (var i = 0; i &lt; list.length; i++) {
+    var sId = normalizeSlug(list[i].id);
+    var sNm = normalizeSlug(list[i].nombre);
+    if (sId) knownSlugs[sId] = true;
+    if (sNm) knownSlugs[sNm] = true;
+  }
+
+  var ignoredSlugs = { "general": true, "deportista": true, "atleta": true, "entrenamientos": true, "planificaciones": true };
+  var discoveredMap = {}; // slug -&gt; displayName
+
+  function recordCandidate(rawName) {
+    var clean = String(rawName || "").trim();
+    if (!clean) return;
+    var sl = normalizeSlug(clean);
+    if (!sl || sl.length &lt; 2 || ignoredSlugs[sl] || knownSlugs[sl]) return;
+    if (!discoveredMap[sl] || clean.length &gt; discoveredMap[sl].length) {
+      discoveredMap[sl] = clean;
+    }
+  }
+
+  var allSheets = ss.getSheets();
+  for (var sIdx = 0; sIdx &lt; allSheets.length; sIdx++) {
+    var sh = allSheets[sIdx];
+    var shName = sh.getName();
+    var shSlug = normalizeSlug(shName);
+
+    var planTabMatch = shName.match(/^\s*plan(?:ificaciones)?\s*[-_:]+\s*(.+)$/i);
+    if (planTabMatch &amp;&amp; planTabMatch[1]) recordCandidate(planTabMatch[1]);
+
+    var histTabMatch = shName.match(/^\s*historial(?:[_\s-]*entrenamientos)?\s*[-_:]+\s*(.+)$/i);
+    if (histTabMatch &amp;&amp; histTabMatch[1]) recordCandidate(histTabMatch[1]);
+
+    var isPlanOrHist = (shSlug === "planificaciones" || shSlug === "historial-entrenamientos" || shSlug === "historial_entrenamientos" || Boolean(planTabMatch) || Boolean(histTabMatch));
+    if (isPlanOrHist &amp;&amp; sh.getLastRow() &gt;= 2) {
+      var data = sh.getDataRange().getValues();
+      var hdrs = data[0].map(normalizeHeader);
+      var depCol = findColIndex(hdrs, ["deportista", "atleta", "athlete"], 2);
+      if (depCol &gt;= 0) {
+        for (var r = 1; r &lt; data.length; r++) {
+          recordCandidate(data[r][depCol]);
+        }
+      }
+    }
+
+    if (shSlug === "chat-mensajes" || shSlug === "chat_mensajes") {
+      if (sh.getLastRow() &gt;= 2) {
+        var cData = sh.getDataRange().getValues();
+        for (var cr = 1; cr &lt; cData.length; cr++) {
+          recordCandidate(cData[cr][2] || cData[cr][1]);
+        }
+      }
+    }
+  }
+
+  var recovered = [];
+  var ownerCoach = normalizeCoachUser(defaultCoachUsername || DEFAULT_ADMIN_USERNAME) || DEFAULT_ADMIN_USERNAME;
+  var keys = Object.keys(discoveredMap);
+  for (var k = 0; k &lt; keys.length; k++) {
+    var slKey = keys[k];
+    recovered.push({
+      id: slKey,
+      nombre: discoveredMap[slKey],
+      disciplina: "Entrenamiento Funcional",
+      objetivo: "Acondicionamiento General",
+      objetivosSecundarios: "",
+      metaSemanal: 4,
+      equipamiento: "",
+      lesiones: "",
+      intensidad: "RPE 7 - 8",
+      accessToken: generateServerAccessToken(slKey),
+      estado: "activo",
+      alias: slKey,
+      codigoRacha: generateServerStreakCode(slKey),
+      amigosRacha: [],
+      coachUsername: ownerCoach
+    });
+  }
+
+  if (recovered.length &gt; 0) {
+    upsertAthletesInSheet(ss, recovered, ownerCoach);
+  }
+  return recovered;
 }
 
 function upsertAthletesInSheet(ss, athletesList, defaultCoachUsername) {
@@ -2633,8 +2798,8 @@ function computeServerRankingEntry(ss, ath) {
   var today = formatDateValue(new Date(), ss);
   var weekStart = getMondayISOServer(today);
   var weekEnd = addDaysISOServer(weekStart, 6);
-  var plans = readPlansForAthlete(ss, ath.nombre || ath.id);
-  var hist = readHistoryForAthlete(ss, ath.nombre || ath.id).filter(function(h) {
+  var plans = readPlansForAthlete(ss, ath.nombre || ath.id, ath.id);
+  var hist = readHistoryForAthlete(ss, ath.nombre || ath.id, ath.id).filter(function(h) {
     return h &amp;&amp; Array.isArray(h.ejercicios) &amp;&amp; h.ejercicios.some(function(e) { return Boolean(e.realizado); });
   });
 
@@ -3017,6 +3182,9 @@ function replaceExistingRowsForSession(sheet, deportistaName, fechaSesion, isPla
     var numCols = sheet.getLastColumn();
     sheet.getRange(2, 1, lastRow - 1, numCols).clearContent();
     if (keptRows.length &gt; 0) {
+      if (idxFecha &gt;= 0) {
+        sheet.getRange(2, idxFecha + 1, keptRows.length, 1).setNumberFormat("@");
+      }
       sheet.getRange(2, 1, keptRows.length, keptRows[0].length).setValues(keptRows);
     }
   }
@@ -3171,7 +3339,8 @@ function formatTimestampValue(val, ss) {
 
 function jsonResponse(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
-}</pre>
+}
+</pre>
         </div>
       </div>
 
@@ -3352,6 +3521,7 @@ function jsonResponse(obj) {
     const DEFAULT_COACH_KEY = '';
 
     const STORAGE_KEY = 'ttt_workout_hub_v2_state';
+    const COACH_SESSION_KEY = 'kenai_coach_session_v1';
     const BROADCAST_CHANNEL_NAME = 'ttt_workout_hub_sync_v22';
     const syncChannel = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel(BROADCAST_CHANNEL_NAME) : null;
 
@@ -4090,17 +4260,59 @@ function jsonResponse(obj) {
       return true;
     }
 
+    function getActiveStorageKey() {
+      if (state.isolatedAthleteMode || INITIAL_URL_ROUTE.isIsolated) {
+        const athSlug = slugify(state.lockedAthleteId || INITIAL_URL_ROUTE.athleteSlug || 'deportista') || 'deportista';
+        return `${STORAGE_KEY}__ath__${athSlug}`;
+      }
+      return STORAGE_KEY;
+    }
+
+    function loadPersistedCoachSession(fallbackParsedSession = null) {
+      if (INITIAL_URL_ROUTE.isIsolated) return null;
+      try {
+        const raw = localStorage.getItem(COACH_SESSION_KEY);
+        if (raw) {
+          const s = JSON.parse(raw);
+          if (s && s.username && s.password) return s;
+        }
+      } catch (e) {}
+      if (fallbackParsedSession && fallbackParsedSession.username && fallbackParsedSession.password) {
+        persistCoachSession(fallbackParsedSession);
+        return fallbackParsedSession;
+      }
+      return null;
+    }
+
+    function persistCoachSession(sessionObj) {
+      if (state.isolatedAthleteMode || INITIAL_URL_ROUTE.isIsolated) return;
+      try {
+        if (sessionObj && sessionObj.username && sessionObj.password) {
+          localStorage.setItem(COACH_SESSION_KEY, JSON.stringify(sessionObj));
+        }
+      } catch (e) {}
+    }
+
+    function clearPersistedCoachSession() {
+      if (state.isolatedAthleteMode || INITIAL_URL_ROUTE.isIsolated) return;
+      try {
+        localStorage.removeItem(COACH_SESSION_KEY);
+      } catch (e) {}
+    }
+
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const activeKey = getActiveStorageKey();
+        const raw = localStorage.getItem(activeKey);
         if (raw) {
           const parsed = JSON.parse(raw);
+          const restoredCoachSession = loadPersistedCoachSession(parsed.coachSession || null);
           state = {
             ...state,
             ...parsed,
             webhookUrl: INITIAL_URL_ROUTE.qWebhook || parsed.webhookUrl || DEFAULT_WEBHOOK_URL || '',
-            coachKey: (parsed.coachSession && parsed.coachSession.password) || parsed.coachKey || DEFAULT_COACH_KEY || '',
-            coachSession: INITIAL_URL_ROUTE.isIsolated ? null : (parsed.coachSession && parsed.coachSession.username && parsed.coachSession.password ? parsed.coachSession : null),
+            coachKey: (restoredCoachSession && restoredCoachSession.password) || parsed.coachKey || DEFAULT_COACH_KEY || '',
+            coachSession: INITIAL_URL_ROUTE.isIsolated ? null : restoredCoachSession,
             coaches: Array.isArray(parsed.coaches) ? parsed.coaches : [],
             mode: INITIAL_URL_ROUTE.isIsolated ? 'athlete' : (parsed.mode || 'coach'),
             isolatedAthleteMode: INITIAL_URL_ROUTE.isIsolated,
@@ -4134,7 +4346,7 @@ function jsonResponse(obj) {
           }
         } else {
           if (INITIAL_URL_ROUTE.isIsolated) {
-            // Nunca contaminar el dispositivo de un deportista con sesiones demo de otros atletas
+            // Nunca contaminar ni pisar el estado del entrenador cuando se abre un enlace de deportista
             state.athletes = [];
             state.sessions = {};
             state.history = [];
@@ -4143,6 +4355,11 @@ function jsonResponse(obj) {
             state.selectedAthleteViewId = INITIAL_URL_ROUTE.athleteSlug || 'deportista';
             saveState(false);
           } else {
+            const restoredCoachSession = loadPersistedCoachSession(null);
+            if (restoredCoachSession) {
+              state.coachSession = restoredCoachSession;
+              state.coachKey = restoredCoachSession.password || '';
+            }
             ensureAthleteTokens();
             seedDemoSessions();
           }
@@ -4151,6 +4368,11 @@ function jsonResponse(obj) {
       } catch (e) {
         console.warn('Error cargando estado local:', e);
         if (!INITIAL_URL_ROUTE.isIsolated) {
+          const restoredCoachSession = loadPersistedCoachSession(null);
+          if (restoredCoachSession) {
+            state.coachSession = restoredCoachSession;
+            state.coachKey = restoredCoachSession.password || '';
+          }
           ensureAthleteTokens();
           seedDemoSessions();
         }
@@ -4173,11 +4395,12 @@ function jsonResponse(obj) {
 
     function saveState(broadcast = true) {
       try {
+        const activeKey = getActiveStorageKey();
         const persistable = {
           mode: state.isolatedAthleteMode ? 'athlete' : state.mode,
           sheetCsvUrl: state.sheetCsvUrl,
           webhookUrl: state.webhookUrl,
-          coachKey: state.coachKey,
+          coachKey: state.isolatedAthleteMode ? '' : state.coachKey,
           coachSession: state.isolatedAthleteMode ? null : (state.coachSession || null),
           coaches: state.isolatedAthleteMode ? [] : (state.coaches || []),
           athletes: state.athletes,
@@ -4194,18 +4417,36 @@ function jsonResponse(obj) {
           sharedRanking: state.sharedRanking || [],
           pendingSyncQueue: state.pendingSyncQueue
         };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(persistable));
+        localStorage.setItem(activeKey, JSON.stringify(persistable));
+        if (!state.isolatedAthleteMode && state.coachSession && state.coachSession.username && state.coachSession.password) {
+          persistCoachSession(state.coachSession);
+        }
         updateOfflineQueuePill();
         if (broadcast && syncChannel) {
-          syncChannel.postMessage({ type: 'STATE_UPDATED', ts: Date.now() });
+          syncChannel.postMessage({ type: 'STATE_UPDATED', scope: activeKey, ts: Date.now() });
         }
       } catch (e) {
         console.error('Error guardando estado:', e);
       }
     }
 
-    function handleExternalStateSync() {
-      const raw = localStorage.getItem(STORAGE_KEY);
+    function handleExternalStateSync(changedKey = null) {
+      const activeKey = getActiveStorageKey();
+      if (changedKey && changedKey !== activeKey && changedKey !== COACH_SESSION_KEY) {
+        return;
+      }
+
+      if (!state.isolatedAthleteMode && changedKey === COACH_SESSION_KEY) {
+        const latestCoachSession = loadPersistedCoachSession(null);
+        state.coachSession = latestCoachSession;
+        state.coachKey = (latestCoachSession && latestCoachSession.password) || '';
+        if (!isCoachLoggedIn()) {
+          applyIsolationChrome();
+          return;
+        }
+      }
+
+      const raw = localStorage.getItem(activeKey);
       if (!raw) return;
       try {
         const parsed = JSON.parse(raw);
@@ -4218,9 +4459,16 @@ function jsonResponse(obj) {
         state.pendingSyncQueue = parsed.pendingSyncQueue || state.pendingSyncQueue;
         state.webhookUrl = parsed.webhookUrl || state.webhookUrl;
         state.sheetCsvUrl = parsed.sheetCsvUrl || state.sheetCsvUrl;
-        state.coachKey = parsed.coachKey || state.coachKey;
         if (!state.isolatedAthleteMode) {
-          state.coachSession = parsed.coachSession || null;
+          // Nunca borrar la sesión activa del entrenador salvo que COACH_SESSION_KEY haya sido limpiado explícitamente
+          const dedicatedSession = loadPersistedCoachSession(parsed.coachSession || null);
+          if (dedicatedSession) {
+            state.coachSession = dedicatedSession;
+            state.coachKey = dedicatedSession.password || state.coachKey;
+          } else if (changedKey === COACH_SESSION_KEY) {
+            state.coachSession = null;
+            state.coachKey = '';
+          }
           state.coaches = Array.isArray(parsed.coaches) ? parsed.coaches : (state.coaches || []);
         }
         updateOfflineQueuePill();
@@ -4258,14 +4506,16 @@ function jsonResponse(obj) {
     if (syncChannel) {
       syncChannel.onmessage = (event) => {
         if (event.data && event.data.type === 'STATE_UPDATED') {
-          handleExternalStateSync();
+          if (event.data.scope && event.data.scope !== getActiveStorageKey()) return;
+          handleExternalStateSync(event.data.scope || null);
         }
       };
     }
 
     window.addEventListener('storage', (event) => {
-      if (event.key === STORAGE_KEY) {
-        handleExternalStateSync();
+      const activeKey = getActiveStorageKey();
+      if (event.key === activeKey || (!state.isolatedAthleteMode && event.key === COACH_SESSION_KEY)) {
+        handleExternalStateSync(event.key);
       }
     });
 
@@ -4684,11 +4934,37 @@ function jsonResponse(obj) {
     }
 
     async function syncAthleteProfileToSheets(athleteObj) {
-      if (!state.webhookUrl || !athleteObj) return;
-      await sendToGoogleSheetsWebhook({
+      if (!state.webhookUrl || !athleteObj) return { ok: false, skipped: true };
+      athleteObj._pendingRemoteSync = true;
+      saveState(false);
+
+      const cleanPayloadAth = { ...athleteObj };
+      delete cleanPayloadAth._pendingRemoteSync;
+
+      let res = await sendToGoogleSheetsWebhook({
         tipoRegistro: 'GUARDAR_ATLETA',
-        athlete: athleteObj
-      }, { silent: true, isCoachAction: true });
+        athlete: cleanPayloadAth
+      }, { silent: true, queueOnFailure: true, isCoachAction: true });
+
+      if ((!res || !res.ok) && !(res && res.offline) && await tryAutoRecoverWebhookToDefault()) {
+        res = await sendToGoogleSheetsWebhook({
+          tipoRegistro: 'GUARDAR_ATLETA',
+          athlete: cleanPayloadAth
+        }, { silent: true, queueOnFailure: true, isCoachAction: true });
+      }
+
+      if (res && res.ok) {
+        delete athleteObj._pendingRemoteSync;
+        saveState(false);
+        return res;
+      }
+
+      if (res && res.offline) {
+        showToast(`${athleteObj.nombre || 'Deportista'} guardado en cola offline; se sincronizará al volver la conexión.`, 'warning');
+      } else {
+        showToast(`Aviso: ${athleteObj.nombre || 'deportista'} se guardó localmente pero Sheets respondió: ${(res && res.error) || 'error de sincronización'}.`, 'warning');
+      }
+      return res || { ok: false };
     }
 
     function mergeRemoteSessionsIntoState(athleteId, remoteSessions, { pruneMissing = false, forceOverwrite = false } = {}) {
@@ -4936,19 +5212,35 @@ function jsonResponse(obj) {
       if (syncBtn) syncBtn.disabled = true;
 
       try {
-        const sep = state.webhookUrl.includes('?') ? '&' : '?';
-        const url = `${state.webhookUrl}${sep}action=get_coach_bundle&all=1&${buildCoachAuthQueryParams()}&_ts=${Date.now()}`;
-        const resp = await fetch(url, { method: 'GET', cache: 'no-store' });
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        const data = await resp.json();
+        const fetchBundleOnce = async () => {
+          const sep = state.webhookUrl.includes('?') ? '&' : '?';
+          const url = `${state.webhookUrl}${sep}action=get_coach_bundle&all=1&${buildCoachAuthQueryParams()}&_ts=${Date.now()}`;
+          const resp = await fetch(url, { method: 'GET', cache: 'no-store' });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const rawText = await resp.text();
+          try {
+            return JSON.parse(rawText);
+          } catch (eJson) {
+            throw new Error('Respuesta temporal no válida de Google Apps Script');
+          }
+        };
+
+        let data = await fetchBundleOnce();
+
+        if ((!data || data.ok === false) && data && data.code === 'UNAUTHORIZED_COACH') {
+          // Intentar autorecuperar Webhook oficial antes de cerrar sesión (evita cierres por URL antigua en caché)
+          if (await tryAutoRecoverWebhookToDefault()) {
+            data = await fetchBundleOnce();
+          }
+        }
 
         if (!data || data.ok === false) {
           if (data && data.code === 'UNAUTHORIZED_COACH') {
-            showToast(data.error || 'Tu sesión de entrenador expiró o la clave cambió. Vuelve a iniciar sesión.', 'error');
+            showToast(data.error || 'Tu clave de entrenador cambió en Sheets. Inicia sesión nuevamente.', 'error');
             logoutCoachSession(true);
             return false;
           }
-          if (notifyUser) showToast(`Sync Coach: ${(data && data.error) || 'Actualiza tu Apps Script a v2.7.'}`, 'warning');
+          if (notifyUser) showToast(`Sync Coach: ${(data && data.error) || 'Actualiza tu Apps Script a v2.8.'}`, 'warning');
           return false;
         }
 
@@ -4959,6 +5251,7 @@ function jsonResponse(obj) {
             nombre: data.coach.nombre || state.coachSession.nombre,
             rol: data.coach.rol || state.coachSession.rol
           };
+          persistCoachSession(state.coachSession);
           updateCoachSessionChrome();
         }
         if (Array.isArray(data.coaches)) {
@@ -4966,12 +5259,24 @@ function jsonResponse(obj) {
         }
 
         if (Array.isArray(data.athletes)) {
-          if (data.athletes.length > 0) {
-            state.athletes = data.athletes.map(a => ({
-              ...a,
-              coachUsername: a.coachUsername || curCoachUser
-            }));
+          const pendingLocalAthletes = (state.athletes || []).filter(a =>
+            a && a._pendingRemoteSync &&
+            normalizeCoachUsername(a.coachUsername || curCoachUser) === curCoachUser &&
+            !data.athletes.some(ra => ra && ra.id === a.id)
+          );
+
+          if (data.athletes.length > 0 || pendingLocalAthletes.length > 0) {
+            state.athletes = [
+              ...data.athletes.map(a => ({
+                ...a,
+                coachUsername: a.coachUsername || curCoachUser
+              })),
+              ...pendingLocalAthletes
+            ];
             ensureAthleteTokens();
+            if (pendingLocalAthletes.length > 0) {
+              pendingLocalAthletes.forEach(pa => { syncAthleteProfileToSheets(pa); });
+            }
           } else if (curCoachUser === 'admin' && state.athletes.length > 0 && state.athletes.every(a => !a.coachUsername || normalizeCoachUsername(a.coachUsername) === 'admin')) {
             // Primera sincronización del admin inicial: subir los atletas base a la pestaña Atletas
             state.athletes.forEach(a => { a.coachUsername = 'admin'; });
@@ -5014,13 +5319,15 @@ function jsonResponse(obj) {
 
         saveState(false);
         renderCoachView();
-        if (notifyUser) {
+        if (Array.isArray(data.recoveredAthletes) && data.recoveredAthletes.length > 0) {
+          showToast(`Se recuperaron ${data.recoveredAthletes.length} deportista(s) desde tus hojas de planificación/historial: ${data.recoveredAthletes.join(', ')}.`, 'success');
+        } else if (notifyUser) {
           showToast('Datos del Coach sincronizados (atletas, pautas, plantillas e historial).', 'success');
         }
         return true;
       } catch (err) {
         console.warn('Error en syncAllCoachDataFromSheets:', err.message);
-        if (notifyUser) showToast('No se pudo sincronizar con Sheets. Revisa el Webhook y Apps Script v2.7.', 'warning');
+        if (notifyUser) showToast('No se pudo sincronizar con Sheets. Tu sesión sigue activa; intenta de nuevo en unos segundos.', 'warning');
         return false;
       } finally {
         const w = document.getElementById('coach-sync-icon-wrap');
@@ -5159,6 +5466,77 @@ function jsonResponse(obj) {
       inp.type = inp.type === 'password' ? 'text' : 'password';
     }
 
+    function ensureKenaiSplashFallbackStyles() {
+      if (document.getElementById('kenai-brand-styles') || document.getElementById('kenai-splash-fallback-styles')) return;
+      const st = document.createElement('style');
+      st.id = 'kenai-splash-fallback-styles';
+      st.textContent = [
+        '#kenai-splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 42%,rgba(243,145,32,.11),transparent 46%),radial-gradient(circle at 50% 56%,rgba(79,187,188,.08),transparent 52%),#182424;transition:opacity .38s cubic-bezier(.22,1,.36,1),transform .38s cubic-bezier(.22,1,.36,1);will-change:opacity,transform;}',
+        '#kenai-splash.kenai-splash-hide{opacity:0;transform:scale(1.035);pointer-events:none;}',
+        '.kenai-splash-logo-wrap{position:relative;width:118px;height:118px;display:flex;align-items:center;justify-content:center;animation:kenai-splash-pop .55s cubic-bezier(.22,1,.36,1) both;}',
+        '.kenai-splash-logo-wrap::before{content:"";position:absolute;inset:-12px;border-radius:999px;background:radial-gradient(circle,rgba(243,145,32,.24) 0%,rgba(79,187,188,.10) 48%,transparent 72%);animation:kenai-splash-glow 1.5s ease-in-out infinite alternate;}',
+        '.kenai-splash-logo{position:relative;width:118px;height:118px;border-radius:26px;object-fit:cover;box-shadow:0 14px 36px rgba(0,0,0,.38);}',
+        '.kenai-splash-title{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:26px;font-weight:800;letter-spacing:.28em;padding-left:.28em;color:#E2DAC2;animation:kenai-splash-fade-up .5s cubic-bezier(.22,1,.36,1) .12s both;}',
+        '.kenai-splash-dots{display:flex;align-items:center;gap:10px;animation:kenai-splash-fade-up .5s cubic-bezier(.22,1,.36,1) .2s both;}',
+        '.kenai-splash-dot{width:8px;height:8px;border-radius:999px;animation:kenai-dot-pulse 1.05s ease-in-out infinite;}',
+        '.kenai-splash-dot:nth-child(1){background:#4FBBBC;animation-delay:0s;}',
+        '.kenai-splash-dot:nth-child(2){background:#F39120;animation-delay:.16s;}',
+        '.kenai-splash-dot:nth-child(3){background:#EC4624;animation-delay:.32s;}',
+        '@keyframes kenai-splash-pop{0%{opacity:0;transform:scale(.84) translateY(8px);}100%{opacity:1;transform:scale(1) translateY(0);}}',
+        '@keyframes kenai-splash-fade-up{0%{opacity:0;transform:translateY(8px);}100%{opacity:1;transform:translateY(0);}}',
+        '@keyframes kenai-splash-glow{0%{opacity:.55;transform:scale(.95);}100%{opacity:1;transform:scale(1.06);}}',
+        '@keyframes kenai-dot-pulse{0%,100%{opacity:.38;transform:scale(.85);}50%{opacity:1;transform:scale(1.22);}}'
+      ].join('');
+      (document.head || document.documentElement).appendChild(st);
+    }
+
+    function showKenaiTransitionSplash({ minMs = 900, maxMs = 2200, waitPromise = null } = {}) {
+      try {
+        ensureKenaiSplashFallbackStyles();
+        const existing = document.getElementById('kenai-splash');
+        if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+
+        const splash = document.createElement('div');
+        splash.id = 'kenai-splash';
+        splash.setAttribute('role', 'status');
+        splash.setAttribute('aria-label', 'Cargando KENAI');
+        splash.innerHTML =
+          '<div class="kenai-splash-logo-wrap">' +
+            '<img src="icons/icon-512.png" alt="KENAI" class="kenai-splash-logo" onerror="this.style.display=\'none\'" />' +
+          '</div>' +
+          '<p class="kenai-splash-title">KENAI</p>' +
+          '<div class="kenai-splash-dots" aria-hidden="true">' +
+            '<span class="kenai-splash-dot"></span>' +
+            '<span class="kenai-splash-dot"></span>' +
+            '<span class="kenai-splash-dot"></span>' +
+          '</div>';
+        document.body.insertBefore(splash, document.body.firstChild);
+
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const effectiveMin = reduced ? 280 : minMs;
+        let dismissed = false;
+
+        const dismiss = () => {
+          if (dismissed) return;
+          dismissed = true;
+          splash.classList.add('kenai-splash-hide');
+          setTimeout(() => {
+            if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+          }, 420);
+        };
+
+        const minTimer = new Promise(resolve => setTimeout(resolve, effectiveMin));
+        const safeWait = waitPromise
+          ? Promise.race([Promise.resolve(waitPromise).catch(() => {}), new Promise(resolve => setTimeout(resolve, maxMs))])
+          : Promise.resolve();
+
+        Promise.all([minTimer, safeWait]).then(dismiss);
+        setTimeout(dismiss, maxMs + 300);
+      } catch (e) {
+        console.warn('No se pudo mostrar splash de transición:', e);
+      }
+    }
+
     async function submitCoachLogin() {
       const userInp = document.getElementById('coach-login-username');
       const pwdInp = document.getElementById('coach-login-password');
@@ -5235,6 +5613,7 @@ function jsonResponse(obj) {
           loggedInAt: new Date().toISOString()
         };
         state.coachKey = password;
+        persistCoachSession(state.coachSession);
         if (remoteCoaches.length > 0) state.coaches = remoteCoaches;
 
         if (prevUser && prevUser !== state.coachSession.username) {
@@ -5248,11 +5627,12 @@ function jsonResponse(obj) {
 
         if (pwdInp) pwdInp.value = '';
         saveState(true);
+
+        const syncPromise = state.webhookUrl ? syncAllCoachDataFromSheets(false) : Promise.resolve();
+        showKenaiTransitionSplash({ minMs: 900, maxMs: 2200, waitPromise: syncPromise });
         switchMode('coach');
+        await syncPromise;
         showToast(`¡Bienvenido, ${state.coachSession.nombre}!`, 'success');
-        if (state.webhookUrl) {
-          await syncAllCoachDataFromSheets(false);
-        }
       } finally {
         if (btn) {
           btn.disabled = false;
@@ -5264,6 +5644,7 @@ function jsonResponse(obj) {
 
     function logoutCoachSession(silent = false) {
       closeManageCoachesModal();
+      clearPersistedCoachSession();
       state.coachSession = null;
       state.coachKey = '';
       state.athletes = [];
@@ -5439,6 +5820,7 @@ function jsonResponse(obj) {
         state.coachSession.password = newPwd;
         state.coachKey = newPwd;
       }
+      persistCoachSession(state.coachSession);
       saveState(true);
       applyIsolationChrome();
       renderManageCoachesModal();
@@ -8366,10 +8748,55 @@ function jsonResponse(obj) {
       const myRankIdx = entries.findIndex(e => slugify(e.id) === mySlug);
       const friendsCount = Math.max(0, entries.length - 1);
 
+      const rankNumEl = document.getElementById('athlete-shared-rank-num');
+      const friendsSubEl = document.getElementById('athlete-shared-friends-sub');
+      const codeQuickEl = document.getElementById('athlete-shared-code-quick');
+      const miniPreviewEl = document.getElementById('athlete-shared-mini-preview');
+
+      if (rankNumEl) {
+        rankNumEl.textContent = friendsCount > 0 ? `#${myRankIdx + 1}` : '0';
+      }
+      if (friendsSubEl) {
+        friendsSubEl.textContent = friendsCount > 0
+          ? `${friendsCount} compañero${friendsCount === 1 ? '' : 's'} en racha`
+          : 'Sin compañeros todavía';
+      }
+      if (codeQuickEl) {
+        codeQuickEl.textContent = ath.codigoRacha || 'Copiar';
+      }
       if (badge) {
         badge.textContent = friendsCount > 0
-          ? `#${myRankIdx + 1} de ${entries.length} • ${ath.codigoRacha}`
+          ? `Puesto #${myRankIdx + 1} de ${entries.length} • ${isWeek ? 'Semanal' : 'Histórico'}`
           : `Código: ${ath.codigoRacha}`;
+      }
+      if (miniPreviewEl) {
+        if (friendsCount > 0) {
+          const top3 = entries.slice(0, 3);
+          miniPreviewEl.innerHTML = `
+            <div class="flex items-center justify-between text-[10px] font-mono uppercase text-[#E2DAC2]/60 mb-1.5">
+              <span>Top Racha (${isWeek ? 'Semanal' : 'Histórico'})</span>
+              <span class="text-[#F39120] font-bold">${entries.length} activos</span>
+            </div>
+            <div class="space-y-1">
+              ${top3.map((e, i) => {
+                const isMeRow = slugify(e.id) === mySlug;
+                const pctVal = isWeek ? e.weekPct : e.histPct;
+                return `
+                  <div class="flex items-center justify-between gap-2 text-[11px] font-mono ${isMeRow ? 'text-[#4FBBBC] font-bold' : 'text-[#E2DAC2]/85'}">
+                    <span class="truncate"><span class="text-[#F39120] font-extrabold mr-1">#${i + 1}</span>${escapeAttr(e.nombre)}${isMeRow ? ' (Tú)' : ''}</span>
+                    <span class="shrink-0 text-[10px]">${pctVal}% • 🔥${e.streakTotalDays}d</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        } else {
+          miniPreviewEl.innerHTML = `
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+              <span class="text-[#E2DAC2]/75">Comparte tu código <strong class="font-mono text-[#F39120]">${escapeAttr(ath.codigoRacha)}</strong> o agrega a un amigo abajo.</span>
+            </div>
+          `;
+        }
       }
 
       const friendEntries = entries.filter(e => slugify(e.id) !== mySlug);
