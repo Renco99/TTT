@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#181F1F" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="TTT Hub" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23222A2A'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%234FBBBC' stroke-width='3'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='monospace' font-weight='800' font-size='22' fill='%23E2DAC2'%3ETTT%3C/text%3E%3C/svg%3E" />
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22TTT%20%7C%20WORKOUT%20HUB%22%2C%22short_name%22%3A%22TTT%20Hub%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23181F1F%22%2C%22theme_color%22%3A%22%23181F1F%22%7D" />
-  <title>TTT | WORKOUT HUB v3.0</title>
+  <meta name="apple-mobile-web-app-title" content="KENAI" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23222A2A'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%234FBBBC' stroke-width='3'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='monospace' font-weight='800' font-size='30' fill='%23E2DAC2'%3EK%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22KENAI%22%2C%22short_name%22%3A%22KENAI%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23181F1F%22%2C%22theme_color%22%3A%22%23181F1F%22%7D" />
+  <title>KENAI</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -113,18 +113,48 @@
     }
 
     @keyframes flame-dance {
-      0%, 100% { transform: scale(1) rotate(-3deg) translateY(0); filter: drop-shadow(0 0 6px rgba(243, 145, 32, 0.55)); }
-      25% { transform: scale(1.09, 1.14) rotate(2deg) translateY(-1.5px); filter: drop-shadow(0 0 11px rgba(236, 70, 36, 0.72)); }
-      50% { transform: scale(0.97, 1.06) rotate(-2deg) translateY(-0.5px); filter: drop-shadow(0 0 8px rgba(243, 145, 32, 0.65)); }
-      75% { transform: scale(1.06, 1.11) rotate(3deg) translateY(-1px); filter: drop-shadow(0 0 12px rgba(243, 145, 32, 0.78)); }
+      0%, 100% { transform: scale(1.06) rotate(-3deg) translateY(0); filter: drop-shadow(0 0 8px rgba(243, 145, 32, 0.72)); }
+      25% { transform: scale(1.16, 1.24) rotate(2.5deg) translateY(-2px); filter: drop-shadow(0 0 15px rgba(236, 70, 36, 0.85)); }
+      50% { transform: scale(1.03, 1.12) rotate(-2deg) translateY(-0.5px); filter: drop-shadow(0 0 10px rgba(243, 145, 32, 0.78)); }
+      75% { transform: scale(1.14, 1.2) rotate(3deg) translateY(-1.5px); filter: drop-shadow(0 0 16px rgba(243, 145, 32, 0.92)); }
     }
-    .flame-animated {
+    @keyframes flame-frost {
+      0%, 100% { transform: scale(0.92) translateX(0); filter: drop-shadow(0 0 5px rgba(79, 187, 188, 0.45)); opacity: 0.82; }
+      50% { transform: scale(0.94) translateX(0.5px); filter: drop-shadow(0 0 9px rgba(226, 218, 194, 0.45)); opacity: 0.95; }
+    }
+    @keyframes ignite-burst {
+      0% { transform: scale(0.55) rotate(-6deg); filter: drop-shadow(0 0 8px rgba(79, 187, 188, 0.8)); opacity: 0.4; }
+      45% { transform: scale(1.38) rotate(3deg); filter: drop-shadow(0 0 36px rgba(243, 145, 32, 0.95)); opacity: 1; }
+      70% { transform: scale(1.12) rotate(-2deg); filter: drop-shadow(0 0 26px rgba(236, 70, 36, 0.9)); }
+      100% { transform: scale(1.18) rotate(0deg); filter: drop-shadow(0 0 28px rgba(243, 145, 32, 0.92)); }
+    }
+    @keyframes celebration-ring {
+      0% { transform: scale(0.7); opacity: 0.85; }
+      100% { transform: scale(1.95); opacity: 0; }
+    }
+    .flame-alive {
       display: inline-flex;
       transform-origin: center bottom;
-      animation: flame-dance 1.9s ease-in-out infinite;
+      animation: flame-dance 1.7s ease-in-out infinite;
+    }
+    .flame-frozen {
+      display: inline-flex;
+      transform-origin: center bottom;
+      animation: flame-frost 3s ease-in-out infinite;
+    }
+    .flame-celebrate {
+      display: inline-flex;
+      transform-origin: center bottom;
+      animation: ignite-burst 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards, flame-dance 1.6s ease-in-out 0.9s infinite;
+    }
+    .celebration-ring-anim {
+      animation: celebration-ring 1.6s ease-out infinite;
     }
     .streak-number-glow {
-      text-shadow: 0 0 18px rgba(243, 145, 32, 0.38);
+      text-shadow: 0 0 18px rgba(243, 145, 32, 0.4);
+    }
+    .streak-number-frost {
+      text-shadow: 0 0 14px rgba(79, 187, 188, 0.35);
     }
   </style>
 </head>
@@ -146,7 +176,7 @@
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-[#E2DAC2] truncate">TTT <span class="text-[#3A4747] font-normal">|</span> WORKOUT HUB</h1>
+              <h1 class="text-base sm:text-lg font-extrabold tracking-widest text-[#E2DAC2] truncate">KENAI</h1>
             </div>
             <p id="header-subtitle" class="text-[11px] text-[#E2DAC2]/60 font-mono hidden sm:block truncate">Sincronizado con DOCUMENTO MAESTRO ENTRENAMIENTO</p>
           </div>
@@ -209,81 +239,70 @@
     <!-- ===================================================================== -->
     <section id="view-coach" class="space-y-6">
 
-      <!-- TOP BAR: ATHLETE SELECTOR + ATHLETE PROFILE CARD -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <!-- Athlete Selector + Permanent Protected Link Card -->
-        <div class="lg:col-span-5 sec-profile border rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3">
-          <div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <span class="text-[11px] font-mono uppercase tracking-wider text-[#E2DAC2]/65 flex items-center gap-1.5">
-                <i data-lucide="users" class="w-3.5 h-3.5 text-[#4FBBBC]"></i> Deportista a Planificar
-              </span>
-              <div class="flex items-center gap-3">
-                <button type="button" onclick="openEditAthleteModal()" class="text-xs font-medium text-[#E2DAC2]/90 hover:text-[#4FBBBC] flex items-center gap-1 transition-colors">
-                  <i data-lucide="user-cog" class="w-3.5 h-3.5"></i> Editar Perfil
-                </button>
-                <button type="button" onclick="openNewAthleteModal()" class="text-xs font-medium text-[#4FBBBC] hover:underline flex items-center gap-1">
-                  <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Nuevo
-                </button>
-              </div>
-            </div>
-            <div class="flex gap-2">
-              <select id="coach-athlete-select" onchange="onCoachAthleteChange()" class="w-full bg-[#2A3434] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#E2DAC2] outline-none transition-colors">
-              </select>
-              <button id="btn-coach-sync" type="button" onclick="syncAllCoachDataFromSheets(true)" title="Sincronizar atletas, pautas, plantillas e historial desde Google Sheets" class="px-3 py-2 rounded-xl bg-[#2A3434] hover:bg-[#323E3E] border border-[#3A4747] hover:border-[#4FBBBC]/60 text-[#4FBBBC] flex items-center gap-1.5 text-xs font-semibold shrink-0 transition-colors">
-                <span id="coach-sync-icon-wrap" class="inline-flex"><i id="coach-sync-icon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i></span>
-                <span class="hidden sm:inline">Sync</span>
-              </button>
-            </div>
-
-            <!-- Permanent Unique Protected Athlete Link Box -->
-            <div class="mt-3 bg-[#181F1F] border border-[#3A4747] rounded-xl p-2.5 space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-[10px] font-mono uppercase text-[#E2DAC2]/65 flex items-center gap-1">
-                  <i data-lucide="lock" class="w-3 h-3 text-[#4FBBBC]"></i> Link Fijo Protegido (Token Único)
-                </span>
-                <div class="flex items-center gap-2.5">
-                  <button type="button" onclick="regenerateAthleteTokenPrompt()" class="text-[10px] font-mono text-[#F39120] hover:underline flex items-center gap-1" title="Generar nuevo token de seguridad e invalidar el enlace anterior">
-                    <i data-lucide="key-round" class="w-3 h-3"></i> Rotar Token
-                  </button>
-                  <button type="button" onclick="previewIsolatedAthleteLink()" class="text-[10px] font-mono text-[#4FBBBC] hover:underline flex items-center gap-1">
-                    <i data-lucide="external-link" class="w-3 h-3"></i> Simular Vista
-                  </button>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <input id="coach-permanent-link-input" type="text" readonly class="w-full bg-[#222A2A] border border-[#3A4747] rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-[#E2DAC2]/90 outline-none select-all" />
-                <button type="button" onclick="copyPermanentAthleteLink()" class="px-2.5 py-1.5 rounded-lg bg-[#4FBBBC]/15 hover:bg-[#4FBBBC] text-[#4FBBBC] hover:text-[#222A2A] border border-[#4FBBBC]/55 text-[11px] font-bold flex items-center gap-1 shrink-0 transition-colors" title="Copiar Link Fijo">
-                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                  <span class="hidden sm:inline">Copiar</span>
-                </button>
-                <button type="button" onclick="sharePermanentAthleteLinkWhatsApp()" class="px-2.5 py-1.5 rounded-lg bg-[#2A3434] hover:bg-[#4FBBBC]/20 text-[#E2DAC2] hover:text-[#4FBBBC] border border-[#3A4747] hover:border-[#4FBBBC]/55 text-[11px] font-bold flex items-center gap-1 shrink-0 transition-colors" title="Enviar enlace por WhatsApp">
-                  <i data-lucide="message-circle" class="w-3.5 h-3.5 text-[#4FBBBC]"></i>
-                </button>
-              </div>
+      <!-- UNIFIED TOP BAR: ATHLETE SELECTOR, PROTECTED LINK, DATE & COLLAPSIBLE INFO -->
+      <div class="sec-profile border rounded-2xl p-4 sm:p-5 space-y-3">
+        <!-- Row 1: Athlete Selector + Sync + Date + Profile Actions -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 flex-1 min-w-0">
+            <select id="coach-athlete-select" onchange="onCoachAthleteChange()" class="w-full sm:flex-1 bg-[#2A3434] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl px-3.5 py-2 text-sm font-semibold text-[#E2DAC2] outline-none transition-colors">
+            </select>
+            <button id="btn-coach-sync" type="button" onclick="syncAllCoachDataFromSheets(true)" title="Sincronizar atletas, pautas, plantillas e historial desde Google Sheets" class="px-3 py-2 rounded-xl bg-[#2A3434] hover:bg-[#323E3E] border border-[#3A4747] hover:border-[#4FBBBC]/60 text-[#4FBBBC] flex items-center gap-1.5 text-xs font-semibold shrink-0 transition-colors">
+              <span id="coach-sync-icon-wrap" class="inline-flex"><i id="coach-sync-icon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i></span>
+              <span class="hidden sm:inline">Sync</span>
+            </button>
+            <div class="flex items-center gap-1.5 bg-[#181F1F] border border-[#3A4747] rounded-xl px-2.5 py-1.5 shrink-0">
+              <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#4FBBBC]"></i>
+              <input type="date" id="coach-date-picker" onchange="onCoachDateChange(this.value)" class="bg-transparent text-xs font-mono text-[#E2DAC2] outline-none" />
             </div>
           </div>
 
-          <div class="pt-3 border-t border-[#3A4747] flex items-center justify-between text-xs gap-2">
-            <span class="text-[#E2DAC2]/65">Fecha seleccionada:</span>
-            <div class="flex items-center gap-2">
-              <input type="date" id="coach-date-picker" onchange="onCoachDateChange(this.value)" class="bg-[#2A3434] border border-[#3A4747] rounded-lg px-2.5 py-1 text-xs font-mono text-[#E2DAC2] outline-none focus:border-[#4FBBBC]" />
-            </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="openEditAthleteModal()" class="px-3 py-1.5 rounded-xl bg-[#2A3434] hover:bg-[#323E3E] border border-[#3A4747] hover:border-[#4FBBBC]/60 text-xs font-semibold text-[#E2DAC2] hover:text-[#4FBBBC] flex items-center gap-1.5 transition-colors">
+              <i data-lucide="user-cog" class="w-3.5 h-3.5 text-[#4FBBBC]"></i> Editar
+            </button>
+            <button type="button" onclick="openNewAthleteModal()" class="px-3 py-1.5 rounded-xl bg-[#4FBBBC]/15 hover:bg-[#4FBBBC] text-[#4FBBBC] hover:text-[#222A2A] border border-[#4FBBBC]/55 text-xs font-bold flex items-center gap-1.5 transition-colors">
+              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Nuevo
+            </button>
           </div>
         </div>
 
-        <!-- Athlete Quick Dossier & Goals -->
-        <div id="coach-athlete-dossier" class="lg:col-span-7 sec-dossier border rounded-2xl p-4 sm:p-5">
+        <!-- Row 2: Compact Protected Permanent Link Bar -->
+        <div class="bg-[#181F1F] border border-[#3A4747] rounded-xl px-3 py-2 flex flex-col sm:flex-row sm:items-center gap-2">
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-[10px] font-mono uppercase text-[#4FBBBC] flex items-center gap-1 font-semibold">
+              <i data-lucide="lock" class="w-3 h-3"></i> Link Protegido
+            </span>
+          </div>
+          <input id="coach-permanent-link-input" type="text" readonly class="flex-1 min-w-0 bg-[#222A2A] border border-[#3A4747] rounded-lg px-2.5 py-1 text-[11px] font-mono text-[#E2DAC2]/90 outline-none select-all" />
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="copyPermanentAthleteLink()" class="px-2.5 py-1 rounded-lg bg-[#4FBBBC]/15 hover:bg-[#4FBBBC] text-[#4FBBBC] hover:text-[#222A2A] border border-[#4FBBBC]/55 text-[11px] font-bold flex items-center gap-1 transition-colors" title="Copiar Link Fijo">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Copiar</span>
+            </button>
+            <button type="button" onclick="sharePermanentAthleteLinkWhatsApp()" class="p-1.5 rounded-lg bg-[#2A3434] hover:bg-[#4FBBBC]/20 text-[#4FBBBC] border border-[#3A4747] hover:border-[#4FBBBC]/55 transition-colors" title="Enviar enlace por WhatsApp">
+              <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+            </button>
+            <button type="button" onclick="previewIsolatedAthleteLink()" class="p-1.5 rounded-lg bg-[#2A3434] hover:bg-[#323E3E] text-[#E2DAC2]/85 hover:text-[#4FBBBC] border border-[#3A4747] transition-colors" title="Simular Vista Deportista">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </button>
+            <button type="button" onclick="regenerateAthleteTokenPrompt()" class="p-1.5 rounded-lg bg-[#2A3434] hover:bg-[#F39120]/20 text-[#F39120] border border-[#3A4747] hover:border-[#F39120]/55 transition-colors" title="Rotar Token de Seguridad">
+              <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Row 3: Collapsible Athlete Dossier & Goals (Collapsed by default) -->
+        <div id="coach-athlete-dossier" class="pt-2.5 border-t border-[#3A4747]/80">
           <!-- Populated dynamically -->
         </div>
       </div>
 
-      <!-- COACH TRACKING PANEL: ATHLETE COMPLIANCE, STREAK & REAL HISTORY (COLLAPSED BY DEFAULT) -->
+      <!-- COACH TRACKING PANEL: WEEKLY / MONTHLY COMPLIANCE CALENDAR & HISTORY (COLLAPSED BY DEFAULT) -->
       <div class="sec-streak border rounded-2xl p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none" onclick="toggleCollapsibleSection('coach-tracking')">
           <div class="flex items-center gap-2">
             <i data-lucide="activity" class="w-4 h-4 text-[#F39120]"></i>
-            <h2 class="text-xs font-mono uppercase tracking-wider text-[#E2DAC2]/90 font-semibold">Seguimiento, Cumplimiento e Historial del Deportista</h2>
+            <h2 class="text-xs font-mono uppercase tracking-wider text-[#E2DAC2]/90 font-semibold">Cumplimiento e Historial del Deportista</h2>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <div id="coach-tracking-summary-pills" class="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
@@ -298,8 +317,8 @@
           </div>
         </div>
         <div id="sec-body-coach-tracking" class="hidden mt-3 pt-3 border-t border-[#3A4747]/70 space-y-3">
-          <div id="coach-tracking-history-list" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
-            <!-- Populated dynamically -->
+          <div id="coach-tracking-history-list" class="space-y-3">
+            <!-- Populated dynamically (Weekly / Monthly Compliance Agenda) -->
           </div>
         </div>
       </div>
@@ -529,31 +548,32 @@
           <!-- COMPACT ANIMATED STREAK TRACKER & WEEKLY GOAL WIDGET -->
           <div class="lg:col-span-6 sec-streak border rounded-2xl p-4 sm:p-5 neon-glow flex flex-col justify-between gap-3">
             <div class="flex items-center justify-between gap-3">
-              <!-- Hero Animated Flame + Big Highlighted Streak Days -->
+              <!-- Hero Flame (Frozen when workout pending today / Alive when completed) + Big Streak Days -->
               <div class="flex items-center gap-3 min-w-0">
-                <div id="streak-flame-badge" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#F39120]/25 via-[#EC4624]/15 to-[#222A2A] border border-[#F39120]/70 flex items-center justify-center shrink-0 shadow-lg shadow-[#F39120]/15">
-                  <span class="flame-animated text-[#F39120]">
+                <div id="streak-flame-badge" class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#F39120]/25 via-[#EC4624]/15 to-[#222A2A] border border-[#F39120]/70 flex items-center justify-center shrink-0 transition-all duration-500">
+                  <span id="streak-flame-anim-wrap" class="flame-alive text-[#F39120]">
                     <i data-lucide="flame" class="w-7 h-7 sm:w-8 sm:h-8 fill-[#F39120]/30"></i>
                   </span>
                 </div>
                 <div class="min-w-0">
                   <div class="flex items-baseline gap-2">
-                    <span id="streak-days-count" class="text-4xl sm:text-5xl font-black text-[#F39120] font-mono leading-none streak-number-glow">0</span>
-                    <div class="leading-tight">
+                    <span id="streak-days-count" class="text-4xl sm:text-5xl font-black text-[#F39120] font-mono leading-none streak-number-glow transition-colors duration-500">0</span>
+                    <div class="leading-tight min-w-0">
                       <span class="block text-xs font-extrabold uppercase tracking-wider text-[#E2DAC2]">Días de Racha</span>
-                      <span class="block text-[10px] font-mono text-[#F39120]/90">consecutivos</span>
+                      <span class="block text-[11px] font-mono text-[#4FBBBC] font-semibold"><span id="streak-trained-days-count">0</span> días entrenados</span>
                     </div>
                   </div>
+                  <span id="streak-flame-status-pill" class="inline-flex items-center gap-1 mt-1 text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#181F1F] border border-[#3A4747] text-[#E2DAC2]/75"></span>
                 </div>
               </div>
 
               <!-- Compact Secondary Counters -->
               <div class="flex items-center gap-2 shrink-0">
-                <div class="px-2.5 py-1.5 rounded-xl bg-[#181F1F]/80 border border-[#3A4747] text-center min-w-[62px]">
+                <div class="px-2.5 py-1.5 rounded-xl bg-[#181F1F]/80 border border-[#3A4747] text-center min-w-[60px]">
                   <span class="text-[9px] font-mono uppercase text-[#E2DAC2]/60 block">Mejor</span>
                   <span id="best-streak-count" class="text-sm font-extrabold font-mono text-[#E2DAC2]">0</span>
                 </div>
-                <div class="px-2.5 py-1.5 rounded-xl bg-[#181F1F]/80 border border-[#4FBBBC]/45 text-center min-w-[66px]">
+                <div class="px-2.5 py-1.5 rounded-xl bg-[#181F1F]/80 border border-[#4FBBBC]/45 text-center min-w-[64px]">
                   <span class="text-[9px] font-mono uppercase text-[#E2DAC2]/60 block">Hechas</span>
                   <span id="total-sessions-completed" class="text-sm font-extrabold font-mono text-[#4FBBBC]">0</span>
                 </div>
@@ -852,7 +872,7 @@
             <button type="button" onclick="copyAppsScriptCode()" class="px-2.5 py-1 rounded bg-[#2A3434] hover:bg-[#323E3E] text-[11px] font-mono text-[#E2DAC2] border border-[#3A4747] shrink-0">Copiar Código</button>
           </div>
           <pre id="apps-script-snippet" class="text-[10px] font-mono text-[#E2DAC2]/90 overflow-x-auto max-h-72 p-2.5 bg-[#222A2A] rounded-lg border border-[#3A4747]">// ============================================================================
-// TTT | WORKOUT HUB v2.5 - Google Apps Script Web App
+// KENAI - Google Apps Script Web App
 // Desplegar como: Aplicación web | Ejecutar como: Yo | Acceso: Cualquier persona
 // ============================================================================
 var COACH_API_KEY = "6647";
@@ -1885,6 +1905,48 @@ function jsonResponse(obj) {
   </div>
 
   <!-- ======================================================================= -->
+  <!-- MODAL 8: STREAK FLAME CELEBRATION OVERLAY                               -->
+  <!-- ======================================================================= -->
+  <div id="modal-streak-celebration" onclick="handleModalBackdropClick(event, closeStreakCelebrationModal)" class="fixed inset-0 z-50 hidden bg-[#181F1F]/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="relative bg-gradient-to-b from-[#2A3434] via-[#222A2A] to-[#181F1F] border border-[#F39120]/75 rounded-3xl max-w-sm w-full p-7 text-center space-y-5 shadow-2xl overflow-hidden">
+      <div class="relative mx-auto w-28 h-28 flex items-center justify-center">
+        <span class="absolute inset-0 rounded-full border-2 border-[#F39120]/60 celebration-ring-anim"></span>
+        <span class="absolute inset-2 rounded-full border border-[#EC4624]/50 celebration-ring-anim" style="animation-delay: 0.45s;"></span>
+        <div class="relative w-24 h-24 rounded-full bg-gradient-to-br from-[#F39120]/35 via-[#EC4624]/30 to-[#222A2A] border-2 border-[#F39120] flex items-center justify-center shadow-2xl shadow-[#F39120]/35">
+          <span id="celebration-flame-wrap" class="flame-celebrate text-[#F39120]">
+            <i data-lucide="flame" class="w-14 h-14 fill-[#F39120]/45"></i>
+          </span>
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <span class="inline-block px-3 py-0.5 rounded-full bg-[#F39120]/15 border border-[#F39120]/55 text-[10px] font-mono font-bold uppercase tracking-widest text-[#F39120]">¡Llama Encendida!</span>
+        <h3 class="text-xl font-extrabold text-[#E2DAC2] tracking-tight">Entrenamiento Completado</h3>
+        <p id="celebration-session-title" class="text-xs font-mono text-[#E2DAC2]/70 truncate"></p>
+      </div>
+
+      <div class="bg-[#181F1F]/85 border border-[#3A4747] rounded-2xl p-4 space-y-2">
+        <div class="flex items-baseline justify-center gap-2">
+          <span id="celebration-streak-days" class="text-5xl font-black font-mono text-[#F39120] streak-number-glow leading-none">1</span>
+          <span class="text-sm font-extrabold uppercase tracking-wider text-[#E2DAC2]">Días de Racha</span>
+        </div>
+        <div class="flex items-center justify-center gap-2 pt-1 text-xs font-mono">
+          <span class="px-2.5 py-1 rounded-lg bg-[#4FBBBC]/15 border border-[#4FBBBC]/50 text-[#4FBBBC] font-bold">
+            <span id="celebration-trained-days">1</span> días entrenados
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-[#222A2A] border border-[#3A4747] text-[#E2DAC2]">
+            RPE <strong id="celebration-avg-rpe" class="text-[#F39120]">8.0</strong>
+          </span>
+        </div>
+      </div>
+
+      <button type="button" onclick="closeStreakCelebrationModal()" class="w-full py-3 rounded-xl bg-[#F39120] hover:bg-[#E2DAC2] text-[#222A2A] font-extrabold text-sm shadow-lg shadow-[#F39120]/25 transition-all">
+        ¡Seguir así!
+      </button>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
   <!-- JAVASCRIPT APPLICATION LOGIC                                            -->
   <!-- ======================================================================= -->
   <script>
@@ -2029,6 +2091,15 @@ function jsonResponse(obj) {
       const dt = new Date(y, m - 1, d);
       dt.setDate(dt.getDate() + days);
       return formatDateISO(dt);
+    }
+
+    function diffDaysISO(startISO, endISO) {
+      if (!startISO || !endISO) return 0;
+      const [y1, m1, d1] = startISO.split('-').map(Number);
+      const [y2, m2, d2] = endISO.split('-').map(Number);
+      const t1 = Date.UTC(y1, m1 - 1, d1);
+      const t2 = Date.UTC(y2, m2 - 1, d2);
+      return Math.round((t2 - t1) / 86400000);
     }
 
     function formatDateISO(dt) {
@@ -2214,7 +2285,7 @@ function jsonResponse(obj) {
       const ath = state.athletes.find(a => a.id === state.selectedCoachAthleteId) || getActiveAthletes()[0];
       if (!ath) return;
       const url = getPermanentAthleteLink(ath.id);
-      const msg = `¡Hola ${ath.nombre}! Aquí tienes tu enlace permanente de TTT | WORKOUT HUB con tu pauta actualizada:\n${url}`;
+      const msg = `¡Hola ${ath.nombre}! Aquí tienes tu enlace permanente de KENAI con tu pauta actualizada:\n${url}`;
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
     }
 
@@ -3404,34 +3475,66 @@ function jsonResponse(obj) {
     }
 
     function computeAthleteStats(athleteId) {
-      const athHistory = state.history.filter(h => h.athleteId === athleteId);
+      const today = getTodayISO();
+      const athHistory = state.history
+        .filter(h => h.athleteId === athleteId)
+        .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+
+      const assignedSessions = Object.values(state.sessions)
+        .filter(s => s && s.athleteId === athleteId && s.published && Array.isArray(s.ejercicios) && s.ejercicios.some(i => i.type !== 'block'))
+        .sort((a, b) => a.date.localeCompare(b.date));
+
       const completedDatesSet = new Set(athHistory.map(h => h.fecha));
-      const sortedDates = [...completedDatesSet].sort();
-
-      let currentStreak = 0;
-      let checkDate = getTodayISO();
-      if (!completedDatesSet.has(checkDate)) checkDate = addDaysISO(checkDate, -1);
-      while (completedDatesSet.has(checkDate)) {
-        currentStreak++;
-        checkDate = addDaysISO(checkDate, -1);
-      }
-
-      let bestStreak = 0;
-      let running = 0;
-      let prevDate = null;
-      for (const dStr of sortedDates) {
-        if (!prevDate) {
-          running = 1;
-        } else {
-          running = (dStr === addDaysISO(prevDate, 1)) ? (running + 1) : 1;
+      assignedSessions.forEach(s => {
+        const exs = s.ejercicios.filter(i => i.type !== 'block');
+        if (exs.length > 0 && exs.every(e => Boolean(e.realizado))) {
+          completedDatesSet.add(s.date);
         }
-        if (running > bestStreak) bestStreak = running;
-        prevDate = dStr;
+      });
+
+      const missedAssignedDates = assignedSessions
+        .filter(s => s.date < today && !completedDatesSet.has(s.date))
+        .map(s => s.date)
+        .sort();
+
+      const lastMissedDate = missedAssignedDates.length > 0
+        ? missedAssignedDates[missedAssignedDates.length - 1]
+        : null;
+
+      const sortedCompleted = [...completedDatesSet].sort();
+      const activeCompletedDates = sortedCompleted.filter(d => !lastMissedDate || d > lastMissedDate);
+
+      let streakTotalDays = 0;
+      let streakTrainedDays = activeCompletedDates.length;
+      if (activeCompletedDates.length > 0) {
+        const startDate = activeCompletedDates[0];
+        const latestCompleted = activeCompletedDates[activeCompletedDates.length - 1];
+        const endDate = today >= latestCompleted ? today : latestCompleted;
+        streakTotalDays = Math.max(1, diffDaysISO(startDate, endDate) + 1);
       }
-      if (currentStreak > bestStreak) bestStreak = currentStreak;
+
+      // Mejor racha histórica (en días totales sin faltar a sesiones asignadas)
+      let bestStreak = streakTotalDays;
+      if (sortedCompleted.length > 0) {
+        const breaks = [...missedAssignedDates, '9999-12-31'];
+        let prevBreak = '0000-01-01';
+        for (const brk of breaks) {
+          const seg = sortedCompleted.filter(d => d > prevBreak && d < brk);
+          if (seg.length > 0) {
+            const spanEnd = (brk === '9999-12-31' && today >= seg[seg.length - 1]) ? today : seg[seg.length - 1];
+            const spanDays = Math.max(1, diffDaysISO(seg[0], spanEnd) + 1);
+            if (spanDays > bestStreak) bestStreak = spanDays;
+          }
+          prevBreak = brk;
+        }
+      }
+
+      const hasSessionToday = assignedSessions.some(s => s.date === today);
+      const completedToday = completedDatesSet.has(today);
+      const needsWorkoutToday = hasSessionToday && !completedToday;
 
       // Sesiones completadas en la semana actual (Lunes a Domingo)
-      const weekStart = getMondayISO(getTodayISO());
+      const weekStart = getMondayISO(today);
       const weekEnd = addDaysISO(weekStart, 6);
       const weekCompletedCount = [...completedDatesSet].filter(d => d >= weekStart && d <= weekEnd).length;
       const lastRecord = athHistory.length > 0 ? athHistory[0] : null;
@@ -3439,10 +3542,15 @@ function jsonResponse(obj) {
       return {
         athHistory,
         completedDatesSet,
-        totalCompleted: athHistory.length,
-        currentStreak,
+        totalCompleted: completedDatesSet.size,
+        currentStreak: streakTotalDays,
+        streakTotalDays,
+        streakTrainedDays,
         bestStreak,
         weekCompletedCount,
+        hasSessionToday,
+        completedToday,
+        needsWorkoutToday,
         lastRecord
       };
     }
@@ -3487,32 +3595,26 @@ function jsonResponse(obj) {
       const isDossierOpen = expandedSections.has('dossier');
       container.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none" onclick="toggleCollapsibleSection('dossier')">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-[#4FBBBC]/15 border border-[#4FBBBC]/55 flex items-center justify-center text-[#4FBBBC] font-bold text-sm shrink-0">
-              ${escapeAttr(ath.nombre.charAt(0).toUpperCase())}
-            </div>
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <h3 class="text-sm font-bold text-[#E2DAC2]">${escapeAttr(ath.nombre)}</h3>
-                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#2A3434] text-[#E2DAC2]/90 border border-[#3A4747]">${escapeAttr(ath.disciplina || 'Entrenamiento')}</span>
-                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F39120]/15 text-[#F39120] border border-[#F39120]/45">Semana: ${stats.weekCompletedCount}/${escapeAttr(ath.metaSemanal || 4)}</span>
-              </div>
-              <p class="text-[11px] font-mono text-[#4FBBBC]">Objetivo: ${escapeAttr(ath.objetivo)} • Meta: ${escapeAttr(ath.metaSemanal || 4)} ses/sem</p>
-            </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="px-2.5 py-1 rounded-lg bg-[#2A3434] border border-[#3A4747] text-[11px] font-mono text-[#E2DAC2]/90">
-              RPE Base: <strong class="text-[#E2DAC2]">${escapeAttr(ath.intensidad || 'RPE 7 - 8')}</strong>
+          <div class="flex flex-wrap items-center gap-2 text-xs min-w-0">
+            <span class="text-[11px] font-mono text-[#4FBBBC] font-semibold flex items-center gap-1.5">
+              <i data-lucide="info" class="w-3.5 h-3.5"></i> Ver información del deportista
             </span>
-            <button type="button" onclick="event.stopPropagation(); openEditAthleteModal()" class="px-2.5 py-1 rounded-lg bg-[#4FBBBC]/15 hover:bg-[#4FBBBC] text-[#4FBBBC] hover:text-[#222A2A] border border-[#4FBBBC]/55 text-[11px] font-semibold transition-colors">
-              Editar Objetivos
-            </button>
-            <span class="p-1.5 rounded-lg bg-[#2A3434] text-[#E2DAC2]/65">
-              <i id="sec-chev-dossier" data-lucide="chevron-down" class="w-4 h-4 transition-transform ${isDossierOpen ? 'rotate-180' : ''}"></i>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#2A3434] text-[#E2DAC2]/90 border border-[#3A4747]">${escapeAttr(ath.disciplina || 'Entrenamiento')}</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F39120]/15 text-[#F39120] border border-[#F39120]/45">Semana: ${stats.weekCompletedCount}/${escapeAttr(ath.metaSemanal || 4)}</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#2A3434] text-[#E2DAC2]/85 border border-[#3A4747]">RPE Base: ${escapeAttr(ath.intensidad || 'RPE 7 - 8')}</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-[11px] font-mono text-[#E2DAC2]/60 hidden sm:inline">${isDossierOpen ? 'Ocultar' : 'Desplegar'}</span>
+            <span class="p-1 rounded-lg bg-[#2A3434] text-[#E2DAC2]/65">
+              <i id="sec-chev-dossier" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform ${isDossierOpen ? 'rotate-180' : ''}"></i>
             </span>
           </div>
         </div>
-        <div id="sec-body-dossier" class="${isDossierOpen ? '' : 'hidden'} mt-3 pt-3 border-t border-[#3A4747]/70 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+        <div id="sec-body-dossier" class="${isDossierOpen ? '' : 'hidden'} mt-3 pt-3 border-t border-[#3A4747]/70 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+          <div class="bg-[#2A3434] border border-[#3A4747] rounded-xl p-2.5">
+            <span class="text-[10px] font-mono uppercase text-[#4FBBBC] block mb-0.5">Objetivo Principal</span>
+            <p class="text-[#E2DAC2] font-medium">${escapeAttr(ath.objetivo || 'No especificado')}</p>
+          </div>
           <div class="bg-[#2A3434] border border-[#3A4747] rounded-xl p-2.5">
             <span class="text-[10px] font-mono uppercase text-[#E2DAC2]/60 block mb-0.5">Objetivos Secundarios</span>
             <p class="text-[#E2DAC2] font-medium">${escapeAttr(ath.objetivosSecundarios || 'Progresión constante de carga y técnica')}</p>
@@ -3522,11 +3624,97 @@ function jsonResponse(obj) {
             <p class="text-[#E2DAC2] font-medium">${escapeAttr(ath.equipamiento || 'No especificado')}</p>
           </div>
           <div class="bg-[#2A3434] border border-[#3A4747] rounded-xl p-2.5">
-            <span class="text-[10px] font-mono uppercase text-[#E2DAC2]/60 block mb-0.5">Consideraciones / Lesiones</span>
+            <span class="text-[10px] font-mono uppercase text-[#F39120] block mb-0.5">Consideraciones / Lesiones</span>
             <p class="text-[#E2DAC2] font-medium">${escapeAttr(ath.lesiones || 'Sin observaciones')}</p>
           </div>
         </div>
       `;
+    }
+
+    // --- Coach Compliance Weekly / Monthly Calendar State & Helpers ---
+    let coachTrackingMode = 'week'; // 'week' | 'month'
+    let coachTrackingAnchor = getTodayISO();
+    let coachTrackingSelectedDate = '';
+
+    function setCoachTrackingMode(mode) {
+      coachTrackingMode = (mode === 'month') ? 'month' : 'week';
+      renderCoachTrackingPanel();
+      lucide.createIcons();
+    }
+
+    function shiftCoachTracking(direction) {
+      const [y, m] = coachTrackingAnchor.split('-').map(Number);
+      if (coachTrackingMode === 'month') {
+        coachTrackingAnchor = formatDateISO(new Date(y, m - 1 + direction, 1));
+      } else {
+        coachTrackingAnchor = addDaysISO(coachTrackingAnchor, direction * 7);
+      }
+      renderCoachTrackingPanel();
+      lucide.createIcons();
+    }
+
+    function resetCoachTrackingToday() {
+      coachTrackingAnchor = getTodayISO();
+      renderCoachTrackingPanel();
+      lucide.createIcons();
+    }
+
+    function selectCoachTrackingDay(dateISO) {
+      coachTrackingSelectedDate = dateISO;
+      renderCoachTrackingPanel();
+      lucide.createIcons();
+    }
+
+    function jumpCoachToDateFromTracking(dateISO) {
+      onCoachDateChange(dateISO);
+      if (!expandedSections.has('builder')) toggleCollapsibleSection('builder');
+      const builderEl = document.getElementById('builder-session-title');
+      if (builderEl) builderEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function formatCoachTrackingRangeLabel() {
+      const mesesLargos = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+      const [y, m] = coachTrackingAnchor.split('-').map(Number);
+      if (coachTrackingMode === 'month') {
+        return `${mesesLargos[m - 1]} ${y}`;
+      }
+      const mon = getMondayISO(coachTrackingAnchor);
+      const sun = addDaysISO(mon, 6);
+      return `${formatCompactDate(mon)} – ${formatCompactDate(sun)} ${sun.split('-')[0]}`;
+    }
+
+    function getCoachTrackingDayInfo(athId, dateISO, historyByDate) {
+      const today = getTodayISO();
+      const rawSession = state.sessions[`${athId}__${dateISO}`];
+      const hasExercises = Boolean(rawSession && Array.isArray(rawSession.ejercicios) && rawSession.ejercicios.some(i => i.type !== 'block'));
+      const planned = hasExercises ? rawSession : null;
+      const hist = historyByDate.get(dateISO) || null;
+
+      if (!planned && !hist) {
+        return { status: 'empty', planned: null, hist: null, title: '', doneCount: 0, totalCount: 0, rpe: '' };
+      }
+
+      const exList = hist && Array.isArray(hist.ejercicios)
+        ? hist.ejercicios
+        : (planned ? normalizeSessionItems(planned.ejercicios, false).filter(i => i.type !== 'block') : []);
+      const totalCount = exList.length;
+      const doneCount = exList.filter(e => Boolean(e.realizado)).length;
+      const isPublished = Boolean(planned && planned.published);
+
+      let status = 'draft';
+      if (hist || (isPublished && totalCount > 0 && doneCount === totalCount)) {
+        status = 'completed';
+      } else if (isPublished && doneCount > 0) {
+        status = 'progress';
+      } else if (isPublished && dateISO < today) {
+        status = 'missed';
+      } else if (isPublished) {
+        status = 'scheduled';
+      }
+
+      const title = (hist && hist.titulo) || (planned && planned.titulo) || 'Sesión';
+      const rpe = (hist && hist.rpePromedio) ? hist.rpePromedio : '';
+      return { status, planned, hist, exList, title, doneCount, totalCount, rpe };
     }
 
     function renderCoachTrackingPanel() {
@@ -3537,65 +3725,212 @@ function jsonResponse(obj) {
 
       const stats = computeAthleteStats(ath.id);
       const target = Number(ath.metaSemanal) || 4;
+      const today = getTodayISO();
+      const historyByDate = new Map(stats.athHistory.map(h => [h.fecha, h]));
+
       pillsEl.innerHTML = `
-        <span class="px-2 py-0.5 rounded bg-[#F39120]/15 text-[#F39120] border border-[#F39120]/45">Racha: ${stats.currentStreak}d</span>
+        <span class="px-2 py-0.5 rounded bg-[#F39120]/15 text-[#F39120] border border-[#F39120]/45">Racha: ${stats.streakTotalDays}d (${stats.streakTrainedDays} entr.)</span>
         <span class="px-2 py-0.5 rounded bg-[#4FBBBC]/15 text-[#4FBBBC] border border-[#4FBBBC]/45">Semana: ${stats.weekCompletedCount}/${target}</span>
-        <span class="px-2 py-0.5 rounded bg-[#2A3434] text-[#E2DAC2] border border-[#3A4747]">Total: ${stats.totalCompleted}</span>
+        <span class="px-2 py-0.5 rounded bg-[#2A3434] text-[#E2DAC2] border border-[#3A4747]">Hechas: ${stats.totalCompleted}</span>
         ${stats.lastRecord ? `<span class="px-2 py-0.5 rounded bg-[#2A3434] text-[#E2DAC2]/90 border border-[#3A4747]">Últ. RPE: ${escapeAttr(stats.lastRecord.rpePromedio)}</span>` : ''}
       `;
 
-      if (stats.athHistory.length === 0) {
-        listEl.innerHTML = `
-          <div class="p-6 text-center rounded-xl bg-[#2A3434]/60 border border-dashed border-[#3A4747] text-xs text-[#E2DAC2]/65">
-            Aún no hay entrenamientos terminados registrados para ${escapeAttr(ath.nombre)}. Pulsa <strong>Sync</strong> para traer el historial desde Google Sheets.
+      const rangeLabel = formatCoachTrackingRangeLabel();
+      let html = `
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="inline-flex items-center bg-[#181F1F] p-1 rounded-xl border border-[#3A4747]">
+            <button type="button" onclick="setCoachTrackingMode('week')" class="px-3 py-1 rounded-lg text-[11px] font-mono font-bold transition-all ${
+              coachTrackingMode === 'week' ? 'bg-[#4FBBBC] text-[#222A2A]' : 'text-[#E2DAC2]/70 hover:text-[#E2DAC2]'
+            }">Semanal</button>
+            <button type="button" onclick="setCoachTrackingMode('month')" class="px-3 py-1 rounded-lg text-[11px] font-mono font-bold transition-all ${
+              coachTrackingMode === 'month' ? 'bg-[#4FBBBC] text-[#222A2A]' : 'text-[#E2DAC2]/70 hover:text-[#E2DAC2]'
+            }">Mensual</button>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="shiftCoachTracking(-1)" class="p-1.5 rounded-lg bg-[#2A3434] hover:bg-[#323E3E] border border-[#3A4747] text-[#E2DAC2]" title="Anterior">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <span class="px-2.5 py-1 rounded-lg bg-[#181F1F] border border-[#3A4747] text-xs font-mono font-bold text-[#E2DAC2] min-w-[145px] text-center">
+              ${escapeAttr(rangeLabel)}
+            </span>
+            <button type="button" onclick="shiftCoachTracking(1)" class="p-1.5 rounded-lg bg-[#2A3434] hover:bg-[#323E3E] border border-[#3A4747] text-[#E2DAC2]" title="Siguiente">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+            <button type="button" onclick="resetCoachTrackingToday()" class="px-2.5 py-1.5 rounded-lg bg-[#2A3434] hover:bg-[#4FBBBC]/15 border border-[#3A4747] hover:border-[#4FBBBC]/60 text-[11px] font-mono text-[#4FBBBC] font-semibold transition-colors">
+              Hoy
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 text-[10px] font-mono text-[#E2DAC2]/70">
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#4FBBBC]"></span>Completada</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#F39120]"></span>En progreso</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#EC4624]"></span>No completada</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border border-[#4FBBBC] bg-[#2A3434]"></span>Enviada</span>
+        </div>
+      `;
+
+      if (coachTrackingMode === 'week') {
+        const monISO = getMondayISO(coachTrackingAnchor);
+        let cards = '';
+        for (let i = 0; i < 7; i++) {
+          const dISO = addDaysISO(monISO, i);
+          const { dayName, dayNum } = formatShortDay(dISO);
+          const info = getCoachTrackingDayInfo(ath.id, dISO, historyByDate);
+          const isToday = dISO === today;
+          const isSelected = dISO === coachTrackingSelectedDate;
+          const clickable = info.status !== 'empty';
+
+          let cardStyle = 'bg-[#181F1F]/60 border-[#3A4747]/55 text-[#E2DAC2]/45';
+          let badgeHtml = `<span class="text-[10px] font-mono text-[#E2DAC2]/35">Descanso</span>`;
+
+          if (info.status === 'completed') {
+            cardStyle = 'bg-gradient-to-br from-[#4FBBBC]/25 via-[#222A2A] to-[#1B3637] border-[#4FBBBC] text-[#E2DAC2]';
+            badgeHtml = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#4FBBBC] text-[#222A2A] text-[10px] font-mono font-extrabold">✓ ${info.rpe ? `RPE ${escapeAttr(info.rpe)}` : `${info.doneCount}/${info.totalCount}`}</span>`;
+          } else if (info.status === 'progress') {
+            cardStyle = 'bg-[#F39120]/12 border-[#F39120]/75 text-[#E2DAC2]';
+            badgeHtml = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#F39120]/20 border border-[#F39120]/60 text-[#F39120] text-[10px] font-mono font-bold">${info.doneCount}/${info.totalCount}</span>`;
+          } else if (info.status === 'missed') {
+            cardStyle = 'bg-[#EC4624]/14 border-[#EC4624]/75 text-[#E2DAC2]';
+            badgeHtml = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#EC4624]/25 border border-[#EC4624]/70 text-[#EC4624] text-[10px] font-mono font-bold">No hecha</span>`;
+          } else if (info.status === 'scheduled') {
+            cardStyle = 'bg-[#2A3434] border-[#4FBBBC]/45 hover:border-[#4FBBBC] text-[#E2DAC2]';
+            badgeHtml = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#222A2A] border border-[#3A4747] text-[#4FBBBC] text-[10px] font-mono">Enviada (${info.totalCount})</span>`;
+          } else if (info.status === 'draft') {
+            cardStyle = 'bg-[#2A3434]/75 border-[#F39120]/40 text-[#E2DAC2]';
+            badgeHtml = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#222A2A] border border-[#F39120]/40 text-[#F39120] text-[10px] font-mono">Borrador</span>`;
+          }
+
+          const ringClass = isSelected ? 'ring-2 ring-[#E2DAC2]/85 ring-offset-1 ring-offset-[#181F1F]' : '';
+          cards += `
+            <button type="button" ${clickable ? `onclick="selectCoachTrackingDay('${dISO}')"` : 'disabled'} class="text-left p-2.5 rounded-xl border transition-all flex flex-col justify-between min-h-[96px] ${cardStyle} ${ringClass} ${clickable ? 'cursor-pointer hover:brightness-110' : 'cursor-default'}">
+              <div class="flex items-center justify-between w-full gap-1">
+                <span class="text-[11px] font-mono font-semibold ${isToday ? 'text-[#4FBBBC]' : 'text-[#E2DAC2]/70'}">${dayName}</span>
+                <span class="text-xs font-mono font-bold px-1.5 py-0.5 rounded ${isToday ? 'bg-[#4FBBBC] text-[#222A2A]' : 'text-[#E2DAC2]/90'}">${dayNum}</span>
+              </div>
+              <div class="mt-2 w-full space-y-1">
+                <p class="text-[11px] font-bold leading-tight truncate ${info.status === 'empty' ? 'text-[#E2DAC2]/30 font-normal' : 'text-[#E2DAC2]'}">${info.status === 'empty' ? '—' : escapeAttr(info.title)}</p>
+                <div>${badgeHtml}</div>
+              </div>
+            </button>
+          `;
+        }
+        html += `<div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">${cards}</div>`;
+      } else {
+        const [y, m] = coachTrackingAnchor.split('-').map(Number);
+        const firstOfMonth = new Date(y, m - 1, 1);
+        const startISO = getMondayISO(formatDateISO(firstOfMonth));
+        const lastOfMonth = new Date(y, m, 0);
+        const leadingDays = (firstOfMonth.getDay() + 6) % 7;
+        const totalCells = Math.ceil((leadingDays + lastOfMonth.getDate()) / 7) * 7;
+
+        const dayHeaders = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
+          .map(lbl => `<div class="text-center text-[10px] font-mono uppercase text-[#E2DAC2]/55 pb-1">${lbl}</div>`)
+          .join('');
+
+        let cells = '';
+        for (let i = 0; i < totalCells; i++) {
+          const dISO = addDaysISO(startISO, i);
+          const [, cm, cd] = dISO.split('-').map(Number);
+          const isCurrentMonth = cm === m;
+          const isToday = dISO === today;
+          const isSelected = dISO === coachTrackingSelectedDate;
+          const info = getCoachTrackingDayInfo(ath.id, dISO, historyByDate);
+          const clickable = info.status !== 'empty';
+
+          let cellBg = isCurrentMonth ? 'bg-[#181F1F]/70 border-[#3A4747]/55' : 'bg-[#181F1F]/30 border-[#3A4747]/25 opacity-45';
+          let dotHtml = '';
+
+          if (info.status === 'completed') {
+            cellBg = 'bg-gradient-to-br from-[#4FBBBC]/28 to-[#1B3637] border-[#4FBBBC]';
+            dotHtml = `<span class="px-1.5 py-0.5 rounded bg-[#4FBBBC] text-[#222A2A] text-[9px] font-mono font-extrabold leading-none">✓</span><span class="hidden sm:block text-[10px] text-[#E2DAC2] font-semibold truncate w-full">${escapeAttr(info.title)}</span>`;
+          } else if (info.status === 'progress') {
+            cellBg = 'bg-[#F39120]/15 border-[#F39120]/80';
+            dotHtml = `<span class="px-1 py-0.5 rounded bg-[#F39120]/25 text-[#F39120] text-[9px] font-mono font-bold leading-none">${info.doneCount}/${info.totalCount}</span><span class="hidden sm:block text-[10px] text-[#E2DAC2]/90 truncate w-full">${escapeAttr(info.title)}</span>`;
+          } else if (info.status === 'missed') {
+            cellBg = 'bg-[#EC4624]/15 border-[#EC4624]/80';
+            dotHtml = `<span class="px-1 py-0.5 rounded bg-[#EC4624]/25 text-[#EC4624] text-[9px] font-mono font-bold leading-none">!</span><span class="hidden sm:block text-[10px] text-[#EC4624] font-medium truncate w-full">${escapeAttr(info.title)}</span>`;
+          } else if (info.status === 'scheduled') {
+            cellBg = 'bg-[#2A3434] border-[#4FBBBC]/50 hover:border-[#4FBBBC]';
+            dotHtml = `<span class="w-2 h-2 rounded-full border border-[#4FBBBC] bg-[#4FBBBC]/30 sm:hidden"></span><span class="hidden sm:block text-[10px] text-[#4FBBBC] truncate w-full">${escapeAttr(info.title)}</span>`;
+          } else if (info.status === 'draft') {
+            cellBg = 'bg-[#2A3434]/75 border-[#F39120]/45';
+            dotHtml = `<span class="w-2 h-2 rounded-full bg-[#F39120]/60 sm:hidden"></span><span class="hidden sm:block text-[10px] text-[#F39120] truncate w-full">${escapeAttr(info.title)}</span>`;
+          }
+
+          const ringClass = isSelected ? 'ring-2 ring-[#E2DAC2] ring-offset-1 ring-offset-[#181F1F]' : '';
+          cells += `
+            <button type="button" ${clickable ? `onclick="selectCoachTrackingDay('${dISO}')"` : 'disabled'} class="p-1.5 sm:p-2 rounded-xl border transition-all flex flex-col justify-between items-start min-h-[54px] sm:min-h-[72px] text-left ${cellBg} ${ringClass} ${clickable ? 'cursor-pointer hover:brightness-110' : 'cursor-default'}">
+              <span class="text-[11px] font-mono font-bold px-1 rounded ${isToday ? 'bg-[#4FBBBC] text-[#222A2A]' : (isCurrentMonth ? 'text-[#E2DAC2]/90' : 'text-[#E2DAC2]/45')}">${cd}</span>
+              <div class="w-full flex items-center sm:flex-col sm:items-start gap-1 mt-1 overflow-hidden">${dotHtml}</div>
+            </button>
+          `;
+        }
+
+        html += `
+          <div>
+            <div class="grid grid-cols-7 gap-1.5">${dayHeaders}</div>
+            <div class="grid grid-cols-7 gap-1.5">${cells}</div>
           </div>
         `;
-        return;
       }
 
-      listEl.innerHTML = stats.athHistory.map(h => {
-        const total = Array.isArray(h.ejercicios) ? h.ejercicios.length : 0;
-        const done = Array.isArray(h.ejercicios) ? h.ejercicios.filter(e => e.realizado).length : 0;
-        return `
-          <div class="p-3.5 rounded-xl bg-[#2A3434] border border-[#3A4747] space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span class="text-[11px] font-mono font-bold text-[#4FBBBC]">${formatHumanDate(h.fecha)}</span>
-                <h4 class="text-xs sm:text-sm font-bold text-[#E2DAC2]">${escapeAttr(h.titulo)}</h4>
-              </div>
-              <div class="flex items-center gap-1.5 text-[11px] font-mono">
-                <span class="px-2 py-0.5 rounded ${done === total && total > 0 ? 'bg-[#4FBBBC] text-[#222A2A] font-bold' : 'bg-[#181F1F] text-[#F39120] border border-[#F39120]/45'}">
-                  ${done}/${total} hechos
-                </span>
-                <span class="px-2 py-0.5 rounded bg-[#4FBBBC]/15 text-[#4FBBBC] border border-[#4FBBBC]/45 font-bold">
-                  RPE ${escapeAttr(h.rpePromedio || '-')}
-                </span>
-              </div>
-            </div>
-            ${h.feedback ? `
-              <div class="bg-[#181F1F] border border-[#F39120]/45 rounded-lg px-3 py-2 text-xs text-[#E2DAC2]/90 flex items-start gap-2">
-                <i data-lucide="message-square" class="w-3.5 h-3.5 text-[#F39120] shrink-0 mt-0.5"></i>
-                <span><strong class="text-[#F39120]">Feedback atleta:</strong> ${escapeAttr(h.feedback)}</span>
-              </div>
-            ` : ''}
-            <div class="space-y-1 pt-1 border-t border-[#3A4747]/70">
-              ${(h.ejercicios || []).map(e => `
-                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] py-0.5">
-                  <span class="${e.realizado ? 'text-[#E2DAC2]' : 'text-[#EC4624]/85 line-through'}">
-                    <span class="font-mono text-[#4FBBBC]">[${escapeAttr(e.bloque || 'A')}]</span>
-                    ${e.realizado ? '✓' : '✗'} ${escapeAttr(e.nombre)}
-                    <span class="font-mono text-[#E2DAC2]/60">(${escapeAttr(e.series)}×${escapeAttr(e.reps)})</span>
-                  </span>
-                  <span class="font-mono text-[#E2DAC2]/90">
-                    ${e.cargaPrescrita && e.cargaPrescrita !== e.cargaReal ? `<span class="text-[#E2DAC2]/50">${escapeAttr(e.cargaPrescrita)} → </span>` : ''}
-                    <strong class="text-[#4FBBBC]">${escapeAttr(e.cargaReal || '-')}</strong> • RPE ${escapeAttr(e.rpe || '-')}
-                  </span>
+      // Selected Day Compliance Detail Card
+      const previewDate = coachTrackingSelectedDate || (stats.lastRecord ? stats.lastRecord.fecha : '');
+      if (previewDate) {
+        const sel = getCoachTrackingDayInfo(ath.id, previewDate, historyByDate);
+        if (sel.status !== 'empty') {
+          const feedbackText = (sel.hist && sel.hist.feedback) || (sel.planned && sel.planned.feedback) || '';
+          const statusChip = sel.status === 'completed'
+            ? `<span class="px-2 py-0.5 rounded bg-[#4FBBBC] text-[#222A2A] text-[10px] font-mono font-extrabold">✓ ${sel.doneCount}/${sel.totalCount} hechos${sel.rpe ? ` • RPE ${escapeAttr(sel.rpe)}` : ''}</span>`
+            : sel.status === 'missed'
+              ? `<span class="px-2 py-0.5 rounded bg-[#EC4624]/20 border border-[#EC4624]/70 text-[#EC4624] text-[10px] font-mono font-bold">No completada (${sel.doneCount}/${sel.totalCount})</span>`
+              : sel.status === 'progress'
+                ? `<span class="px-2 py-0.5 rounded bg-[#F39120]/20 border border-[#F39120]/60 text-[#F39120] text-[10px] font-mono font-bold">En progreso (${sel.doneCount}/${sel.totalCount})</span>`
+                : `<span class="px-2 py-0.5 rounded bg-[#222A2A] border border-[#4FBBBC]/50 text-[#4FBBBC] text-[10px] font-mono font-bold">${sel.status === 'draft' ? 'Borrador' : 'Enviada'} (${sel.totalCount} ej.)</span>`;
+
+          html += `
+            <div class="p-3.5 rounded-xl bg-[#2A3434] border border-[#3A4747] space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-[11px] font-mono font-bold text-[#4FBBBC]">${formatHumanDate(previewDate)}</span>
+                    ${statusChip}
+                  </div>
+                  <h4 class="text-xs sm:text-sm font-bold text-[#E2DAC2] mt-0.5">${escapeAttr(sel.title)}</h4>
                 </div>
-              `).join('')}
+                <button type="button" onclick="jumpCoachToDateFromTracking('${previewDate}')" class="px-2.5 py-1.5 rounded-lg bg-[#181F1F] hover:bg-[#4FBBBC] text-[#4FBBBC] hover:text-[#222A2A] border border-[#4FBBBC]/50 text-[11px] font-mono font-bold transition-colors">
+                  Abrir en Constructor
+                </button>
+              </div>
+              ${feedbackText ? `
+                <div class="bg-[#181F1F] border border-[#F39120]/45 rounded-lg px-3 py-2 text-xs text-[#E2DAC2]/90 flex items-start gap-2">
+                  <i data-lucide="message-square" class="w-3.5 h-3.5 text-[#F39120] shrink-0 mt-0.5"></i>
+                  <span><strong class="text-[#F39120]">Feedback atleta:</strong> ${escapeAttr(feedbackText)}</span>
+                </div>
+              ` : ''}
+              <div class="space-y-1 pt-1 border-t border-[#3A4747]/70">
+                ${sel.exList.map(e => `
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] py-0.5">
+                    <span class="${e.realizado ? 'text-[#E2DAC2]' : (sel.status === 'completed' || sel.status === 'missed' ? 'text-[#EC4624]/85 line-through' : 'text-[#E2DAC2]/80')}">
+                      <span class="font-mono text-[#4FBBBC]">[${escapeAttr(e.bloque || 'A')}]</span>
+                      ${e.realizado ? '✓' : '•'} ${escapeAttr(e.nombre)}
+                      <span class="font-mono text-[#E2DAC2]/60">(${escapeAttr(e.series)}×${escapeAttr(e.reps)})</span>
+                    </span>
+                    <span class="font-mono text-[#E2DAC2]/90">
+                      ${e.cargaPrescrita && e.cargaPrescrita !== e.cargaReal ? `<span class="text-[#E2DAC2]/50">${escapeAttr(e.cargaPrescrita)} → </span>` : ''}
+                      <strong class="text-[#4FBBBC]">${escapeAttr(e.cargaReal || e.carga || '-')}</strong>${e.rpe ? ` • RPE ${escapeAttr(e.rpe)}` : ''}
+                    </span>
+                  </div>
+                `).join('')}
+              </div>
             </div>
-          </div>
-        `;
-      }).join('');
+          `;
+        }
+      }
+
+      listEl.innerHTML = html;
     }
 
     function renderCoachWeekGrid() {
@@ -3711,6 +4046,7 @@ function jsonResponse(obj) {
 
     function onCoachAthleteChange() {
       state.selectedCoachAthleteId = document.getElementById('coach-athlete-select').value;
+      coachTrackingSelectedDate = '';
       saveState();
       renderCoachView();
     }
@@ -4618,14 +4954,51 @@ function jsonResponse(obj) {
       const stats = computeAthleteStats(state.selectedAthleteViewId);
 
       document.getElementById('total-sessions-completed').textContent = String(stats.totalCompleted);
-      document.getElementById('streak-days-count').textContent = String(stats.currentStreak);
+      const streakDaysEl = document.getElementById('streak-days-count');
+      if (streakDaysEl) streakDaysEl.textContent = String(stats.streakTotalDays);
+      const trainedDaysEl = document.getElementById('streak-trained-days-count');
+      if (trainedDaysEl) trainedDaysEl.textContent = String(stats.streakTrainedDays);
       document.getElementById('best-streak-count').textContent = String(stats.bestStreak);
 
+      const isFrozen = stats.needsWorkoutToday || (stats.streakTotalDays === 0 && !stats.completedToday);
       const flameBadge = document.getElementById('streak-flame-badge');
-      if (flameBadge) {
-        flameBadge.className = stats.currentStreak > 0
-          ? 'w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#F39120]/30 via-[#EC4624]/25 to-[#222A2A] border border-[#F39120] flex items-center justify-center shrink-0 shadow-lg shadow-[#F39120]/25'
-          : 'w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#F39120]/15 via-[#EC4624]/10 to-[#222A2A] border border-[#F39120]/55 flex items-center justify-center shrink-0';
+      const flameWrap = document.getElementById('streak-flame-anim-wrap');
+      const statusPill = document.getElementById('streak-flame-status-pill');
+
+      if (isFrozen) {
+        if (flameBadge) {
+          flameBadge.className = 'relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#4FBBBC]/22 via-[#222A2A] to-[#181F1F] border border-[#4FBBBC]/70 flex items-center justify-center shrink-0 transition-all duration-500';
+        }
+        if (flameWrap) {
+          flameWrap.className = 'flame-frozen text-[#4FBBBC]';
+          flameWrap.innerHTML = `<i data-lucide="flame" class="w-6 h-6 sm:w-7 sm:h-7 fill-[#4FBBBC]/20"></i>`;
+        }
+        if (streakDaysEl) {
+          streakDaysEl.className = 'text-4xl sm:text-5xl font-black text-[#4FBBBC] font-mono leading-none streak-number-frost transition-colors duration-500';
+        }
+        if (statusPill) {
+          statusPill.className = 'inline-flex items-center gap-1 mt-1 text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#4FBBBC]/12 border border-[#4FBBBC]/45 text-[#4FBBBC]';
+          statusPill.innerHTML = stats.needsWorkoutToday
+            ? `<i data-lucide="snowflake" class="w-3 h-3"></i><span>Hoy toca entrenar — ¡enciende tu llama!</span>`
+            : `<i data-lucide="snowflake" class="w-3 h-3"></i><span>Lista para encender</span>`;
+        }
+      } else {
+        if (flameBadge) {
+          flameBadge.className = 'relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#F39120]/35 via-[#EC4624]/30 to-[#222A2A] border border-[#F39120] flex items-center justify-center shrink-0 shadow-lg shadow-[#F39120]/30 scale-105 transition-all duration-500';
+        }
+        if (flameWrap) {
+          flameWrap.className = 'flame-alive text-[#F39120]';
+          flameWrap.innerHTML = `<i data-lucide="flame" class="w-7 h-7 sm:w-8 sm:h-8 fill-[#F39120]/45"></i>`;
+        }
+        if (streakDaysEl) {
+          streakDaysEl.className = 'text-4xl sm:text-5xl font-black text-[#F39120] font-mono leading-none streak-number-glow transition-colors duration-500';
+        }
+        if (statusPill) {
+          statusPill.className = 'inline-flex items-center gap-1 mt-1 text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#F39120]/15 border border-[#F39120]/55 text-[#F39120] font-semibold';
+          statusPill.innerHTML = stats.completedToday
+            ? `<i data-lucide="flame" class="w-3 h-3"></i><span>¡Llama encendida hoy!</span>`
+            : `<i data-lucide="flame" class="w-3 h-3"></i><span>Racha viva</span>`;
+        }
       }
 
       const targetWeekly = Math.max(1, Number(ath ? ath.metaSemanal : 4) || 4);
@@ -4667,7 +5040,7 @@ function jsonResponse(obj) {
     }
 
     function shiftAthleteAgenda(direction) {
-      const [y, m, d] = athleteAgendaAnchor.split('-').map(Number);
+      const [y, m] = athleteAgendaAnchor.split('-').map(Number);
       if (athleteAgendaMode === 'month') {
         const dt = new Date(y, m - 1 + direction, 1);
         athleteAgendaAnchor = formatDateISO(dt);
@@ -4711,6 +5084,7 @@ function jsonResponse(obj) {
     }
 
     function getAthleteAgendaDayInfo(athId, dateISO, historyByDate) {
+      const today = getTodayISO();
       const key = `${athId}__${dateISO}`;
       const rawSession = state.sessions[key];
       const planned = (rawSession && rawSession.published && Array.isArray(rawSession.ejercicios) && rawSession.ejercicios.some(i => i.type !== 'block'))
@@ -4727,8 +5101,17 @@ function jsonResponse(obj) {
       const totalCount = exList.length;
       const doneCount = exList.filter(e => Boolean(e.realizado)).length;
       const isCompleted = Boolean(hist) || (totalCount > 0 && doneCount === totalCount);
-      const isInProgress = !isCompleted && doneCount > 0;
-      const status = isCompleted ? 'completed' : (isInProgress ? 'progress' : 'scheduled');
+
+      let status = 'scheduled';
+      if (isCompleted) {
+        status = 'completed';
+      } else if (dateISO < today) {
+        // Día pasado asignado sin completar (siempre recuperable)
+        status = 'missed';
+      } else if (doneCount > 0) {
+        status = 'progress';
+      }
+
       const title = (planned && planned.titulo) || (hist && hist.titulo) || 'Sesión';
       const rpe = (hist && hist.rpePromedio) ? hist.rpePromedio : '';
 
@@ -4750,7 +5133,6 @@ function jsonResponse(obj) {
       selectSmartDefaultAthleteDate(athId);
       const today = getTodayISO();
 
-      // Determinar qué día mostrar en la tarjeta de revisión inferior
       if (athleteAgendaPreviewDate && !allUniqueDates.has(athleteAgendaPreviewDate)) {
         athleteAgendaPreviewDate = '';
       }
@@ -4760,7 +5142,6 @@ function jsonResponse(obj) {
 
       const rangeLabel = formatAgendaRangeLabel();
 
-      // Toolbar: Semanal / Mensual + Flechas Pasado/Hoy/Futuro + Leyenda
       let html = `
         <div class="flex flex-wrap items-center justify-between gap-2.5">
           <div class="inline-flex items-center bg-[#181F1F] p-1 rounded-xl border border-[#3A4747]">
@@ -4791,6 +5172,7 @@ function jsonResponse(obj) {
         <div class="flex flex-wrap items-center gap-3 text-[10px] font-mono text-[#E2DAC2]/70">
           <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#4FBBBC]"></span>Completada</span>
           <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#F39120]"></span>En progreso</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#EC4624]"></span>No completada (recuperable)</span>
           <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border border-[#4FBBBC] bg-[#2A3434]"></span>Programada</span>
         </div>
       `;
@@ -4811,6 +5193,9 @@ function jsonResponse(obj) {
           if (info.status === 'completed') {
             cardStyle = 'bg-gradient-to-br from-[#4FBBBC]/25 via-[#222A2A] to-[#1B3637] border-[#4FBBBC] text-[#E2DAC2] shadow-md shadow-[#4FBBBC]/15';
             badgeHtml = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#4FBBBC] text-[#222A2A] text-[10px] font-mono font-extrabold">✓ ${info.rpe ? `RPE ${escapeAttr(info.rpe)}` : `${info.doneCount}/${info.totalCount}`}</span>`;
+          } else if (info.status === 'missed') {
+            cardStyle = 'bg-gradient-to-br from-[#EC4624]/20 via-[#222A2A] to-[#26201F] border-[#EC4624]/80 text-[#E2DAC2]';
+            badgeHtml = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#EC4624]/25 border border-[#EC4624]/70 text-[#EC4624] text-[10px] font-mono font-bold">Recuperar (${info.doneCount}/${info.totalCount})</span>`;
           } else if (info.status === 'progress') {
             cardStyle = 'bg-[#F39120]/12 border-[#F39120]/75 text-[#E2DAC2]';
             badgeHtml = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#F39120]/20 border border-[#F39120]/60 text-[#F39120] text-[10px] font-mono font-bold">${info.doneCount}/${info.totalCount}</span>`;
@@ -4837,7 +5222,6 @@ function jsonResponse(obj) {
         }
         html += `<div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">${weekCards}</div>`;
       } else {
-        // Monthly Calendar Grid (Lun - Dom)
         const [y, m] = athleteAgendaAnchor.split('-').map(Number);
         const firstOfMonth = new Date(y, m - 1, 1);
         const startISO = getMondayISO(formatDateISO(firstOfMonth));
@@ -4868,6 +5252,12 @@ function jsonResponse(obj) {
             dotHtml = `
               <span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-[#4FBBBC] text-[#222A2A] text-[9px] font-mono font-extrabold leading-none">✓</span>
               <span class="hidden sm:block text-[10px] text-[#E2DAC2] font-semibold truncate w-full">${escapeAttr(info.title)}</span>
+            `;
+          } else if (info.status === 'missed') {
+            cellBg = 'bg-[#EC4624]/18 border-[#EC4624]/85';
+            dotHtml = `
+              <span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-[#EC4624] text-[#E2DAC2] text-[9px] font-mono font-extrabold leading-none">!</span>
+              <span class="hidden sm:block text-[10px] text-[#EC4624] font-semibold truncate w-full">${escapeAttr(info.title)}</span>
             `;
           } else if (info.status === 'progress') {
             cellBg = 'bg-[#F39120]/15 border-[#F39120]/80';
@@ -4903,15 +5293,16 @@ function jsonResponse(obj) {
         `;
       }
 
-      // Selected Day Review / Preview Card (works for BOTH planned sessions & completed historical workouts!)
       if (athleteAgendaPreviewDate) {
         const selInfo = getAthleteAgendaDayInfo(athId, athleteAgendaPreviewDate, historyByDate);
         if (selInfo.status !== 'empty') {
           const statusChip = selInfo.status === 'completed'
             ? `<span class="px-2 py-0.5 rounded-md bg-[#4FBBBC] text-[#222A2A] text-[10px] font-mono font-extrabold">✓ COMPLETADA${selInfo.rpe ? ` • RPE ${escapeAttr(selInfo.rpe)}` : ''}</span>`
-            : selInfo.status === 'progress'
-              ? `<span class="px-2 py-0.5 rounded-md bg-[#F39120]/20 border border-[#F39120]/60 text-[#F39120] text-[10px] font-mono font-bold">EN PROGRESO (${selInfo.doneCount}/${selInfo.totalCount})</span>`
-              : `<span class="px-2 py-0.5 rounded-md bg-[#222A2A] border border-[#4FBBBC]/50 text-[#4FBBBC] text-[10px] font-mono font-bold">PROGRAMADA (${selInfo.totalCount} ej.)</span>`;
+            : selInfo.status === 'missed'
+              ? `<span class="px-2 py-0.5 rounded-md bg-[#EC4624]/25 border border-[#EC4624]/75 text-[#EC4624] text-[10px] font-mono font-extrabold">NO COMPLETADA • RECUPERABLE (${selInfo.doneCount}/${selInfo.totalCount})</span>`
+              : selInfo.status === 'progress'
+                ? `<span class="px-2 py-0.5 rounded-md bg-[#F39120]/20 border border-[#F39120]/60 text-[#F39120] text-[10px] font-mono font-bold">EN PROGRESO (${selInfo.doneCount}/${selInfo.totalCount})</span>`
+                : `<span class="px-2 py-0.5 rounded-md bg-[#222A2A] border border-[#4FBBBC]/50 text-[#4FBBBC] text-[10px] font-mono font-bold">PROGRAMADA (${selInfo.totalCount} ej.)</span>`;
 
           const rowsSource = selInfo.planned ? selInfo.items : selInfo.exList;
           const previewRowsHtml = rowsSource.map(item => {
@@ -4935,20 +5326,25 @@ function jsonResponse(obj) {
           }).join('');
 
           const feedbackText = (selInfo.hist && selInfo.hist.feedback) || (selInfo.planned && selInfo.planned.feedback) || '';
+          const cardBorderClass = selInfo.status === 'completed'
+            ? 'border-[#4FBBBC]/75 bg-[#1B3637]/40'
+            : selInfo.status === 'missed'
+              ? 'border-[#EC4624]/70 bg-[#EC4624]/10'
+              : 'border-[#3A4747] bg-[#181F1F]/80';
 
           html += `
-            <div class="rounded-xl border ${selInfo.status === 'completed' ? 'border-[#4FBBBC]/75 bg-[#1B3637]/40' : 'border-[#3A4747] bg-[#181F1F]/80'} p-3.5 space-y-2.5">
+            <div class="rounded-xl border ${cardBorderClass} p-3.5 space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="min-w-0">
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="text-xs font-mono font-bold text-[#E2DAC2]">${formatHumanDate(athleteAgendaPreviewDate)}</span>
                     ${statusChip}
                   </div>
-                  <h4 class="text-sm font-extrabold text-[#4FBBBC] mt-0.5 truncate">${escapeAttr(selInfo.title)}</h4>
+                  <h4 class="text-sm font-extrabold ${selInfo.status === 'missed' ? 'text-[#EC4624]' : 'text-[#4FBBBC]'} mt-0.5 truncate">${escapeAttr(selInfo.title)}</h4>
                 </div>
                 ${selInfo.planned ? `
-                  <button type="button" onclick="selectAthleteSessionDate('${athleteAgendaPreviewDate}')" class="px-3 py-1.5 rounded-lg bg-[#4FBBBC] hover:bg-[#E2DAC2] text-[#222A2A] text-xs font-bold flex items-center gap-1 shrink-0 transition-colors">
-                    <span>${selInfo.status === 'completed' ? 'Revisar sesión' : 'Abrir sesión'} ↓</span>
+                  <button type="button" onclick="selectAthleteSessionDate('${athleteAgendaPreviewDate}')" class="px-3 py-1.5 rounded-lg ${selInfo.status === 'missed' ? 'bg-[#EC4624] text-[#E2DAC2] hover:bg-[#F39120] hover:text-[#222A2A]' : 'bg-[#4FBBBC] hover:bg-[#E2DAC2] text-[#222A2A]'} text-xs font-bold flex items-center gap-1 shrink-0 transition-colors">
+                    <span>${selInfo.status === 'completed' ? 'Revisar sesión' : selInfo.status === 'missed' ? 'Recuperar sesión' : 'Abrir sesión'} ↓</span>
                   </button>
                 ` : ''}
               </div>
@@ -5588,7 +5984,8 @@ function jsonResponse(obj) {
       saveState();
 
       renderAthleteView(false);
-      showToast(`¡Entrenamiento Terminado! Racha actualizada (RPE Prom: ${avgRpe}).`, 'success');
+      const updatedStats = computeAthleteStats(state.selectedAthleteViewId);
+      openStreakCelebrationModal(updatedStats, avgRpe, session.titulo);
 
       if (state.webhookUrl) {
         await sendToGoogleSheetsWebhook({
@@ -5802,7 +6199,7 @@ function jsonResponse(obj) {
       const link = document.createElement('a');
       link.setAttribute('href', url);
       const suffix = filterAthleteId ? `_${filterAthleteId}` : '';
-      link.setAttribute('download', `TTT_Historial${suffix}_${getTodayISO()}.csv`);
+      link.setAttribute('download', `KENAI_Historial${suffix}_${getTodayISO()}.csv`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -6272,9 +6669,42 @@ function jsonResponse(obj) {
       if (fn) fn();
     }
 
+    function openStreakCelebrationModal(stats, avgRpe, sessionTitle) {
+      const modal = document.getElementById('modal-streak-celebration');
+      if (!modal) return;
+      const daysEl = document.getElementById('celebration-streak-days');
+      const trainedEl = document.getElementById('celebration-trained-days');
+      const rpeEl = document.getElementById('celebration-avg-rpe');
+      const titleEl = document.getElementById('celebration-session-title');
+      const flameWrap = document.getElementById('celebration-flame-wrap');
+
+      if (daysEl) daysEl.textContent = String((stats && stats.streakTotalDays) || 1);
+      if (trainedEl) trainedEl.textContent = String((stats && stats.streakTrainedDays) || 1);
+      if (rpeEl) rpeEl.textContent = String(avgRpe || '-');
+      if (titleEl) titleEl.textContent = sessionTitle || '';
+
+      if (flameWrap) {
+        flameWrap.classList.remove('flame-celebrate');
+        void flameWrap.offsetWidth;
+        flameWrap.classList.add('flame-celebrate');
+      }
+
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+      if (navigator.vibrate) {
+        try { navigator.vibrate([120, 60, 180]); } catch (e) {}
+      }
+    }
+
+    function closeStreakCelebrationModal() {
+      const modal = document.getElementById('modal-streak-celebration');
+      if (modal) modal.classList.add('hidden');
+    }
+
     // Global Escape key closes any open modal
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
+      closeStreakCelebrationModal();
       closeConfirmModal();
       closeVideoModal();
       closeNewAthleteModal();
