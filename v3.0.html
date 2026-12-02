@@ -150,11 +150,41 @@
     .celebration-ring-anim {
       animation: celebration-ring 1.6s ease-out infinite;
     }
+    @keyframes cta-pulse-glow {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(79, 187, 188, 0.55), 0 10px 22px rgba(79, 187, 188, 0.25); }
+      50% { transform: scale(1.018); box-shadow: 0 0 0 10px rgba(79, 187, 188, 0), 0 12px 28px rgba(79, 187, 188, 0.42); }
+    }
+    .cta-pulse-glow {
+      animation: cta-pulse-glow 1.9s ease-in-out infinite;
+    }
     .streak-number-glow {
+      color: #F39120 !important;
       text-shadow: 0 0 18px rgba(243, 145, 32, 0.4);
     }
     .streak-number-frost {
+      color: #4FBBBC !important;
       text-shadow: 0 0 14px rgba(79, 187, 188, 0.35);
+    }
+    .streak-badge-frozen {
+      background: linear-gradient(135deg, rgba(79, 187, 188, 0.24), #222A2A 55%, #181F1F) !important;
+      border-color: rgba(79, 187, 188, 0.72) !important;
+      box-shadow: 0 6px 18px rgba(79, 187, 188, 0.16);
+    }
+    .streak-badge-alive {
+      background: linear-gradient(135deg, rgba(243, 145, 32, 0.36), rgba(236, 70, 36, 0.28) 55%, #222A2A) !important;
+      border-color: #F39120 !important;
+      box-shadow: 0 8px 22px rgba(243, 145, 32, 0.32);
+      transform: scale(1.05);
+    }
+    .streak-pill-frozen {
+      background-color: rgba(79, 187, 188, 0.12) !important;
+      border-color: rgba(79, 187, 188, 0.48) !important;
+      color: #4FBBBC !important;
+    }
+    .streak-pill-alive {
+      background-color: rgba(243, 145, 32, 0.16) !important;
+      border-color: rgba(243, 145, 32, 0.60) !important;
+      color: #F39120 !important;
     }
   </style>
 </head>
@@ -297,6 +327,33 @@
         </div>
       </div>
 
+      <!-- COACH LIVE STATUS CARD: ENTRENAMIENTO DE DEPORTISTAS (COLLAPSED BY DEFAULT) -->
+      <div class="sec-dossier border rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none" onclick="toggleCollapsibleSection('coach-live-athletes')">
+          <div class="flex items-center gap-2">
+            <i data-lucide="radio" class="w-4 h-4 text-[#4FBBBC]"></i>
+            <h2 class="text-xs font-mono uppercase tracking-wider text-[#E2DAC2]/90 font-semibold">Entrenamiento de Deportistas</h2>
+            <span id="coach-live-total-pill" class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#181F1F] border border-[#3A4747] text-[#E2DAC2]">Total: 0</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <div id="coach-live-summary-pills" class="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
+              <!-- Color-coded pills: Entrenando / Finalizado hoy / Inactivos -->
+            </div>
+            <button type="button" onclick="event.stopPropagation(); syncAllCoachDataFromSheets(true)" title="Actualizar estado en vivo" class="p-1.5 rounded-lg bg-[#2A3434] hover:bg-[#323E3E] border border-[#3A4747] text-[#4FBBBC] transition-colors">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            </button>
+            <span class="p-1.5 rounded-lg bg-[#2A3434] text-[#E2DAC2]/65">
+              <i id="sec-chev-coach-live-athletes" data-lucide="chevron-down" class="w-4 h-4 transition-transform"></i>
+            </span>
+          </div>
+        </div>
+        <div id="sec-body-coach-live-athletes" class="hidden mt-3 pt-3 border-t border-[#3A4747]/70 space-y-2.5">
+          <div id="coach-live-athletes-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+
       <!-- COACH TRACKING PANEL: WEEKLY / MONTHLY COMPLIANCE CALENDAR & HISTORY (COLLAPSED BY DEFAULT) -->
       <div class="sec-streak border rounded-2xl p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none" onclick="toggleCollapsibleSection('coach-tracking')">
@@ -428,7 +485,25 @@
                   <span id="builder-status-badge" class="text-[11px] font-mono text-[#E2DAC2]/65">Borrador</span>
                 </div>
                 <input type="text" id="builder-session-title" onclick="event.stopPropagation()" oninput="updateSessionTitle(this.value)" placeholder="Título de la sesión (ej. Fuerza Tren Inferior + Hyrox)" class="mt-1.5 w-full bg-transparent text-lg font-bold text-[#E2DAC2] placeholder-[#E2DAC2]/45 outline-none border-b border-transparent focus:border-[#4FBBBC]" />
-                <p id="builder-date-label" class="text-xs font-mono text-[#E2DAC2]/65 mt-0.5"></p>
+                <div class="mt-2 flex flex-wrap items-center gap-2" onclick="event.stopPropagation()">
+                  <div class="flex items-center gap-1.5 flex-1 min-w-[200px] max-w-xs">
+                    <span class="text-[10px] font-mono uppercase text-[#F39120] font-semibold shrink-0">Tipo *:</span>
+                    <input type="text" id="builder-session-type" list="session-type-presets" oninput="updateSessionType(this.value)" placeholder="Ej. Sesión de Fuerza, Cardio..." class="w-full bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-lg px-2.5 py-1 text-xs font-mono text-[#E2DAC2] placeholder-[#E2DAC2]/45 outline-none" />
+                    <datalist id="session-type-presets">
+                      <option value="Sesión de Fuerza"></option>
+                      <option value="Sesión de Cardio"></option>
+                      <option value="Sesión de Hipertrofia"></option>
+                      <option value="Sesión Hyrox / Metabólica"></option>
+                      <option value="Sesión Funcional / Full Body"></option>
+                      <option value="Sesión de Core & Movilidad"></option>
+                      <option value="Sesión de Tren Inferior"></option>
+                      <option value="Sesión de Tren Superior"></option>
+                      <option value="Sesión de Recuperación Activa"></option>
+                      <option value="Evaluación / Test"></option>
+                    </datalist>
+                  </div>
+                  <p id="builder-date-label" class="text-xs font-mono text-[#E2DAC2]/65"></p>
+                </div>
               </div>
               <span class="p-1.5 rounded-lg bg-[#2A3434] text-[#E2DAC2]/65 shrink-0">
                 <i id="sec-chev-builder" data-lucide="chevron-down" class="w-4 h-4 transition-transform"></i>
@@ -1014,6 +1089,26 @@ function doPost(e) {
       return jsonResponse({ ok: true, status: "ok", deleted: true });
     }
 
+    if (tipoRegistro === "ESTADO_ENTRENAMIENTO") {
+      var liveDep = String(data.deportista || data.athleteId || "").trim();
+      var liveAuth = verifyAthleteAccess(ss, data, liveDep);
+      if (!liveAuth.allowed) {
+        return jsonResponse({ ok: false, code: "INVALID_TOKEN", error: liveAuth.error });
+      }
+      var liveFecha = formatDateValue(String(data.fecha || "").trim(), ss) || formatDateValue(new Date(), ss);
+      var liveEstado = String(data.estado || "entrenando").trim().toLowerCase();
+      var liveDetalle = JSON.stringify({
+        titulo: String(data.titulo || "").trim(),
+        tipoSesion: String(data.tipoSesion || "").trim(),
+        done: Number(data.done) || 0,
+        total: Number(data.total) || 0,
+        startedAt: String(data.startedAt || new Date().toISOString()),
+        updatedAt: new Date().toISOString()
+      });
+      updateAthleteLiveStatusInSheet(ss, data.athleteId || liveDep, liveDep, liveFecha, liveEstado, liveDetalle);
+      return jsonResponse({ ok: true, status: "ok", liveEstado: liveEstado });
+    }
+
     var isPlan = (tipoRegistro === "PLANIFICACION");
     var deportistaName = String(data.deportista || data.athleteId || "General").trim();
 
@@ -1050,6 +1145,17 @@ function doPost(e) {
 
     if (!isPlan &amp;&amp; fechaSesion &amp;&amp; Array.isArray(data.ejercicios)) {
       syncExecutionStatusToPlanSheets(ss, deportistaName, fechaSesion, data.ejercicios, String(data.feedback || "").trim());
+      var doneExCount = data.ejercicios.filter(function(ex) { return ex &amp;&amp; ex.type !== "block" &amp;&amp; Boolean(ex.realizado); }).length;
+      var totalExCount = data.ejercicios.filter(function(ex) { return ex &amp;&amp; ex.type !== "block"; }).length;
+      var finalLiveStatus = doneExCount &gt; 0 ? "finalizado" : "inactivo";
+      updateAthleteLiveStatusInSheet(ss, data.athleteId || deportistaName, deportistaName, fechaSesion, finalLiveStatus, JSON.stringify({
+        titulo: String(data.titulo || "").trim(),
+        tipoSesion: String(data.tipoSesion || "").trim(),
+        done: doneExCount,
+        total: totalExCount,
+        rpe: String(data.rpePromedio || ""),
+        finishedAt: new Date().toISOString()
+      }));
     }
 
     return jsonResponse({
@@ -1162,6 +1268,7 @@ function readPlansForAthlete(ss, deportista) {
       var fechaSesion = formatDateValue(cols.fecha &gt;= 0 ? row[cols.fecha] : "", ss);
       if (!fechaSesion) continue;
       var tituloSesion = String((cols.titulo &gt;= 0 ? row[cols.titulo] : "") || ("Sesión " + fechaSesion)).trim();
+      var tipoSesionVal = cols.tipoSesion &gt;= 0 ? String(row[cols.tipoSesion] || "").trim() : "";
       var notasSesion = cols.notasSesion &gt;= 0 ? String(row[cols.notasSesion] || "").trim() : "";
       var feedbackVal = cols.feedback &gt;= 0 ? String(row[cols.feedback] || "").trim() : "";
 
@@ -1169,6 +1276,7 @@ function readPlansForAthlete(ss, deportista) {
         sesionesByDate[fechaSesion] = {
           fecha: fechaSesion,
           titulo: tituloSesion,
+          tipoSesion: tipoSesionVal,
           notas: notasSesion,
           feedback: feedbackVal,
           published: true,
@@ -1178,6 +1286,7 @@ function readPlansForAthlete(ss, deportista) {
         };
       } else {
         sesionesByDate[fechaSesion].titulo = tituloSesion;
+        if (tipoSesionVal) sesionesByDate[fechaSesion].tipoSesion = tipoSesionVal;
         if (notasSesion) sesionesByDate[fechaSesion].notas = notasSesion;
         if (feedbackVal) sesionesByDate[fechaSesion].feedback = feedbackVal;
         if (row[0]) sesionesByDate[fechaSesion].updatedAt = formatTimestampValue(row[0], ss) || sesionesByDate[fechaSesion].updatedAt;
@@ -1290,6 +1399,8 @@ function readHistoryForAthlete(ss, deportista) {
       var nombreEj = cols.ejercicio &gt;= 0 ? String(row[cols.ejercicio] || "").trim() : "";
       if (!nombreEj) continue;
 
+      var tipoSesionHist = cols.tipoSesion &gt;= 0 ? String(row[cols.tipoSesion] || "").trim() : "";
+
       if (!histByDate[fechaSesion]) {
         histByDate[fechaSesion] = {
           id: "hist-" + targetSlug + "-" + fechaSesion,
@@ -1298,12 +1409,16 @@ function readHistoryForAthlete(ss, deportista) {
           deportista: depVal || deportista,
           fecha: fechaSesion,
           titulo: cols.titulo &gt;= 0 ? String(row[cols.titulo] || ("Sesión " + fechaSesion)).trim() : ("Sesión " + fechaSesion),
+          tipoSesion: tipoSesionHist,
           rpePromedio: cols.rpeProm &gt;= 0 ? String(row[cols.rpeProm] || "") : "",
           feedback: cols.feedback &gt;= 0 ? String(row[cols.feedback] || "").trim() : "",
           ejercicios: []
         };
-      } else if (cols.feedback &gt;= 0 &amp;&amp; row[cols.feedback]) {
-        histByDate[fechaSesion].feedback = String(row[cols.feedback]).trim();
+      } else {
+        if (tipoSesionHist) histByDate[fechaSesion].tipoSesion = tipoSesionHist;
+        if (cols.feedback &gt;= 0 &amp;&amp; row[cols.feedback]) {
+          histByDate[fechaSesion].feedback = String(row[cols.feedback]).trim();
+        }
       }
 
       var realizadoRaw = cols.realizado &gt;= 0 ? String(row[cols.realizado] || "").trim().toLowerCase() : "";
@@ -1335,7 +1450,22 @@ function readHistoryForAthlete(ss, deportista) {
 }
 
 function getAthletesHeaders() {
-  return ["ID", "Nombre", "Disciplina", "Objetivo", "Objetivos_Secundarios", "Meta_Semanal", "Equipamiento", "Lesiones", "Intensidad", "Token_Acceso", "Estado", "UpdatedAt"];
+  return ["ID", "Nombre", "Disciplina", "Objetivo", "Objetivos_Secundarios", "Meta_Semanal", "Equipamiento", "Lesiones", "Intensidad", "Token_Acceso", "Estado", "UpdatedAt", "Live_Fecha", "Live_Estado", "Live_Detalle"];
+}
+
+function ensureAthletesHeaders(sh) {
+  var headers = getAthletesHeaders();
+  if (sh.getLastRow() === 0) {
+    sh.appendRow(headers);
+    formatHeaderRow(sh, headers.length);
+    return;
+  }
+  var currentCols = sh.getLastColumn();
+  if (currentCols &lt; headers.length) {
+    var missing = headers.slice(currentCols);
+    sh.getRange(1, currentCols + 1, 1, missing.length).setValues([missing]);
+    formatHeaderRow(sh, headers.length);
+  }
 }
 
 function readAthletesFromSheet(ss) {
@@ -1343,12 +1473,19 @@ function readAthletesFromSheet(ss) {
   if (!sh || sh.getLastRow() &lt; 2) return [];
   var data = sh.getDataRange().getValues();
   var hdrs = data[0].map(normalizeHeader);
+  var idxLiveFecha = findColIndex(hdrs, ["live_fecha"], -1);
+  var idxLiveEstado = findColIndex(hdrs, ["live_estado"], -1);
+  var idxLiveDetalle = findColIndex(hdrs, ["live_detalle"], -1);
   var res = [];
   for (var i = 1; i &lt; data.length; i++) {
     var r = data[i];
     var id = String(r[findColIndex(hdrs, ["id"], 0)] || "").trim();
     var nombre = String(r[findColIndex(hdrs, ["nombre"], 1)] || "").trim();
     if (!id &amp;&amp; !nombre) continue;
+    var liveDetailObj = null;
+    if (idxLiveDetalle &gt;= 0 &amp;&amp; r[idxLiveDetalle]) {
+      try { liveDetailObj = JSON.parse(String(r[idxLiveDetalle])); } catch (eLd) {}
+    }
     res.push({
       id: id || normalizeSlug(nombre),
       nombre: nombre || id,
@@ -1361,7 +1498,10 @@ function readAthletesFromSheet(ss) {
       intensidad: String(r[findColIndex(hdrs, ["intensidad"], 8)] || "RPE 7 - 8").trim(),
       accessToken: String(r[findColIndex(hdrs, ["token_acceso", "token"], 9)] || "").trim(),
       estado: String(r[findColIndex(hdrs, ["estado"], 10)] || "activo").trim().toLowerCase(),
-      updatedAt: String(r[findColIndex(hdrs, ["updatedat"], 11)] || "")
+      updatedAt: String(r[findColIndex(hdrs, ["updatedat"], 11)] || ""),
+      liveFecha: idxLiveFecha &gt;= 0 ? formatDateValue(r[idxLiveFecha], ss) : "",
+      liveEstado: idxLiveEstado &gt;= 0 ? String(r[idxLiveEstado] || "").trim().toLowerCase() : "",
+      liveDetalle: liveDetailObj
     });
   }
   return res;
@@ -1370,20 +1510,15 @@ function readAthletesFromSheet(ss) {
 function upsertAthletesInSheet(ss, athletesList) {
   var headers = getAthletesHeaders();
   var sh = ss.getSheetByName("Atletas");
-  if (!sh) {
-    sh = ss.insertSheet("Atletas");
-    sh.appendRow(headers);
-    formatHeaderRow(sh, headers.length);
-  } else if (sh.getLastRow() === 0) {
-    sh.appendRow(headers);
-    formatHeaderRow(sh, headers.length);
-  }
+  if (!sh) sh = ss.insertSheet("Atletas");
+  ensureAthletesHeaders(sh);
   var existing = readAthletesFromSheet(ss);
   var map = {};
   for (var i = 0; i &lt; existing.length; i++) map[existing[i].id] = existing[i];
   for (var j = 0; j &lt; athletesList.length; j++) {
     var a = athletesList[j];
     if (!a || !a.id) continue;
+    var prev = map[a.id] || {};
     map[a.id] = {
       id: String(a.id).trim(),
       nombre: String(a.nombre || a.id).trim(),
@@ -1394,17 +1529,54 @@ function upsertAthletesInSheet(ss, athletesList) {
       equipamiento: String(a.equipamiento || "").trim(),
       lesiones: String(a.lesiones || "").trim(),
       intensidad: String(a.intensidad || "RPE 7 - 8").trim(),
-      accessToken: String(a.accessToken || (map[a.id] &amp;&amp; map[a.id].accessToken) || "").trim(),
+      accessToken: String(a.accessToken || prev.accessToken || "").trim(),
       estado: String(a.estado || "activo").trim().toLowerCase(),
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
+      liveFecha: a.liveFecha || prev.liveFecha || "",
+      liveEstado: a.liveEstado || prev.liveEstado || "",
+      liveDetalle: a.liveDetalle || prev.liveDetalle || null
     };
   }
   var rows = Object.keys(map).map(function(k) {
     var m = map[k];
-    return [m.id, m.nombre, m.disciplina, m.objetivo, m.objetivosSecundarios, m.metaSemanal, m.equipamiento, m.lesiones, m.intensidad, m.accessToken, m.estado, m.updatedAt];
+    return [
+      m.id, m.nombre, m.disciplina, m.objetivo, m.objetivosSecundarios, m.metaSemanal,
+      m.equipamiento, m.lesiones, m.intensidad, m.accessToken, m.estado, m.updatedAt,
+      m.liveFecha || "", m.liveEstado || "", m.liveDetalle ? JSON.stringify(m.liveDetalle) : ""
+    ];
   });
   if (sh.getLastRow() &gt;= 2) sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).clearContent();
-  if (rows.length &gt; 0) sh.getRange(2, 1, rows.length, headers.length).setValues(rows);
+  if (rows.length &gt; 0) {
+    sh.getRange(2, 13, rows.length, 1).setNumberFormat("@");
+    sh.getRange(2, 1, rows.length, headers.length).setValues(rows);
+  }
+}
+
+function updateAthleteLiveStatusInSheet(ss, athleteId, athleteName, liveFecha, liveEstado, liveDetalleJson) {
+  var sh = ss.getSheetByName("Atletas");
+  if (!sh || sh.getLastRow() &lt; 2) return;
+  ensureAthletesHeaders(sh);
+  var range = sh.getDataRange();
+  var vals = range.getValues();
+  var hdrs = vals[0].map(normalizeHeader);
+  var idxId = findColIndex(hdrs, ["id"], 0);
+  var idxNombre = findColIndex(hdrs, ["nombre"], 1);
+  var idxLiveFecha = findColIndex(hdrs, ["live_fecha"], 12);
+  var idxLiveEstado = findColIndex(hdrs, ["live_estado"], 13);
+  var idxLiveDetalle = findColIndex(hdrs, ["live_detalle"], 14);
+  var slugId = normalizeSlug(athleteId);
+  var slugName = normalizeSlug(athleteName);
+
+  for (var r = 1; r &lt; vals.length; r++) {
+    var rId = normalizeSlug(vals[r][idxId]);
+    var rNom = normalizeSlug(vals[r][idxNombre]);
+    if ((slugId &amp;&amp; (rId === slugId || rNom === slugId)) || (slugName &amp;&amp; (rId === slugName || rNom === slugName))) {
+      sh.getRange(r + 1, idxLiveFecha + 1).setNumberFormat("@").setValue(liveFecha || "");
+      sh.getRange(r + 1, idxLiveEstado + 1).setValue(liveEstado || "");
+      sh.getRange(r + 1, idxLiveDetalle + 1).setValue(liveDetalleJson || "");
+      return;
+    }
+  }
 }
 
 function getTemplatesHeaders() {
@@ -1489,7 +1661,8 @@ function mapStructuredColIndices(headers) {
     notasTec: findColIndex(headers, ["notas_tecnicas", "notas_ejercicio"], -1),
     notasSesion: findColIndex(headers, ["notas_sesion", "indicaciones_sesion"], -1),
     bloqueMeta: findColIndex(headers, ["bloque_meta"], -1),
-    feedback: findColIndex(headers, ["feedback_atleta", "feedback"], -1)
+    feedback: findColIndex(headers, ["feedback_atleta", "feedback"], -1),
+    tipoSesion: findColIndex(headers, ["tipo_sesion"], -1)
   };
 }
 
@@ -1513,6 +1686,7 @@ function buildStructuredRows(data, isPlan, ss) {
   var deportista = String(data.deportista || data.athleteId || "General").trim();
   var fechaSesion = formatDateValue(String(data.fecha || "").trim(), ss);
   var tituloSesion = String(data.titulo || ("Sesión " + fechaSesion)).trim();
+  var tipoSesion = String(data.tipoSesion || "").trim();
   var notasSesion = String(data.notas || "").trim();
   var feedbackAtleta = String(data.feedback || "").trim();
   var rawItems = Array.isArray(data.ejercicios) ? data.ejercicios : [];
@@ -1585,7 +1759,8 @@ function buildStructuredRows(data, isPlan, ss) {
       String(ex.notas || "").trim(),
       notasSesion,
       blkMetaJson,
-      feedbackAtleta
+      feedbackAtleta,
+      tipoSesion
     ]);
   }
   return rows;
@@ -1695,7 +1870,7 @@ function getStructuredHeaders() {
     "Timestamp", "Tipo", "Deportista", "Fecha_Sesion", "Titulo_Sesion", "RPE_Promedio",
     "BLOQUE", "EJERCICIO", "Zona del Cuerpo", "Tipo de Ejercicio", "Equipamiento Requerido",
     "SERIE", "REPETICION", "DESCANSO", "carga", "realizado/no realizado", "RPE", "YouTube",
-    "Tempo", "Notas_Tecnicas", "Notas_Sesion", "Bloque_Meta", "Feedback_Atleta"
+    "Tempo", "Notas_Tecnicas", "Notas_Sesion", "Bloque_Meta", "Feedback_Atleta", "Tipo_Sesion"
   ];
 }
 
@@ -2426,6 +2601,7 @@ function jsonResponse(obj) {
       state.sessions[`nico-tapia__${today}`] = {
         athleteId: 'nico-tapia',
         date: today,
+        tipoSesion: 'Sesión de Fuerza',
         titulo: 'Fuerza Tren Inferior + Motor Hyrox',
         notas: 'Mantener ritmo constante en transiciones. Controlar bajada en sentadilla.',
         published: true,
@@ -2520,6 +2696,7 @@ function jsonResponse(obj) {
       state.sessions[`clau__${today}`] = {
         athleteId: 'clau',
         date: today,
+        tipoSesion: 'Sesión Funcional / Core',
         titulo: 'Fuerza Funcional & Core AeroYoga',
         notas: 'Respiración fluida y alineación escapular en cada serie.',
         published: true,
@@ -2594,6 +2771,7 @@ function jsonResponse(obj) {
       state.sessions[`nico-tapia__${tomorrow}`] = {
         athleteId: 'nico-tapia',
         date: tomorrow,
+        tipoSesion: 'Sesión de Tren Superior',
         titulo: 'Tren Superior Tracción + Ergómetro',
         notas: 'Foco en eficiencia de tirón y postura.',
         published: true,
@@ -3154,8 +3332,11 @@ function jsonResponse(obj) {
           athleteId,
           date: fecha,
           titulo: remoteSes.titulo || (existing ? existing.titulo : `Sesión ${fecha}`),
+          tipoSesion: remoteSes.tipoSesion || (existing ? existing.tipoSesion || '' : ''),
           notas: remoteSes.notas !== undefined && remoteSes.notas !== '' ? remoteSes.notas : (existing ? existing.notas : ''),
           feedback: remoteSes.feedback || (existing ? existing.feedback || '' : ''),
+          startedAt: existing ? existing.startedAt || '' : '',
+          liveStatus: existing ? existing.liveStatus || '' : '',
           published: true,
           dirty: false,
           updatedAt: remoteSes.updatedAt || new Date().toISOString(),
@@ -3171,11 +3352,19 @@ function jsonResponse(obj) {
       let changed = false;
       remoteHistory.forEach(rh => {
         if (!rh || !rh.fecha) return;
+        const hasAnyDone = Array.isArray(rh.ejercicios) && rh.ejercicios.some(e => Boolean(e.realizado));
+        const idx = state.history.findIndex(h => h.athleteId === athleteId && h.fecha === rh.fecha);
+        if (!hasAnyDone) {
+          if (idx >= 0) {
+            state.history.splice(idx, 1);
+            changed = true;
+          }
+          return;
+        }
         const normalizedRec = {
           ...rh,
           athleteId: athleteId
         };
-        const idx = state.history.findIndex(h => h.athleteId === athleteId && h.fecha === rh.fecha);
         if (idx >= 0) {
           state.history[idx] = { ...state.history[idx], ...normalizedRec };
         } else {
@@ -3474,27 +3663,58 @@ function jsonResponse(obj) {
       if (chev) chev.classList.toggle('rotate-180', isHidden);
     }
 
+    function normalizeISODate10(val) {
+      return String(val || '').trim().slice(0, 10);
+    }
+
+    function findValidHistorySubmission(athleteId, dateISO) {
+      const targetSlug = slugify(athleteId);
+      const targetDate = normalizeISODate10(dateISO);
+      if (!targetDate) return null;
+      return state.history.find(h => {
+        if (!h) return false;
+        const matchesAth = h.athleteId === athleteId || (targetSlug && slugify(h.athleteId) === targetSlug);
+        if (!matchesAth) return false;
+        if (normalizeISODate10(h.fecha) !== targetDate) return false;
+        if (Array.isArray(h.ejercicios) && h.ejercicios.length > 0) {
+          return h.ejercicios.some(e => Boolean(e.realizado));
+        }
+        return true;
+      }) || null;
+    }
+
     function computeAthleteStats(athleteId) {
       const today = getTodayISO();
+      const targetSlug = slugify(athleteId);
       const athHistory = state.history
-        .filter(h => h.athleteId === athleteId)
-        .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+        .filter(h => {
+          if (!h) return false;
+          const matchesAth = h.athleteId === athleteId || (targetSlug && slugify(h.athleteId) === targetSlug);
+          if (!matchesAth) return false;
+          if (Array.isArray(h.ejercicios) && h.ejercicios.length > 0) {
+            return h.ejercicios.some(e => Boolean(e.realizado));
+          }
+          return true;
+        })
+        .sort((a, b) => normalizeISODate10(b.fecha).localeCompare(normalizeISODate10(a.fecha)));
 
       const assignedSessions = Object.values(state.sessions)
-        .filter(s => s && s.athleteId === athleteId && s.published && Array.isArray(s.ejercicios) && s.ejercicios.some(i => i.type !== 'block'))
-        .sort((a, b) => a.date.localeCompare(b.date));
+        .filter(s => s && (s.athleteId === athleteId || (targetSlug && slugify(s.athleteId) === targetSlug)) && s.published && Array.isArray(s.ejercicios) && s.ejercicios.some(i => i.type !== 'block'))
+        .sort((a, b) => normalizeISODate10(a.date).localeCompare(normalizeISODate10(b.date)));
 
-      const completedDatesSet = new Set(athHistory.map(h => h.fecha));
+      const completedDatesSet = new Set(athHistory.map(h => normalizeISODate10(h.fecha)).filter(Boolean));
       assignedSessions.forEach(s => {
+        const dKey = normalizeISODate10(s.date);
+        if (!dKey) return;
         const exs = s.ejercicios.filter(i => i.type !== 'block');
         if (exs.length > 0 && exs.every(e => Boolean(e.realizado))) {
-          completedDatesSet.add(s.date);
+          completedDatesSet.add(dKey);
         }
       });
 
       const missedAssignedDates = assignedSessions
-        .filter(s => s.date < today && !completedDatesSet.has(s.date))
-        .map(s => s.date)
+        .map(s => normalizeISODate10(s.date))
+        .filter(d => d && d < today && !completedDatesSet.has(d))
         .sort();
 
       const lastMissedDate = missedAssignedDates.length > 0
@@ -3529,9 +3749,15 @@ function jsonResponse(obj) {
         }
       }
 
-      const hasSessionToday = assignedSessions.some(s => s.date === today);
-      const completedToday = completedDatesSet.has(today);
-      const needsWorkoutToday = hasSessionToday && !completedToday;
+      const hasSessionToday = assignedSessions.some(s => normalizeISODate10(s.date) === today);
+      const submittedTodayByTimestamp = athHistory.some(h => {
+        if (!h.timestamp) return false;
+        const dt = new Date(h.timestamp);
+        if (isNaN(dt.getTime())) return false;
+        return formatDateISO(dt) === today;
+      });
+      const completedToday = completedDatesSet.has(today) || (!hasSessionToday && submittedTodayByTimestamp);
+      const needsWorkoutToday = hasSessionToday && !completedDatesSet.has(today);
 
       // Sesiones completadas en la semana actual (Lunes a Domingo)
       const weekStart = getMondayISO(today);
@@ -3580,10 +3806,186 @@ function jsonResponse(obj) {
       document.getElementById('coach-date-picker').value = state.coachSelectedDate;
 
       renderCoachDossier();
+      renderCoachLiveAthletesCard();
       renderCoachTrackingPanel();
       renderCoachWeekGrid();
       renderSessionBuilder();
       lucide.createIcons();
+    }
+
+    function formatShortTimeHHMM(isoStr) {
+      if (!isoStr) return '';
+      const dt = new Date(isoStr);
+      if (isNaN(dt.getTime())) return '';
+      return dt.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function getAthleteLiveTodayStatus(ath) {
+      const today = getTodayISO();
+      const todaySession = state.sessions[`${ath.id}__${today}`];
+      const hasPublishedToday = Boolean(todaySession && todaySession.published && Array.isArray(todaySession.ejercicios) && todaySession.ejercicios.some(i => i.type !== 'block'));
+      const todayExs = hasPublishedToday ? todaySession.ejercicios.filter(i => i.type !== 'block') : [];
+      const localDone = todayExs.filter(e => Boolean(e.realizado)).length;
+      const localTotal = todayExs.length;
+
+      const todayHist = state.history.find(h =>
+        (h.athleteId === ath.id || slugify(h.athleteId) === slugify(ath.id)) &&
+        h.fecha === today &&
+        Array.isArray(h.ejercicios) &&
+        h.ejercicios.some(e => Boolean(e.realizado))
+      );
+
+      // 1) Finalizado hoy (historial local o estado remoto de hoy)
+      if (todayHist || (ath.liveFecha === today && ath.liveEstado === 'finalizado')) {
+        const det = ath.liveFecha === today && ath.liveDetalle ? ath.liveDetalle : {};
+        const done = todayHist ? todayHist.ejercicios.filter(e => e.realizado).length : (det.done || localDone);
+        const total = todayHist ? todayHist.ejercicios.length : (det.total || localTotal);
+        return {
+          status: 'finalizado',
+          priority: 2,
+          titulo: (todayHist && todayHist.titulo) || det.titulo || (todaySession && todaySession.titulo) || 'Sesión de hoy',
+          tipoSesion: det.tipoSesion || (todaySession && todaySession.tipoSesion) || '',
+          done,
+          total,
+          rpe: (todayHist && todayHist.rpePromedio) || det.rpe || '',
+          timeLabel: formatShortTimeHHMM((todayHist && todayHist.timestamp) || det.finishedAt),
+          feedback: (todayHist && todayHist.feedback) || (todaySession && todaySession.feedback) || ''
+        };
+      }
+
+      // 2) Entrenando ahora (inició sesión hoy local o remoto en Sheets)
+      const isLiveRemoteTraining = ath.liveFecha === today && ath.liveEstado === 'entrenando';
+      const isLiveLocalTraining = hasPublishedToday && (todaySession.liveStatus === 'entrenando' || Boolean(todaySession.startedAt));
+      if (isLiveRemoteTraining || isLiveLocalTraining) {
+        const det = isLiveRemoteTraining && ath.liveDetalle ? ath.liveDetalle : {};
+        return {
+          status: 'entrenando',
+          priority: 1,
+          titulo: det.titulo || (todaySession && todaySession.titulo) || 'Sesión en curso',
+          tipoSesion: det.tipoSesion || (todaySession && todaySession.tipoSesion) || '',
+          done: Math.max(localDone, Number(det.done) || 0),
+          total: Math.max(localTotal, Number(det.total) || 0),
+          rpe: '',
+          timeLabel: formatShortTimeHHMM(det.startedAt || (todaySession && todaySession.startedAt)),
+          feedback: ''
+        };
+      }
+
+      // 3) Inactivo hoy
+      return {
+        status: 'inactivo',
+        priority: 3,
+        titulo: hasPublishedToday ? (todaySession.titulo || 'Pauta asignada hoy') : 'Sin sesión asignada hoy',
+        tipoSesion: hasPublishedToday ? (todaySession.tipoSesion || '') : '',
+        done: localDone,
+        total: localTotal,
+        rpe: '',
+        timeLabel: '',
+        hasPlannedToday: hasPublishedToday,
+        feedback: ''
+      };
+    }
+
+    function selectCoachAthleteFromLiveCard(athId) {
+      state.selectedCoachAthleteId = athId;
+      coachTrackingSelectedDate = getTodayISO();
+      state.coachSelectedDate = getTodayISO();
+      state.coachWeekStart = getMondayISO(getTodayISO());
+      saveState(false);
+      renderCoachView();
+      if (!expandedSections.has('coach-tracking')) toggleCollapsibleSection('coach-tracking');
+      const el = document.getElementById('sec-body-coach-tracking');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function renderCoachLiveAthletesCard() {
+      const totalPill = document.getElementById('coach-live-total-pill');
+      const pillsEl = document.getElementById('coach-live-summary-pills');
+      const listEl = document.getElementById('coach-live-athletes-list');
+      if (!pillsEl || !listEl) return;
+
+      const activeAthletes = getActiveAthletes();
+      const entries = activeAthletes.map(ath => ({
+        ath,
+        live: getAthleteLiveTodayStatus(ath)
+      })).sort((a, b) => a.live.priority - b.live.priority || a.ath.nombre.localeCompare(b.ath.nombre));
+
+      const trainingCount = entries.filter(e => e.live.status === 'entrenando').length;
+      const finishedCount = entries.filter(e => e.live.status === 'finalizado').length;
+      const inactiveCount = entries.filter(e => e.live.status === 'inactivo').length;
+
+      if (totalPill) totalPill.textContent = `Total: ${activeAthletes.length}`;
+
+      pillsEl.innerHTML = `
+        <span class="px-2 py-0.5 rounded-md bg-[#F39120]/15 border border-[#F39120]/60 text-[#F39120] font-bold flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#F39120] ${trainingCount > 0 ? 'animate-ping' : ''}"></span>
+          ${trainingCount} Entrenando
+        </span>
+        <span class="px-2 py-0.5 rounded-md bg-[#4FBBBC]/15 border border-[#4FBBBC]/55 text-[#4FBBBC] font-bold">
+          ✓ ${finishedCount} Finalizado${finishedCount === 1 ? '' : 's'}
+        </span>
+        <span class="px-2 py-0.5 rounded-md bg-[#2A3434] border border-[#3A4747] text-[#E2DAC2]/70">
+          ${inactiveCount} Inactivo${inactiveCount === 1 ? '' : 's'}
+        </span>
+      `;
+
+      if (entries.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-[#E2DAC2]/65">No hay deportistas activos registrados.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = entries.map(({ ath, live }) => {
+        if (live.status === 'entrenando') {
+          return `
+            <button type="button" onclick="selectCoachAthleteFromLiveCard('${escapeAttr(ath.id)}')" class="text-left p-3.5 rounded-xl bg-gradient-to-br from-[#F39120]/18 via-[#222A2A] to-[#26231F] border border-[#F39120]/75 hover:brightness-110 transition-all space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-[#E2DAC2] flex items-center gap-2 truncate">
+                  <span class="w-2 h-2 rounded-full bg-[#F39120] animate-pulse shrink-0"></span>
+                  <span class="truncate">${escapeAttr(ath.nombre)}</span>
+                </span>
+                <span class="px-2 py-0.5 rounded bg-[#F39120] text-[#222A2A] text-[10px] font-mono font-extrabold shrink-0">ENTRENANDO</span>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                <span class="text-[#F39120] truncate">${escapeAttr(live.tipoSesion || live.titulo)}</span>
+                <span class="text-[#E2DAC2]/85 shrink-0">${live.done}/${live.total} ej.${live.timeLabel ? ` • Inicio ${live.timeLabel}` : ''}</span>
+              </div>
+            </button>
+          `;
+        }
+        if (live.status === 'finalizado') {
+          return `
+            <button type="button" onclick="selectCoachAthleteFromLiveCard('${escapeAttr(ath.id)}')" class="text-left p-3.5 rounded-xl bg-gradient-to-br from-[#4FBBBC]/20 via-[#222A2A] to-[#1B3637] border border-[#4FBBBC]/75 hover:brightness-110 transition-all space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-[#E2DAC2] flex items-center gap-2 truncate">
+                  <span class="w-2 h-2 rounded-full bg-[#4FBBBC] shrink-0"></span>
+                  <span class="truncate">${escapeAttr(ath.nombre)}</span>
+                </span>
+                <span class="px-2 py-0.5 rounded bg-[#4FBBBC] text-[#222A2A] text-[10px] font-mono font-extrabold shrink-0">✓ FINALIZADO</span>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                <span class="text-[#4FBBBC] truncate">${escapeAttr(live.tipoSesion || live.titulo)}</span>
+                <span class="text-[#E2DAC2]/90 shrink-0">${live.done}/${live.total} ej.${live.rpe ? ` • RPE ${escapeAttr(live.rpe)}` : ''}${live.timeLabel ? ` • ${live.timeLabel}` : ''}</span>
+              </div>
+              ${live.feedback ? `<p class="text-[11px] text-[#F39120] truncate">“${escapeAttr(live.feedback)}”</p>` : ''}
+            </button>
+          `;
+        }
+        return `
+          <button type="button" onclick="selectCoachAthleteFromLiveCard('${escapeAttr(ath.id)}')" class="text-left p-3.5 rounded-xl bg-[#2A3434]/75 border border-[#3A4747] hover:border-[#E2DAC2]/40 transition-all space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-[#E2DAC2]/85 flex items-center gap-2 truncate">
+                <span class="w-2 h-2 rounded-full bg-[#E2DAC2]/35 shrink-0"></span>
+                <span class="truncate">${escapeAttr(ath.nombre)}</span>
+              </span>
+              <span class="px-2 py-0.5 rounded bg-[#181F1F] border border-[#3A4747] text-[#E2DAC2]/60 text-[10px] font-mono shrink-0">INACTIVO</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-[#E2DAC2]/55">
+              <span class="truncate">${escapeAttr(live.hasPlannedToday ? `Pendiente: ${live.tipoSesion || live.titulo}` : 'Sin pauta programada hoy')}</span>
+              ${live.hasPlannedToday ? `<span class="text-[#EC4624]/90 shrink-0">Sin iniciar</span>` : ''}
+            </div>
+          </button>
+        `;
+      }).join('');
     }
 
     function renderCoachDossier() {
@@ -3713,8 +4115,9 @@ function jsonResponse(obj) {
       }
 
       const title = (hist && hist.titulo) || (planned && planned.titulo) || 'Sesión';
+      const tipoSesion = (planned && planned.tipoSesion) || (hist && hist.tipoSesion) || '';
       const rpe = (hist && hist.rpePromedio) ? hist.rpePromedio : '';
-      return { status, planned, hist, exList, title, doneCount, totalCount, rpe };
+      return { status, planned, hist, exList, title, tipoSesion, doneCount, totalCount, rpe };
     }
 
     function renderCoachTrackingPanel() {
@@ -3896,6 +4299,7 @@ function jsonResponse(obj) {
                 <div>
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="text-[11px] font-mono font-bold text-[#4FBBBC]">${formatHumanDate(previewDate)}</span>
+                    ${sel.tipoSesion ? `<span class="px-2 py-0.5 rounded bg-[#F39120]/15 border border-[#F39120]/50 text-[#F39120] text-[10px] font-mono font-bold">${escapeAttr(sel.tipoSesion)}</span>` : ''}
                     ${statusChip}
                   </div>
                   <h4 class="text-xs sm:text-sm font-bold text-[#E2DAC2] mt-0.5">${escapeAttr(sel.title)}</h4>
@@ -3936,11 +4340,6 @@ function jsonResponse(obj) {
     function renderCoachWeekGrid() {
       const grid = document.getElementById('coach-week-grid');
       const today = getTodayISO();
-      const historyByDate = new Map(
-        state.history
-          .filter(h => h.athleteId === state.selectedCoachAthleteId)
-          .map(h => [h.fecha, h])
-      );
       let html = '';
 
       for (let i = 0; i < 7; i++) {
@@ -3948,7 +4347,7 @@ function jsonResponse(obj) {
         const { dayName, dayNum } = formatShortDay(dateISO);
         const key = `${state.selectedCoachAthleteId}__${dateISO}`;
         const session = state.sessions[key];
-        const histRecord = historyByDate.get(dateISO);
+        const histRecord = findValidHistorySubmission(state.selectedCoachAthleteId, dateISO);
         const isSelected = dateISO === state.coachSelectedDate;
         const isToday = dateISO === today;
         const exCount = session && Array.isArray(session.ejercicios)
@@ -3983,6 +4382,7 @@ function jsonResponse(obj) {
               }">${dayNum}</span>
             </div>
             <div class="mt-2 w-full">
+              ${session && session.tipoSesion ? `<p class="text-[10px] font-mono font-bold text-[#F39120] truncate">${escapeAttr(session.tipoSesion)}</p>` : ''}
               <p class="text-[11px] font-semibold text-[#E2DAC2] truncate">${escapeAttr(session && session.titulo ? session.titulo : 'Sin pauta')}</p>
               <div class="mt-0.5">${statusBadge}</div>
             </div>
@@ -4034,9 +4434,12 @@ function jsonResponse(obj) {
       return {
         athleteId: targetAthleteId,
         date: targetDate,
+        tipoSesion: sourceSession.tipoSesion || '',
         titulo: sourceSession.titulo || 'Sesión Entrenamiento',
         notas: sourceSession.notas || '',
         feedback: '',
+        startedAt: '',
+        liveStatus: '',
         published: publishFlag,
         dirty: !publishFlag,
         updatedAt: new Date().toISOString(),
@@ -4180,9 +4583,12 @@ function jsonResponse(obj) {
         state.sessions[key] = {
           athleteId: state.selectedCoachAthleteId,
           date: state.coachSelectedDate,
+          tipoSesion: '',
           titulo: `Sesión ${ath ? ath.disciplina : 'Entrenamiento'}`,
           notas: '',
           feedback: '',
+          startedAt: '',
+          liveStatus: '',
           published: false,
           dirty: false,
           updatedAt: new Date().toISOString(),
@@ -4353,6 +4759,19 @@ function jsonResponse(obj) {
       updateBuilderStatusBadge(session);
     }
 
+    function updateSessionType(val) {
+      const session = ensureCurrentCoachSession();
+      session.tipoSesion = val;
+      const inputEl = document.getElementById('builder-session-type');
+      if (inputEl && String(val || '').trim()) {
+        inputEl.classList.remove('border-[#EC4624]', 'ring-2', 'ring-[#EC4624]/40');
+      }
+      markCurrentSessionDirty(session);
+      saveState();
+      renderCoachWeekGrid();
+      updateBuilderStatusBadge(session);
+    }
+
     function updateSessionNotes(val) {
       const session = ensureCurrentCoachSession();
       session.notas = val;
@@ -4462,7 +4881,7 @@ function jsonResponse(obj) {
       const statusBadge = document.getElementById('builder-status-badge');
       if (!statusBadge) return;
       const exerciseCount = (session.ejercicios || []).filter(i => i.type !== 'block').length;
-      const completedRec = state.history.find(h => h.athleteId === state.selectedCoachAthleteId && h.fecha === state.coachSelectedDate);
+      const completedRec = findValidHistorySubmission(state.selectedCoachAthleteId, state.coachSelectedDate);
       if (session.published && session.dirty && exerciseCount > 0) {
         statusBadge.textContent = '● Cambios sin reenviar';
         statusBadge.className = 'text-[11px] font-mono text-[#F39120] font-semibold';
@@ -4484,6 +4903,11 @@ function jsonResponse(obj) {
       recalculateExerciseBlockContexts(session);
 
       document.getElementById('builder-session-title').value = session.titulo || '';
+      const typeInput = document.getElementById('builder-session-type');
+      if (typeInput) {
+        typeInput.value = session.tipoSesion || '';
+        typeInput.classList.remove('border-[#EC4624]', 'ring-2', 'ring-[#EC4624]/40');
+      }
       document.getElementById('builder-session-notes').value = session.notas || '';
       document.getElementById('builder-date-label').textContent = `Fecha: ${formatHumanDate(state.coachSelectedDate)} (${state.coachSelectedDate})`;
       updateBuilderStatusBadge(session);
@@ -4617,12 +5041,27 @@ function jsonResponse(obj) {
         return;
       }
 
+      const typeInput = document.getElementById('builder-session-type');
+      const cleanType = String((typeInput ? typeInput.value : session.tipoSesion) || '').trim();
+      if (!cleanType) {
+        if (!expandedSections.has('builder')) toggleCollapsibleSection('builder');
+        if (typeInput) {
+          typeInput.classList.add('border-[#EC4624]', 'ring-2', 'ring-[#EC4624]/40');
+          typeInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          typeInput.focus();
+        }
+        showToast('Indica primero el Tipo de Sesión (ej. Sesión de Fuerza, Cardio...) antes de enviar.', 'warning');
+        return;
+      }
+
+      session.tipoSesion = cleanType;
       session.published = true;
       session.dirty = false;
       session.updatedAt = new Date().toISOString();
       state.athleteSelectedDate = state.coachSelectedDate;
       saveState(true);
 
+      renderCoachLiveAthletesCard();
       renderCoachWeekGrid();
       renderSessionBuilder();
 
@@ -4639,12 +5078,13 @@ function jsonResponse(obj) {
         athleteId: state.selectedCoachAthleteId,
         fecha: session.date,
         titulo: session.titulo,
+        tipoSesion: cleanType,
         notas: session.notas || '',
         ejercicios: session.ejercicios
       }, { silent: true, isCoachAction: true });
 
       if (res && res.ok) {
-        showToast(`Pauta enviada y sincronizada en Google Sheets para ${ath ? ath.nombre : 'deportista'}.`, 'success');
+        showToast(`Pauta (${cleanType}) enviada y sincronizada en Google Sheets para ${ath ? ath.nombre : 'deportista'}.`, 'success');
       } else if (res && res.offline) {
         showToast('Sin conexión: pauta guardada en cola offline y se enviará automáticamente.', 'warning');
       } else {
@@ -4668,20 +5108,27 @@ function jsonResponse(obj) {
         .sort((a, b) => a.date.localeCompare(b.date));
     }
 
+    let userManuallySelectedAthleteDate = false;
+    let _liveStatusDebounceTimer = null;
+
     function selectSmartDefaultAthleteDate(athleteId) {
       const assigned = getAssignedSessionsForAthlete(athleteId);
       if (assigned.length === 0) return;
       const today = getTodayISO();
 
-      // Si ya tiene una fecha seleccionada que sigue existiendo y es hoy, la mantenemos
-      if (assigned.some(s => s.date === state.athleteSelectedDate)) return;
+      // Si el deportista ya seleccionó manualmente una fecha en esta sesión y sigue existiendo, la respetamos
+      if (userManuallySelectedAthleteDate && assigned.some(s => s.date === state.athleteSelectedDate)) return;
 
-      // 1) Sesión de hoy
+      // 1) Sesión de hoy tiene prioridad al entrar o refrescar
       const todaySes = assigned.find(s => s.date === today);
       if (todaySes) {
         state.athleteSelectedDate = todaySes.date;
         return;
       }
+
+      // Si ya tenía una fecha seleccionada que sigue existiendo (y no hay pauta hoy), la mantenemos
+      if (assigned.some(s => s.date === state.athleteSelectedDate)) return;
+
       // 2) Próxima sesión pendiente (hoy o futura más cercana no completada)
       const nextPending = assigned.find(s => {
         if (s.date < today) return false;
@@ -4705,11 +5152,58 @@ function jsonResponse(obj) {
       state.athleteSelectedDate = assigned[assigned.length - 1].date;
     }
 
+    function sendAthleteLiveStatusToSheets(session, liveEstado, immediate = false) {
+      if (!session) return;
+      const athId = state.selectedAthleteViewId;
+      const ath = state.athletes.find(a => a.id === athId);
+      const exs = normalizeSessionItems(session.ejercicios || [], false).filter(i => i.type !== 'block');
+      const doneCount = exs.filter(e => Boolean(e.realizado)).length;
+      const totalCount = exs.length;
+      const nowIso = new Date().toISOString();
+
+      if (ath && normalizeISODate10(session.date) === getTodayISO()) {
+        ath.liveFecha = getTodayISO();
+        ath.liveEstado = liveEstado;
+        ath.liveDetalle = {
+          titulo: session.titulo || '',
+          tipoSesion: session.tipoSesion || '',
+          done: doneCount,
+          total: totalCount,
+          startedAt: session.startedAt || nowIso,
+          updatedAt: nowIso
+        };
+      }
+
+      if (!state.webhookUrl) return;
+      const dispatch = () => {
+        sendToGoogleSheetsWebhook({
+          tipoRegistro: 'ESTADO_ENTRENAMIENTO',
+          athleteId: athId,
+          deportista: ath ? ath.nombre : athId,
+          fecha: session.date,
+          estado: liveEstado,
+          titulo: session.titulo || '',
+          tipoSesion: session.tipoSesion || '',
+          done: doneCount,
+          total: totalCount,
+          startedAt: session.startedAt || nowIso
+        }, { silent: true, queueOnFailure: false });
+      };
+
+      if (_liveStatusDebounceTimer) clearTimeout(_liveStatusDebounceTimer);
+      if (immediate) {
+        dispatch();
+      } else {
+        _liveStatusDebounceTimer = setTimeout(dispatch, 1200);
+      }
+    }
+
     function getLastExecutionReference(athleteId, exerciseName, excludeDate) {
       const targetName = normalizeSearchText(exerciseName);
       if (!targetName) return null;
+      const targetSlug = slugify(athleteId);
       const records = state.history
-        .filter(h => h.athleteId === athleteId && h.fecha !== excludeDate)
+        .filter(h => (h.athleteId === athleteId || (targetSlug && slugify(h.athleteId) === targetSlug)) && h.fecha !== excludeDate)
         .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
 
       for (const rec of records) {
@@ -4742,7 +5236,15 @@ function jsonResponse(obj) {
           || assigned[assigned.length - 1];
       }
 
+      userManuallySelectedAthleteDate = true;
       state.athleteSelectedDate = targetSes.date;
+      const isAlreadySubmitted = Boolean(findValidHistorySubmission(athId, targetSes.date));
+      if (!isAlreadySubmitted) {
+        targetSes.startedAt = targetSes.startedAt || new Date().toISOString();
+        targetSes.liveStatus = 'entrenando';
+        sendAthleteLiveStatusToSheets(targetSes, 'entrenando', true);
+      }
+
       const key = `${athId}__${targetSes.date}`;
       const blocks = buildSessionBlocks(normalizeSessionItems(targetSes.ejercicios, false));
       athleteBlocksInitializedForKey = key;
@@ -4760,7 +5262,8 @@ function jsonResponse(obj) {
         }
       });
 
-      saveState(false);
+      saveState(true);
+      renderAthleteStartCta(athId);
       renderAthleteAssignedDates();
       renderAthleteWorkoutWorkspace();
 
@@ -4793,7 +5296,7 @@ function jsonResponse(obj) {
           if (res && res.denied) {
             showToast('Acceso denegado: token inválido para este enlace.', 'error');
           } else if (res && res.ok) {
-            showToast('Pauta, perfil e historial actualizados desde Google Sheets.', 'success');
+            showToast('Actualizado con éxito.', 'success');
           } else {
             showToast('No se encontraron cambios nuevos en Google Sheets.', 'info');
           }
@@ -4826,26 +5329,49 @@ function jsonResponse(obj) {
       const exs = targetSes.ejercicios.filter(i => i.type !== 'block');
       const doneCount = exs.filter(e => e.realizado).length;
       const isToday = targetSes.date === today;
+      const isSubmitted = Boolean(findValidHistorySubmission(athId, targetSes.date));
+      const isStarted = !isSubmitted && (targetSes.liveStatus === 'entrenando' || Boolean(targetSes.startedAt) || doneCount > 0);
+      const shouldPulse = !isSubmitted && !isStarted;
+
+      const sessionTypeLabel = String(targetSes.tipoSesion || '').trim();
+      const sessionTitleLabel = String(targetSes.titulo || '').trim();
+      let sessionSubLabel = sessionTypeLabel || sessionTitleLabel || 'Sesión programada';
+      if (sessionTypeLabel && sessionTitleLabel && normalizeSearchText(sessionTypeLabel) !== normalizeSearchText(sessionTitleLabel)) {
+        sessionSubLabel = `${sessionTypeLabel} • ${sessionTitleLabel}`;
+      }
 
       let ctaText = isToday ? 'Iniciar Sesión de Hoy' : `Iniciar Sesión (${formatCompactDate(targetSes.date)})`;
-      if (doneCount > 0 && doneCount < exs.length) {
-        ctaText = isToday ? `Continuar Sesión de Hoy (${doneCount}/${exs.length})` : `Continuar Sesión (${doneCount}/${exs.length})`;
-      } else if (doneCount === exs.length && exs.length > 0) {
-        ctaText = isToday ? 'Revisar Sesión de Hoy (Completada ✓)' : `Revisar Sesión (${formatCompactDate(targetSes.date)})`;
+      let btnClasses = 'bg-[#4FBBBC] hover:bg-[#E2DAC2] text-[#222A2A] shadow-lg shadow-[#4FBBBC]/20';
+      let iconName = 'play-circle';
+      let badgeHtml = '';
+
+      if (isSubmitted) {
+        ctaText = isToday ? 'Sesión de Hoy Completada ✓' : `Sesión Completada ✓ (${formatCompactDate(targetSes.date)})`;
+        btnClasses = 'bg-[#2A3434] hover:bg-[#323E3E] text-[#4FBBBC] border border-[#4FBBBC]/65';
+        iconName = 'check-circle-2';
+      } else if (isStarted) {
+        ctaText = isToday ? `Entrenando ahora (${doneCount}/${exs.length})` : `Continuar Sesión (${doneCount}/${exs.length})`;
+        btnClasses = 'bg-[#F39120] hover:bg-[#E2DAC2] text-[#222A2A] shadow-lg shadow-[#F39120]/25';
+        iconName = 'activity';
+        badgeHtml = `<span class="w-2 h-2 rounded-full bg-[#222A2A] animate-ping shrink-0"></span>`;
       }
 
       container.innerHTML = `
-        <button type="button" onclick="startTodayWorkoutSession()" class="w-full py-3 px-4 rounded-xl bg-[#4FBBBC] hover:bg-[#E2DAC2] text-[#222A2A] font-extrabold text-sm flex items-center justify-between gap-3 shadow-lg shadow-[#4FBBBC]/20 transition-all">
+        <button type="button" onclick="startTodayWorkoutSession()" class="w-full py-3 px-4 rounded-xl font-extrabold text-sm flex items-center justify-between gap-3 transition-all ${btnClasses} ${shouldPulse ? 'cta-pulse-glow' : ''}">
           <div class="flex items-center gap-2.5 min-w-0 text-left">
-            <i data-lucide="play-circle" class="w-5 h-5 shrink-0"></i>
+            <i data-lucide="${iconName}" class="w-5 h-5 shrink-0"></i>
             <div class="min-w-0">
-              <span class="block leading-tight">${escapeAttr(ctaText)}</span>
-              <span class="block text-[11px] font-mono font-semibold opacity-80 truncate">${escapeAttr(targetSes.titulo)}</span>
+              <span class="flex items-center gap-2 leading-tight">
+                <span>${escapeAttr(ctaText)}</span>
+                ${badgeHtml}
+              </span>
+              <span class="block text-[11px] font-mono font-bold opacity-85 truncate mt-0.5">${escapeAttr(sessionSubLabel)}</span>
             </div>
           </div>
           <i data-lucide="arrow-down-right" class="w-4 h-4 shrink-0"></i>
         </button>
       `;
+      lucide.createIcons();
     }
 
     function renderAthleteView(triggerRemoteFetch = true) {
@@ -4944,6 +5470,7 @@ function jsonResponse(obj) {
     function onAthleteProfileSwitch() {
       if (state.isolatedAthleteMode) return;
       state.selectedAthleteViewId = document.getElementById('athlete-profile-select').value;
+      userManuallySelectedAthleteDate = false;
       athleteAgendaPreviewDate = '';
       saveState(false);
       renderAthleteView();
@@ -4967,34 +5494,36 @@ function jsonResponse(obj) {
 
       if (isFrozen) {
         if (flameBadge) {
-          flameBadge.className = 'relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#4FBBBC]/22 via-[#222A2A] to-[#181F1F] border border-[#4FBBBC]/70 flex items-center justify-center shrink-0 transition-all duration-500';
+          flameBadge.className = 'relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border flex items-center justify-center shrink-0 transition-all duration-500 streak-badge-frozen';
         }
         if (flameWrap) {
           flameWrap.className = 'flame-frozen text-[#4FBBBC]';
+          flameWrap.style.color = '#4FBBBC';
           flameWrap.innerHTML = `<i data-lucide="flame" class="w-6 h-6 sm:w-7 sm:h-7 fill-[#4FBBBC]/20"></i>`;
         }
         if (streakDaysEl) {
           streakDaysEl.className = 'text-4xl sm:text-5xl font-black text-[#4FBBBC] font-mono leading-none streak-number-frost transition-colors duration-500';
         }
         if (statusPill) {
-          statusPill.className = 'inline-flex items-center gap-1 mt-1 text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#4FBBBC]/12 border border-[#4FBBBC]/45 text-[#4FBBBC]';
+          statusPill.className = 'inline-flex items-center gap-1 mt-1 text-[10px] font-mono px-2 py-0.5 rounded-md border streak-pill-frozen';
           statusPill.innerHTML = stats.needsWorkoutToday
             ? `<i data-lucide="snowflake" class="w-3 h-3"></i><span>Hoy toca entrenar — ¡enciende tu llama!</span>`
             : `<i data-lucide="snowflake" class="w-3 h-3"></i><span>Lista para encender</span>`;
         }
       } else {
         if (flameBadge) {
-          flameBadge.className = 'relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#F39120]/35 via-[#EC4624]/30 to-[#222A2A] border border-[#F39120] flex items-center justify-center shrink-0 shadow-lg shadow-[#F39120]/30 scale-105 transition-all duration-500';
+          flameBadge.className = 'relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border flex items-center justify-center shrink-0 transition-all duration-500 streak-badge-alive';
         }
         if (flameWrap) {
           flameWrap.className = 'flame-alive text-[#F39120]';
+          flameWrap.style.color = '#F39120';
           flameWrap.innerHTML = `<i data-lucide="flame" class="w-7 h-7 sm:w-8 sm:h-8 fill-[#F39120]/45"></i>`;
         }
         if (streakDaysEl) {
           streakDaysEl.className = 'text-4xl sm:text-5xl font-black text-[#F39120] font-mono leading-none streak-number-glow transition-colors duration-500';
         }
         if (statusPill) {
-          statusPill.className = 'inline-flex items-center gap-1 mt-1 text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#F39120]/15 border border-[#F39120]/55 text-[#F39120] font-semibold';
+          statusPill.className = 'inline-flex items-center gap-1 mt-1 text-[10px] font-mono px-2 py-0.5 rounded-md border font-semibold streak-pill-alive';
           statusPill.innerHTML = stats.completedToday
             ? `<i data-lucide="flame" class="w-3 h-3"></i><span>¡Llama encendida hoy!</span>`
             : `<i data-lucide="flame" class="w-3 h-3"></i><span>Racha viva</span>`;
@@ -5027,6 +5556,7 @@ function jsonResponse(obj) {
         `;
       }
       dotsContainer.innerHTML = dotsHtml;
+      lucide.createIcons();
     }
 
     // --- Interactive Weekly / Monthly Athlete Agenda State & Helpers ---
@@ -5056,6 +5586,7 @@ function jsonResponse(obj) {
     }
 
     function selectAthleteAgendaDay(dateISO) {
+      userManuallySelectedAthleteDate = true;
       athleteAgendaPreviewDate = dateISO;
       const key = `${state.selectedAthleteViewId}__${dateISO}`;
       const planned = state.sessions[key];
@@ -5093,7 +5624,7 @@ function jsonResponse(obj) {
       const hist = historyByDate.get(dateISO) || null;
 
       if (!planned && !hist) {
-        return { status: 'empty', planned: null, hist: null, title: '', doneCount: 0, totalCount: 0, rpe: '' };
+        return { status: 'empty', planned: null, hist: null, title: '', tipoSesion: '', doneCount: 0, totalCount: 0, rpe: '' };
       }
 
       const items = planned ? normalizeSessionItems(planned.ejercicios, false) : [];
@@ -5108,23 +5639,24 @@ function jsonResponse(obj) {
       } else if (dateISO < today) {
         // Día pasado asignado sin completar (siempre recuperable)
         status = 'missed';
-      } else if (doneCount > 0) {
+      } else if (doneCount > 0 || (planned && planned.liveStatus === 'entrenando')) {
         status = 'progress';
       }
 
       const title = (planned && planned.titulo) || (hist && hist.titulo) || 'Sesión';
+      const tipoSesion = (planned && planned.tipoSesion) || (hist && hist.tipoSesion) || '';
       const rpe = (hist && hist.rpePromedio) ? hist.rpePromedio : '';
 
-      return { status, planned, hist, items, exList, title, doneCount, totalCount, rpe };
+      return { status, planned, hist, items, exList, title, tipoSesion, doneCount, totalCount, rpe };
     }
 
     function renderAthleteAssignedDates() {
       const athId = state.selectedAthleteViewId;
       const assigned = getAssignedSessionsForAthlete(athId);
-      const athHistory = state.history.filter(h => h.athleteId === athId);
-      const historyByDate = new Map(athHistory.map(h => [h.fecha, h]));
+      const athHistory = computeAthleteStats(athId).athHistory;
+      const historyByDate = new Map(athHistory.map(h => [normalizeISODate10(h.fecha), h]));
 
-      const allUniqueDates = new Set([...assigned.map(s => s.date), ...athHistory.map(h => h.fecha)]);
+      const allUniqueDates = new Set([...assigned.map(s => s.date), ...athHistory.map(h => normalizeISODate10(h.fecha))]);
       document.getElementById('athlete-assigned-count').textContent = `${assigned.length} pauta(s) • ${athHistory.length} hecha(s)`;
 
       const container = document.getElementById('athlete-date-accordions');
@@ -5338,13 +5870,14 @@ function jsonResponse(obj) {
                 <div class="min-w-0">
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="text-xs font-mono font-bold text-[#E2DAC2]">${formatHumanDate(athleteAgendaPreviewDate)}</span>
+                    ${selInfo.tipoSesion ? `<span class="px-2 py-0.5 rounded-md bg-[#F39120]/15 border border-[#F39120]/55 text-[#F39120] text-[10px] font-mono font-bold">${escapeAttr(selInfo.tipoSesion)}</span>` : ''}
                     ${statusChip}
                   </div>
                   <h4 class="text-sm font-extrabold ${selInfo.status === 'missed' ? 'text-[#EC4624]' : 'text-[#4FBBBC]'} mt-0.5 truncate">${escapeAttr(selInfo.title)}</h4>
                 </div>
                 ${selInfo.planned ? `
                   <button type="button" onclick="selectAthleteSessionDate('${athleteAgendaPreviewDate}')" class="px-3 py-1.5 rounded-lg ${selInfo.status === 'missed' ? 'bg-[#EC4624] text-[#E2DAC2] hover:bg-[#F39120] hover:text-[#222A2A]' : 'bg-[#4FBBBC] hover:bg-[#E2DAC2] text-[#222A2A]'} text-xs font-bold flex items-center gap-1 shrink-0 transition-colors">
-                    <span>${selInfo.status === 'completed' ? 'Revisar sesión' : selInfo.status === 'missed' ? 'Recuperar sesión' : 'Abrir sesión'} ↓</span>
+                    <span>${selInfo.status === 'completed' ? 'Revisar / Modificar' : selInfo.status === 'missed' ? 'Recuperar sesión' : 'Abrir sesión'} ↓</span>
                   </button>
                 ` : ''}
               </div>
@@ -5362,6 +5895,7 @@ function jsonResponse(obj) {
     }
 
     function selectAthleteSessionDate(dateISO) {
+      userManuallySelectedAthleteDate = true;
       state.athleteSelectedDate = dateISO;
       athleteAgendaPreviewDate = dateISO;
       expandedAthleteDates.add(dateISO);
@@ -5596,12 +6130,20 @@ function jsonResponse(obj) {
         `;
       }).join('');
 
+      const existingSubmission = findValidHistorySubmission(state.selectedAthleteViewId, session.date);
+      const sessionTypeBadge = session.tipoSesion
+        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#F39120]/18 border border-[#F39120]/60 text-[#F39120] text-[10px] font-mono font-bold uppercase tracking-wide">${escapeAttr(session.tipoSesion)}</span>`
+        : '';
+
       workspace.innerHTML = `
         <div class="bg-[#222A2A] border border-[#3A4747] rounded-2xl overflow-hidden">
           <div class="bg-[#4FBBBC]/15 border-b border-[#4FBBBC]/45 px-5 py-3 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span class="text-[10px] font-mono uppercase tracking-wider text-[#4FBBBC]">Pauta del Día • ${formatHumanDate(session.date)}</span>
-              <h3 class="text-base sm:text-lg font-extrabold text-[#E2DAC2]">${escapeAttr(session.titulo)}</h3>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[10px] font-mono uppercase tracking-wider text-[#4FBBBC]">Pauta del Día • ${formatHumanDate(session.date)}</span>
+                ${sessionTypeBadge}
+              </div>
+              <h3 class="text-base sm:text-lg font-extrabold text-[#E2DAC2] mt-0.5">${escapeAttr(session.titulo)}</h3>
             </div>
             <div class="flex items-center gap-3">
               <div class="text-right">
@@ -5637,7 +6179,7 @@ function jsonResponse(obj) {
           ${cardsHtml}
         </div>
 
-        <div class="bg-[#222A2A] border border-[#3A4747] rounded-2xl p-5 space-y-4">
+        <div class="bg-[#222A2A] border ${existingSubmission ? 'border-[#4FBBBC]/65' : 'border-[#3A4747]'} rounded-2xl p-5 space-y-4">
           <div>
             <label for="athlete-session-feedback" class="block text-[11px] font-mono uppercase text-[#F39120] mb-1.5 flex items-center gap-1.5">
               <i data-lucide="message-square" class="w-3.5 h-3.5"></i> Comentarios para tu Entrenador (Opcional)
@@ -5645,14 +6187,28 @@ function jsonResponse(obj) {
             <textarea id="athlete-session-feedback" rows="2" oninput="updateAthleteSessionFeedback(this.value)" placeholder="¿Cómo te sentiste? ¿Alguna molestia, ajuste de carga o sensación en los bloques?" class="w-full bg-[#181F1F] border border-[#3A4747] focus:border-[#4FBBBC] rounded-xl px-3.5 py-2.5 text-xs text-[#E2DAC2] placeholder-[#E2DAC2]/45 outline-none resize-y">${escapeAttr(session.feedback || '')}</textarea>
           </div>
           <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2 border-t border-[#3A4747]/70">
-            <div>
-              <h4 class="text-sm font-bold text-[#E2DAC2]">¿Completaste tu sesión?</h4>
-              <p class="text-xs text-[#E2DAC2]/65">Se registrará en tu racha, meta semanal y se enviará el resumen completo a Google Sheets.</p>
-            </div>
-            <button type="button" onclick="finishWorkoutSession()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#4FBBBC] hover:bg-[#E2DAC2] text-[#222A2A] font-extrabold text-sm flex items-center justify-center gap-2 shadow-xl shadow-[#4FBBBC]/25 transition-all shrink-0">
-              <i data-lucide="trophy" class="w-4 h-4"></i>
-              <span>Entrenamiento Terminado</span>
-            </button>
+            ${existingSubmission ? `
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h4 class="text-sm font-bold text-[#4FBBBC]">✓ Entrega registrada</h4>
+                  ${existingSubmission.rpePromedio ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#4FBBBC]/15 border border-[#4FBBBC]/50 text-[#4FBBBC]">RPE Prom: ${escapeAttr(existingSubmission.rpePromedio)}</span>` : ''}
+                </div>
+                <p class="text-xs text-[#E2DAC2]/70 mt-0.5">Puedes ajustar cargas, RPE o desmarcar ejercicios enviados por error. Al confirmar se reemplazará el envío y se recalculará tu racha.</p>
+              </div>
+              <button type="button" onclick="finishWorkoutSession()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#F39120] hover:bg-[#E2DAC2] text-[#222A2A] font-extrabold text-sm flex items-center justify-center gap-2 shadow-xl shadow-[#F39120]/25 transition-all shrink-0">
+                <i data-lucide="edit-3" class="w-4 h-4"></i>
+                <span>Modificar Entrega</span>
+              </button>
+            ` : `
+              <div>
+                <h4 class="text-sm font-bold text-[#E2DAC2]">¿Completaste tu sesión?</h4>
+                <p class="text-xs text-[#E2DAC2]/65">Se registrará en tu racha, meta semanal y se enviará el resumen completo a Google Sheets.</p>
+              </div>
+              <button type="button" onclick="finishWorkoutSession()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#4FBBBC] hover:bg-[#E2DAC2] text-[#222A2A] font-extrabold text-sm flex items-center justify-center gap-2 shadow-xl shadow-[#4FBBBC]/25 transition-all shrink-0">
+                <i data-lucide="trophy" class="w-4 h-4"></i>
+                <span>Entrenamiento Terminado</span>
+              </button>
+            `}
           </div>
         </div>
       `;
@@ -5849,6 +6405,13 @@ function jsonResponse(obj) {
       if (!ex) return;
       ex.realizado = !ex.realizado;
 
+      const isAlreadySubmitted = Boolean(findValidHistorySubmission(state.selectedAthleteViewId, session.date));
+      if (!isAlreadySubmitted && normalizeISODate10(session.date) === getTodayISO()) {
+        session.startedAt = session.startedAt || new Date().toISOString();
+        session.liveStatus = 'entrenando';
+        sendAthleteLiveStatusToSheets(session, 'entrenando', false);
+      }
+
       const blocks = buildSessionBlocks(normalizeSessionItems(session.ejercicios, false));
       ensureAthleteBlockExpansionState(key, blocks);
       const parentIndex = blocks.findIndex(b => b.exercises.some(item => item.uid === uid));
@@ -5884,7 +6447,7 @@ function jsonResponse(obj) {
         }
       }
 
-      saveState();
+      saveState(true);
       renderAthleteStartCta(state.selectedAthleteViewId);
       renderAthleteAssignedDates();
       renderAthleteWorkoutWorkspace();
@@ -5908,30 +6471,59 @@ function jsonResponse(obj) {
         return;
       }
 
+      const existingSubmission = findValidHistorySubmission(state.selectedAthleteViewId, session.date);
+      const isModification = Boolean(existingSubmission);
       const doneCount = exercisesOnly.filter(e => Boolean(e.realizado)).length;
       const pendingCount = exercisesOnly.length - doneCount;
       const rpeSource = doneCount > 0 ? exercisesOnly.filter(e => Boolean(e.realizado)) : exercisesOnly;
       const avgRpe = (rpeSource.reduce((acc, e) => acc + (Number(e.rpe) || 7), 0) / rpeSource.length).toFixed(1);
+      const sessionDisplayLabel = session.tipoSesion ? `${session.tipoSesion} (${session.titulo})` : session.titulo;
+
+      if (!isModification && doneCount === 0) {
+        showToast('Marca al menos un ejercicio como realizado (✓) antes de terminar tu sesión.', 'warning');
+        return;
+      }
+
+      if (isModification) {
+        if (doneCount === 0) {
+          openConfirmModal({
+            title: '¿Eliminar ejercicios realizados de esta entrega?',
+            message: `Desmarcaste todos los ejercicios de "${sessionDisplayLabel}". Al confirmar se reemplazará tu envío anterior en Google Sheets y esta fecha dejará de contar en tu racha.`,
+            confirmLabel: 'Confirmar modificación',
+            danger: true,
+            onConfirm: () => commitFinishWorkoutSession(true)
+          });
+          return;
+        }
+
+        openConfirmModal({
+          title: '¿Confirmar modificación de entrega?',
+          message: `Se reemplazará tu entrega anterior de "${sessionDisplayLabel}" con ${doneCount} de ${exercisesOnly.length} ejercicios realizados (RPE prom: ${avgRpe}) y se recalculará tu racha.`,
+          confirmLabel: 'Sí, modificar entrega',
+          onConfirm: () => commitFinishWorkoutSession(true)
+        });
+        return;
+      }
 
       if (pendingCount > 0) {
         openConfirmModal({
           title: '¿Confirmar envío con ejercicios pendientes?',
           message: `Llevas ${doneCount} de ${exercisesOnly.length} ejercicios marcados como realizados (RPE prom: ${avgRpe}). Los ${pendingCount} pendiente(s) se guardarán como "no realizado". ¿Deseas enviar el entrenamiento ahora?`,
           confirmLabel: 'Sí, enviar entrenamiento',
-          onConfirm: () => commitFinishWorkoutSession()
+          onConfirm: () => commitFinishWorkoutSession(false)
         });
         return;
       }
 
       openConfirmModal({
         title: '¿Confirmar envío del entrenamiento?',
-        message: `Completaste ${doneCount} de ${exercisesOnly.length} ejercicios de "${session.titulo}" (RPE prom: ${avgRpe}). ¿Confirmas registrar y enviar tu sesión?`,
+        message: `Completaste ${doneCount} de ${exercisesOnly.length} ejercicios de "${sessionDisplayLabel}" (RPE prom: ${avgRpe}). ¿Confirmas registrar y enviar tu sesión?`,
         confirmLabel: 'Sí, enviar entrenamiento',
-        onConfirm: () => commitFinishWorkoutSession()
+        onConfirm: () => commitFinishWorkoutSession(false)
       });
     }
 
-    async function commitFinishWorkoutSession() {
+    async function commitFinishWorkoutSession(isModification = false) {
       const key = `${state.selectedAthleteViewId}__${state.athleteSelectedDate}`;
       const session = state.sessions[key];
       if (!session) return;
@@ -5941,20 +6533,25 @@ function jsonResponse(obj) {
       const feedbackText = feedbackEl ? feedbackEl.value.trim() : (session.feedback || '').trim();
       session.feedback = feedbackText;
 
-      const ath = state.athletes.find(a => a.id === state.selectedAthleteViewId);
+      const athId = state.selectedAthleteViewId;
+      const targetSlug = slugify(athId);
+      const sessionDateKey = normalizeISODate10(session.date);
+      const ath = state.athletes.find(a => a.id === athId);
       const markedExercises = exercisesOnly.filter(e => Boolean(e.realizado));
-      const rpeSource = markedExercises.length > 0 ? markedExercises : exercisesOnly;
-      const avgRpe = (
-        rpeSource.reduce((acc, e) => acc + (Number(e.rpe) || 7), 0) / rpeSource.length
-      ).toFixed(1);
+      const doneCount = markedExercises.length;
+      const rpeSource = doneCount > 0 ? markedExercises : exercisesOnly;
+      const avgRpe = doneCount > 0
+        ? (rpeSource.reduce((acc, e) => acc + (Number(e.rpe) || 7), 0) / rpeSource.length).toFixed(1)
+        : '0.0';
 
       const record = {
         id: 'hist-' + Date.now(),
         timestamp: new Date().toISOString(),
-        athleteId: state.selectedAthleteViewId,
-        deportista: ath ? ath.nombre : state.selectedAthleteViewId,
-        fecha: session.date,
+        athleteId: athId,
+        deportista: ath ? ath.nombre : athId,
+        fecha: sessionDateKey,
         titulo: session.titulo,
+        tipoSesion: session.tipoSesion || '',
         notas: session.notas || '',
         feedback: feedbackText,
         rpePromedio: avgRpe,
@@ -5979,13 +6576,57 @@ function jsonResponse(obj) {
         }))
       };
 
-      state.history = state.history.filter(h => !(h.athleteId === record.athleteId && h.fecha === record.fecha));
-      state.history.unshift(record);
-      saveState();
+      // Reemplaza siempre cualquier registro previo de este atleta y fecha
+      state.history = state.history.filter(h => {
+        if (!h) return false;
+        const sameAth = h.athleteId === athId || (targetSlug && slugify(h.athleteId) === targetSlug);
+        return !(sameAth && normalizeISODate10(h.fecha) === sessionDateKey);
+      });
 
+      if (doneCount > 0) {
+        state.history.unshift(record);
+        session.liveStatus = 'finalizado';
+        if (ath && sessionDateKey === getTodayISO()) {
+          ath.liveFecha = getTodayISO();
+          ath.liveEstado = 'finalizado';
+          ath.liveDetalle = {
+            titulo: session.titulo || '',
+            tipoSesion: session.tipoSesion || '',
+            done: doneCount,
+            total: exercisesOnly.length,
+            rpe: avgRpe,
+            finishedAt: record.timestamp
+          };
+        }
+      } else {
+        // Modificación donde el atleta desmarcó todos los ejercicios: deja de contar en la racha
+        session.liveStatus = '';
+        session.startedAt = '';
+        if (ath && sessionDateKey === getTodayISO()) {
+          ath.liveFecha = getTodayISO();
+          ath.liveEstado = 'inactivo';
+          ath.liveDetalle = {};
+        }
+      }
+
+      saveState(true);
       renderAthleteView(false);
-      const updatedStats = computeAthleteStats(state.selectedAthleteViewId);
-      openStreakCelebrationModal(updatedStats, avgRpe, session.titulo);
+      renderAthleteStreak();
+      lucide.createIcons();
+
+      if (doneCount > 0) {
+        if (!isModification) {
+          const updatedStats = computeAthleteStats(athId);
+          const celebrationLabel = session.tipoSesion
+            ? `${session.tipoSesion} • ${session.titulo}`
+            : session.titulo;
+          openStreakCelebrationModal(updatedStats, avgRpe, celebrationLabel);
+        } else {
+          showToast('Entrega modificada y racha actualizada correctamente.', 'success');
+        }
+      } else {
+        showToast('Entrega modificada sin ejercicios realizados. Tu racha fue recalculada.', 'info');
+      }
 
       if (state.webhookUrl) {
         await sendToGoogleSheetsWebhook({
@@ -6574,6 +7215,7 @@ function jsonResponse(obj) {
       const tpl = {
         id: 'tpl-' + Date.now(),
         nombre: name,
+        tipoSesion: session.tipoSesion || '',
         notas: session.notas || '',
         ejercicios: session.ejercicios.map(i => ({ ...i, realizado: false })),
         updatedAt: new Date().toISOString()
@@ -6606,6 +7248,7 @@ function jsonResponse(obj) {
         session.ejercicios = normalizeSessionItems([...session.ejercicios, ...clonedItems], false);
       } else {
         session.titulo = tpl.nombre;
+        if (tpl.tipoSesion) session.tipoSesion = tpl.tipoSesion;
         session.notas = tpl.notas || '';
         session.ejercicios = normalizeSessionItems(clonedItems, false);
       }
@@ -6698,7 +7341,15 @@ function jsonResponse(obj) {
 
     function closeStreakCelebrationModal() {
       const modal = document.getElementById('modal-streak-celebration');
-      if (modal) modal.classList.add('hidden');
+      if (modal && !modal.classList.contains('hidden')) {
+        modal.classList.add('hidden');
+        if (state.selectedAthleteViewId) {
+          renderAthleteStartCta(state.selectedAthleteViewId);
+          renderAthleteStreak();
+          renderAthleteWorkoutWorkspace();
+          lucide.createIcons();
+        }
+      }
     }
 
     // Global Escape key closes any open modal
