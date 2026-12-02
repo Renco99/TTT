@@ -4,11 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#181F1F" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KENAI" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23222A2A'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%234FBBBC' stroke-width='3'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='monospace' font-weight='800' font-size='30' fill='%23E2DAC2'%3EK%3C/text%3E%3C/svg%3E" />
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22KENAI%22%2C%22short_name%22%3A%22KENAI%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23181F1F%22%2C%22theme_color%22%3A%22%23181F1F%22%7D" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <title>KENAI</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -201,9 +204,7 @@
           <span class="w-2.5 h-2.5 rounded-full bg-[#EC4624]"></span>
         </div>
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-8 h-8 rounded-lg bg-[#4FBBBC]/15 border border-[#4FBBBC]/55 flex items-center justify-center text-[#4FBBBC] shrink-0">
-            <i data-lucide="dumbbell" class="w-4 h-4"></i>
-          </div>
+          <img src="icons/icon-192.png" alt="KENAI" class="w-8 h-8 rounded-lg border border-[#4FBBBC]/45 object-cover shrink-0" />
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <h1 class="text-base sm:text-lg font-extrabold tracking-widest text-[#E2DAC2] truncate">KENAI</h1>
