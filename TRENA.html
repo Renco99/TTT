@@ -101,8 +101,8 @@
       min-height: 40px;
     }
     .trena-readiness-btn {
-      min-height: 44px;
-      min-width: 44px;
+      min-height: 36px;
+      min-width: 0;
     }
 
     .neon-glow {
@@ -690,20 +690,20 @@
       <div id="athlete-main-content" class="space-y-6">
 
         <!-- ATHLETE HERO HEADER + QUICK START CTA -->
-        <div class="sec-profile border rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3">
-          <div class="flex items-start justify-between gap-3">
-            <div class="min-w-0">
-              <h2 id="athlete-greeting" class="text-xl sm:text-2xl font-extrabold text-[#0C2D63] leading-tight truncate">Hola, Deportista</h2>
-              <p id="athlete-today-str" class="text-xs font-mono text-[#0C2D63]/65 mt-0.5"></p>
+        <div class="sec-profile border rounded-2xl p-3.5 sm:p-5 flex flex-col justify-between gap-2.5 overflow-hidden">
+          <div class="flex items-start justify-between gap-2 min-w-0">
+            <div class="min-w-0 flex-1">
+              <h2 id="athlete-greeting" class="text-lg sm:text-2xl font-extrabold text-[#0C2D63] leading-tight truncate">Hola, Deportista</h2>
+              <p id="athlete-today-str" class="text-[11px] sm:text-xs font-mono text-[#0C2D63]/65 mt-0.5 truncate"></p>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button id="btn-athlete-refresh" type="button" onclick="refreshAthleteDataFromSheets(true)" title="Actualizar pauta e historial desde Google Sheets" class="px-2.5 py-2 rounded-xl bg-[#F4F2EE] hover:bg-[#E8E4DD] border border-[#C0B9AD] hover:border-[#234987]/60 text-xs font-semibold text-[#234987] flex items-center gap-1.5 transition-colors">
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="btn-athlete-refresh" type="button" onclick="refreshAthleteDataFromSheets(true)" title="Actualizar pauta e historial desde Google Sheets" class="px-2 py-1.5 rounded-xl bg-[#F4F2EE] hover:bg-[#E8E4DD] border border-[#C0B9AD] hover:border-[#234987]/60 text-xs font-semibold text-[#234987] flex items-center gap-1.5 transition-colors shrink-0">
                 <span id="athlete-refresh-icon-wrap" class="inline-flex"><i id="athlete-refresh-icon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i></span>
                 <span class="hidden sm:inline">Actualizar</span>
               </button>
-              <div id="athlete-switcher-wrapper" class="w-36 sm:w-44">
-                <label class="block text-[10px] font-mono uppercase text-[#0C2D63]/55 mb-1">Perfil</label>
-                <select id="athlete-profile-select" onchange="onAthleteProfileSwitch()" class="w-full bg-[#F4F2EE] border border-[#C0B9AD] focus:border-[#234987] rounded-xl px-2.5 py-1.5 text-xs font-semibold text-[#0C2D63] outline-none">
+              <div id="athlete-switcher-wrapper" class="w-28 sm:w-40 min-w-0">
+                <label class="block text-[9px] font-mono uppercase text-[#0C2D63]/55 mb-0.5 leading-none">Perfil</label>
+                <select id="athlete-profile-select" onchange="onAthleteProfileSwitch()" class="w-full min-w-0 bg-[#F4F2EE] border border-[#C0B9AD] focus:border-[#234987] rounded-xl px-2 py-1 text-xs font-semibold text-[#0C2D63] outline-none">
                 </select>
               </div>
             </div>
@@ -720,17 +720,17 @@
           </div>
 
           <!-- Collapsible Athlete Info (Collapsed by default to keep screen clean) -->
-          <div class="pt-2.5 border-t border-[#C0B9AD]/80">
+          <div class="pt-2 border-t border-[#C0B9AD]/80">
             <button type="button" onclick="toggleCollapsibleSection('athlete-profile-info')" class="w-full flex items-center justify-between gap-2 text-[11px] font-mono text-[#0C2D63]/75 hover:text-[#234987] transition-colors select-none">
-              <span class="flex items-center gap-1.5">
-                <i data-lucide="info" class="w-3.5 h-3.5 text-[#234987]"></i>
-                <span>Ver perfil, objetivos y equipamiento</span>
+              <span class="flex items-center gap-1.5 min-w-0 truncate">
+                <i data-lucide="info" class="w-3.5 h-3.5 text-[#234987] shrink-0"></i>
+                <span class="truncate">Ver perfil, objetivos y equipamiento</span>
               </span>
-              <span class="p-1 rounded-md bg-[#F4F2EE] text-[#0C2D63]/65">
+              <span class="p-1 rounded-md bg-[#F4F2EE] text-[#0C2D63]/65 shrink-0">
                 <i id="sec-chev-athlete-profile-info" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform"></i>
               </span>
             </button>
-            <div id="sec-body-athlete-profile-info" class="hidden mt-2.5 pt-2.5 border-t border-[#C0B9AD]/60">
+            <div id="sec-body-athlete-profile-info" class="hidden mt-2 pt-2 border-t border-[#C0B9AD]/60">
               <div id="athlete-goal-bar" class="space-y-1.5 text-xs">
                 <!-- Objective, secondary goals & equipment summary -->
               </div>
@@ -765,47 +765,47 @@
         </div>
 
         <!-- TWO STREAK CARDS SIDE BY SIDE: PERSONAL STREAK + SHARED STREAKS & RANKING (MOVED TO END) -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-stretch">
           <!-- CARD 1: PERSONAL ANIMATED STREAK TRACKER & WEEKLY GOAL WIDGET -->
-          <div class="sec-streak border rounded-2xl p-4 sm:p-5 neon-glow flex flex-col justify-between gap-3">
-            <div class="flex items-center justify-between gap-3">
+          <div class="sec-streak border rounded-2xl p-3 sm:p-4 neon-glow flex flex-col justify-between gap-2 overflow-hidden">
+            <div class="flex items-center justify-between gap-2 min-w-0">
               <!-- Hero Flame (Frozen when workout pending today / Alive when completed) + Big Streak Days -->
-              <div class="flex items-center gap-3 min-w-0">
-                <div id="streak-flame-badge" class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#D29E1F]/25 via-[#B83B2E]/15 to-[#FFFFFF] border border-[#D29E1F]/70 flex items-center justify-center shrink-0 transition-all duration-500">
+              <div class="flex items-center gap-2 min-w-0 flex-1">
+                <div id="streak-flame-badge" class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#D29E1F]/25 via-[#B83B2E]/15 to-[#FFFFFF] border border-[#D29E1F]/70 flex items-center justify-center shrink-0 transition-all duration-500">
                   <span id="streak-flame-anim-wrap" class="flame-alive text-[#9E720B]">
-                    <i data-lucide="flame" class="w-7 h-7 sm:w-8 sm:h-8 fill-[#D29E1F]/30"></i>
+                    <i data-lucide="flame" class="w-5 h-5 fill-[#D29E1F]/30"></i>
                   </span>
                 </div>
-                <div class="min-w-0">
-                  <div class="flex items-baseline gap-2">
-                    <span id="streak-days-count" class="text-4xl sm:text-5xl font-black text-[#9E720B] font-mono leading-none streak-number-glow transition-colors duration-500">0</span>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-baseline gap-1.5 min-w-0">
+                    <span id="streak-days-count" class="text-2xl sm:text-3xl font-black text-[#9E720B] font-mono leading-none streak-number-glow transition-colors duration-500 shrink-0">0</span>
                     <div class="leading-tight min-w-0">
-                      <span class="block text-xs font-extrabold uppercase tracking-wider text-[#0C2D63]">Días de Racha</span>
-                      <span class="block text-[11px] font-mono text-[#234987] font-semibold"><span id="streak-trained-days-count">0</span> días entrenados</span>
+                      <span class="block text-[11px] font-extrabold uppercase tracking-wider text-[#0C2D63] truncate">Días de Racha</span>
+                      <span class="block text-[10px] font-mono text-[#234987] font-semibold truncate"><span id="streak-trained-days-count">0</span> días entrenados</span>
                     </div>
                   </div>
-                  <span id="streak-flame-status-pill" class="inline-flex items-center gap-1 mt-1 text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#FFFFFF] border border-[#C0B9AD] text-[#0C2D63]/75"></span>
+                  <span id="streak-flame-status-pill" class="inline-flex items-center gap-1 mt-0.5 max-w-full truncate text-[9px] font-mono px-1.5 py-0.5 rounded-md bg-[#FFFFFF] border border-[#C0B9AD] text-[#0C2D63]/75"></span>
                 </div>
               </div>
 
               <!-- Compact Secondary Counters -->
-              <div class="flex items-center gap-2 shrink-0">
-                <div class="px-2.5 py-1.5 rounded-xl bg-[#FFFFFF]/80 border border-[#C0B9AD] text-center min-w-[60px]">
-                  <span class="text-[9px] font-mono uppercase text-[#0C2D63]/60 block">Mejor</span>
-                  <span id="best-streak-count" class="text-sm font-extrabold font-mono text-[#0C2D63]">0</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <div class="px-2 py-1 rounded-lg bg-[#FFFFFF]/80 border border-[#C0B9AD] text-center min-w-[46px]">
+                  <span class="text-[8px] font-mono uppercase text-[#0C2D63]/60 block leading-none mb-0.5">Mejor</span>
+                  <span id="best-streak-count" class="text-xs font-extrabold font-mono text-[#0C2D63]">0</span>
                 </div>
-                <div class="px-2.5 py-1.5 rounded-xl bg-[#FFFFFF]/80 border border-[#234987]/45 text-center min-w-[64px]">
-                  <span class="text-[9px] font-mono uppercase text-[#0C2D63]/60 block">Hechas</span>
-                  <span id="total-sessions-completed" class="text-sm font-extrabold font-mono text-[#234987]">0</span>
+                <div class="px-2 py-1 rounded-lg bg-[#FFFFFF]/80 border border-[#234987]/45 text-center min-w-[46px]">
+                  <span class="text-[8px] font-mono uppercase text-[#0C2D63]/60 block leading-none mb-0.5">Hechas</span>
+                  <span id="total-sessions-completed" class="text-xs font-extrabold font-mono text-[#234987]">0</span>
                 </div>
               </div>
             </div>
 
             <!-- Compact Weekly Goal Progress Bar -->
-            <div class="bg-[#FFFFFF]/75 border border-[#C0B9AD] rounded-xl px-3 py-2 space-y-1">
-              <div class="flex items-center justify-between text-[10px] font-mono">
-                <span class="text-[#0C2D63]/75 uppercase">Meta Semanal</span>
-                <span id="athlete-weekly-goal-text" class="font-bold text-[#234987]">0 / 4 sesiones</span>
+            <div class="bg-[#FFFFFF]/75 border border-[#C0B9AD] rounded-lg px-2.5 py-1.5 space-y-1">
+              <div class="flex items-center justify-between gap-2 text-[9px] font-mono min-w-0">
+                <span class="text-[#0C2D63]/75 uppercase truncate">Meta Semanal</span>
+                <span id="athlete-weekly-goal-text" class="font-bold text-[#234987] shrink-0">0 / 4 sesiones</span>
               </div>
               <div class="w-full h-1.5 bg-[#FFFFFF] rounded-full overflow-hidden">
                 <div id="athlete-weekly-goal-bar" class="h-full bg-[#234987] transition-all duration-500" style="width: 0%"></div>
@@ -813,18 +813,18 @@
             </div>
 
             <!-- Compact Visual Streak Strip + History Link -->
-            <div class="pt-2 border-t border-[#C0B9AD]/80">
-              <div class="flex items-center justify-between text-[11px] font-mono text-[#0C2D63]/65 cursor-pointer select-none" onclick="toggleCollapsibleSection('streak-dots')">
-                <span class="flex items-center gap-1.5">
-                  <i id="sec-chev-streak-dots" data-lucide="chevron-down" class="w-3.5 h-3.5 text-[#9E720B] transition-transform"></i>
-                  <span>Últimos 7 días</span>
+            <div class="pt-1.5 border-t border-[#C0B9AD]/80">
+              <div class="flex items-center justify-between gap-2 text-[10px] font-mono text-[#0C2D63]/65 cursor-pointer select-none min-w-0" onclick="toggleCollapsibleSection('streak-dots')">
+                <span class="flex items-center gap-1 min-w-0 truncate">
+                  <i id="sec-chev-streak-dots" data-lucide="chevron-down" class="w-3.5 h-3.5 text-[#9E720B] shrink-0 transition-transform"></i>
+                  <span class="truncate">Últimos 7 días</span>
                 </span>
-                <button type="button" onclick="event.stopPropagation(); openHistoryModal()" class="text-[#234987] hover:underline flex items-center gap-1">
-                  <i data-lucide="history" class="w-3 h-3"></i> Historial Completo
+                <button type="button" onclick="event.stopPropagation(); openHistoryModal()" class="text-[#234987] hover:underline flex items-center gap-1 shrink-0">
+                  <i data-lucide="history" class="w-3 h-3 shrink-0"></i> Historial Completo
                 </button>
               </div>
               <div id="sec-body-streak-dots" class="hidden mt-2">
-                <div id="streak-calendar-dots" class="grid grid-cols-7 gap-1.5">
+                <div id="streak-calendar-dots" class="grid grid-cols-7 gap-1">
                   <!-- Populated dynamically -->
                 </div>
               </div>
@@ -832,47 +832,47 @@
           </div>
 
           <!-- CARD 2: SHARED STREAKS & WEIGHTED RANKING (TWIN CARD NEXT TO PERSONAL STREAK) -->
-          <div class="sec-streak border rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3">
+          <div class="sec-streak border rounded-2xl p-3 sm:p-4 flex flex-col justify-between gap-2 overflow-hidden">
             <!-- Top Summary Header matching Personal Streak aesthetics -->
-            <div class="flex items-center justify-between gap-3">
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#D29E1F]/20 via-[#234987]/12 to-[#FFFFFF] border border-[#D29E1F]/60 flex items-center justify-center shrink-0 text-[#9E720B]">
-                  <i data-lucide="users" class="w-6 h-6 sm:w-7 sm:h-7"></i>
+            <div class="flex items-center justify-between gap-2 min-w-0">
+              <div class="flex items-center gap-2 min-w-0 flex-1">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#D29E1F]/20 via-[#234987]/12 to-[#FFFFFF] border border-[#D29E1F]/60 flex items-center justify-center shrink-0 text-[#9E720B]">
+                  <i data-lucide="users" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                 </div>
-                <div class="min-w-0">
-                  <div class="flex items-baseline gap-2">
-                    <span id="athlete-shared-rank-num" class="text-3xl sm:text-4xl font-black text-[#9E720B] font-mono leading-none">#1</span>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-baseline gap-1.5 min-w-0">
+                    <span id="athlete-shared-rank-num" class="text-2xl sm:text-3xl font-black text-[#9E720B] font-mono leading-none shrink-0">#1</span>
                     <div class="leading-tight min-w-0">
-                      <span class="block text-xs font-extrabold uppercase tracking-wider text-[#0C2D63]">Racha Compartida</span>
-                      <span id="athlete-shared-friends-sub" class="block text-[11px] font-mono text-[#234987] font-semibold truncate">Invita amigos con tu código</span>
+                      <span class="block text-[11px] font-extrabold uppercase tracking-wider text-[#0C2D63] truncate">Racha Compartida</span>
+                      <span id="athlete-shared-friends-sub" class="block text-[10px] font-mono text-[#234987] font-semibold truncate">Invita amigos con tu código</span>
                     </div>
                   </div>
-                  <span id="athlete-shared-badge" class="inline-flex items-center gap-1 mt-1 text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#D29E1F]/15 border border-[#D29E1F]/50 text-[#9E720B]">Código y Ranking</span>
+                  <span id="athlete-shared-badge" class="inline-flex items-center gap-1 mt-0.5 max-w-full truncate text-[9px] font-mono px-1.5 py-0.5 rounded-md bg-[#D29E1F]/15 border border-[#D29E1F]/50 text-[#9E720B]">Código y Ranking</span>
                 </div>
               </div>
 
-              <button type="button" onclick="copyAthleteStreakCode()" class="px-2.5 py-2 rounded-xl bg-[#FFFFFF]/85 hover:bg-[#D29E1F] text-[#9E720B] hover:text-[#0C2D63] border border-[#D29E1F]/55 text-[11px] font-mono font-bold flex items-center gap-1.5 shrink-0 transition-colors" title="Copiar tu código de racha">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <button type="button" onclick="copyAthleteStreakCode()" class="px-2 py-1.5 rounded-lg bg-[#FFFFFF]/85 hover:bg-[#D29E1F] text-[#9E720B] hover:text-[#0C2D63] border border-[#D29E1F]/55 text-[10px] font-mono font-bold flex items-center gap-1 shrink-0 transition-colors" title="Copiar tu código de racha">
+                <i data-lucide="copy" class="w-3.5 h-3.5 shrink-0"></i>
                 <span id="athlete-shared-code-quick" class="hidden sm:inline">Copiar</span>
               </button>
             </div>
 
             <!-- Compact Live Mini-Leaderboard Preview -->
-            <div id="athlete-shared-mini-preview" class="bg-[#FFFFFF]/75 border border-[#C0B9AD] rounded-xl px-3 py-2 text-[11px] text-[#0C2D63]/75">
+            <div id="athlete-shared-mini-preview" class="bg-[#FFFFFF]/75 border border-[#C0B9AD] rounded-lg px-2.5 py-1.5 text-[10px] text-[#0C2D63]/75 overflow-hidden">
               <!-- Populated dynamically -->
             </div>
 
             <!-- Expandable Full Controls (Alias, Add Friend, Weekly/Historical Ranking) -->
-            <div class="pt-2 border-t border-[#C0B9AD]/80">
-              <div class="flex items-center justify-between text-[11px] font-mono text-[#0C2D63]/75 hover:text-[#9E720B] cursor-pointer select-none transition-colors" onclick="toggleCollapsibleSection('athlete-shared-ranking')">
-                <span class="flex items-center gap-1.5">
-                  <i id="sec-chev-athlete-shared-ranking" data-lucide="chevron-down" class="w-3.5 h-3.5 text-[#9E720B] transition-transform"></i>
-                  <span>Ver ranking completo, alias y agregar amigos</span>
+            <div class="pt-1.5 border-t border-[#C0B9AD]/80">
+              <div class="flex items-center justify-between gap-2 text-[10px] font-mono text-[#0C2D63]/75 hover:text-[#9E720B] cursor-pointer select-none transition-colors min-w-0" onclick="toggleCollapsibleSection('athlete-shared-ranking')">
+                <span class="flex items-center gap-1 min-w-0">
+                  <i id="sec-chev-athlete-shared-ranking" data-lucide="chevron-down" class="w-3.5 h-3.5 text-[#9E720B] shrink-0 transition-transform"></i>
+                  <span class="truncate">Ver ranking, alias y agregar amigos</span>
                 </span>
-                <span class="text-[10px] text-[#234987] font-semibold">Semanal / Hist.</span>
+                <span class="text-[9px] text-[#234987] font-semibold shrink-0">Semanal / Hist.</span>
               </div>
-              <div id="sec-body-athlete-shared-ranking" class="hidden mt-3 pt-3 border-t border-[#C0B9AD]/70 space-y-3">
-                <div id="athlete-shared-ranking-content" class="space-y-3">
+              <div id="sec-body-athlete-shared-ranking" class="hidden mt-2.5 pt-2.5 border-t border-[#C0B9AD]/70 space-y-2.5">
+                <div id="athlete-shared-ranking-content" class="space-y-2.5">
                   <!-- Populated dynamically -->
                 </div>
               </div>
@@ -892,12 +892,12 @@
     <div class="h-1 w-full bg-[#FFFFFF]">
       <div id="rest-timer-progress" class="h-full bg-[#234987] transition-all duration-200" style="width: 100%"></div>
     </div>
-    <div class="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-[#234987]/15 border border-[#234987]/55 flex items-center justify-center text-[#234987] shrink-0">
+    <div class="px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0 flex-1">
+        <div class="w-8 h-8 rounded-xl bg-[#234987]/15 border border-[#234987]/55 flex items-center justify-center text-[#234987] shrink-0">
           <i data-lucide="timer" class="w-4 h-4"></i>
         </div>
-        <div class="min-w-0">
+        <div class="min-w-0 flex-1">
           <div class="flex items-center gap-1.5 min-w-0">
             <span id="rest-timer-phase-badge" class="hidden px-2 py-0.5 rounded-full text-[9px] font-mono font-extrabold uppercase tracking-wider shrink-0 bg-[#234987] text-[#FFFFFF]">TRABAJO</span>
             <p id="rest-timer-label" class="text-[10px] font-mono uppercase text-[#0C2D63]/65 truncate">Descanso</p>
@@ -909,7 +909,7 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5">
+      <div class="flex flex-wrap items-center gap-1">
         <button id="rest-timer-minus-btn" type="button" onclick="adjustRestTimer(-15)" class="px-2 py-1.5 rounded-lg bg-[#F4F2EE] hover:bg-[#E8E4DD] border border-[#C0B9AD] text-[11px] font-mono text-[#0C2D63]">-15s</button>
         <button id="rest-timer-plus-btn" type="button" onclick="adjustRestTimer(15)" class="px-2 py-1.5 rounded-lg bg-[#F4F2EE] hover:bg-[#E8E4DD] border border-[#C0B9AD] text-[11px] font-mono text-[#0C2D63]">+15s</button>
         <button id="rest-timer-round-btn" type="button" onclick="incrementTimerRound()" class="hidden px-2.5 py-1.5 rounded-lg bg-[#D29E1F] hover:bg-[#B58516] text-[#0C2D63] font-bold text-[11px] font-mono transition-colors">+1 Ronda</button>
@@ -1360,11 +1360,11 @@
 
         <div class="bg-[#FFFFFF] border border-[#C0B9AD] rounded-xl p-3 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-mono text-[#234987]">Código Google Apps Script v3.1 (Extensiones &gt; Apps Script &gt; Implementar nueva versión):</span>
+            <span class="text-[11px] font-mono text-[#234987]">Código Google Apps Script v3.2 (Extensiones &gt; Apps Script &gt; Implementar nueva versión):</span>
             <button type="button" onclick="copyAppsScriptCode()" class="px-2.5 py-1 rounded bg-[#F4F2EE] hover:bg-[#E8E4DD] text-[11px] font-mono text-[#0C2D63] border border-[#C0B9AD] shrink-0">Copiar Código</button>
           </div>
           <pre id="apps-script-snippet" class="text-[10px] font-mono text-[#FAF6EE]/95 overflow-x-auto max-h-72 p-3 bg-[#1E372A] rounded-xl border border-[#244232]">// ============================================================================
-// TRENA - Google Apps Script Web App v3.1 (Block Modes + 1RM + Readiness + Review Queue + Multi-Entrenador)
+// TRENA - Google Apps Script Web App v3.2 (Texto plano anti-fechas + TBD + Block Modes + 1RM + Readiness + Multi-Entrenador)
 // Desplegar como: Aplicación web | Ejecutar como: Yo | Acceso: Cualquier persona
 // ============================================================================
 var COACH_API_KEY = "CAMBIA_ESTA_CLAVE";
@@ -1381,7 +1381,7 @@ function doGet(e) {
       var pingAuth = authenticateCoach(ss, params);
       return jsonResponse({
         ok: true,
-        version: "3.1",
+        version: "3.2",
         spreadsheetName: ss.getName(),
         coachAuthorized: pingAuth.ok,
         coach: pingAuth.ok ? sanitizeCoachForClient(pingAuth.coach) : null
@@ -2094,13 +2094,16 @@ function readPlansForAthlete(ss, deportista, altId) {
     var planSheet = sheetsToRead[cIdx];
     if (!planSheet || planSheet.getLastRow() &lt; 2) continue;
 
-    var data = planSheet.getDataRange().getValues();
+    var range = planSheet.getDataRange();
+    var data = range.getValues();
+    var displayData = range.getDisplayValues();
     var headers = data[0].map(function(h) { return normalizeHeader(h); });
     var cols = mapStructuredColIndices(headers);
     var isDedicatedAthleteSheet = (normalizeSlug(planSheet.getName()) !== "planificaciones");
 
     for (var i = 1; i &lt; data.length; i++) {
       var row = data[i];
+      var dRow = displayData[i] || [];
       var tipoVal = cols.tipo &gt;= 0 ? String(row[cols.tipo] || "").trim().toUpperCase() : "PLANIFICACION";
       var depVal = cols.dep &gt;= 0 ? String(row[cols.dep] || "").trim() : "";
       var depSlug = normalizeSlug(depVal);
@@ -2140,7 +2143,7 @@ function readPlansForAthlete(ss, deportista, altId) {
 
       var nombreEj = cols.ejercicio &gt;= 0 ? String(row[cols.ejercicio] || "").trim() : "";
       if (nombreEj) {
-        var bloqueVal = cols.bloque &gt;= 0 ? String(row[cols.bloque] || "A").trim() : "A";
+        var bloqueVal = cols.bloque &gt;= 0 ? readPlainTextCell(row[cols.bloque], dRow[cols.bloque], ss, "A") : "A";
         var blockMetaRaw = cols.bloqueMeta &gt;= 0 ? String(row[cols.bloqueMeta] || "").trim() : "";
         if (blockMetaRaw) {
           try {
@@ -2167,9 +2170,15 @@ function readPlansForAthlete(ss, deportista, altId) {
         var realizadoRaw = cols.realizado &gt;= 0 ? String(row[cols.realizado] || "").trim().toLowerCase() : "";
         var isDone = (realizadoRaw === "realizado" || realizadoRaw === "true" || realizadoRaw === "si" || realizadoRaw === "sí" || realizadoRaw === "1" || realizadoRaw === "✓");
 
-        var rpePresVal = (cols.rpePrescrito &gt;= 0 &amp;&amp; row[cols.rpePrescrito] !== "")
-          ? Number(row[cols.rpePrescrito])
-          : (cols.rpe &gt;= 0 &amp;&amp; row[cols.rpe] !== "" ? Number(row[cols.rpe]) : 8);
+        var rpePresVal = (cols.rpePrescrito &gt;= 0 &amp;&amp; row[cols.rpePrescrito] !== "" &amp;&amp; row[cols.rpePrescrito] !== null &amp;&amp; row[cols.rpePrescrito] !== undefined)
+          ? readPlainTextCell(row[cols.rpePrescrito], dRow[cols.rpePrescrito], ss, "")
+          : ((cols.rpe &gt;= 0 &amp;&amp; row[cols.rpe] !== "" &amp;&amp; row[cols.rpe] !== null &amp;&amp; row[cols.rpe] !== undefined)
+            ? readPlainTextCell(row[cols.rpe], dRow[cols.rpe], ss, "")
+            : 8);
+        var planLoadVal = cols.carga &gt;= 0 ? normalizeSheetLoadText(row[cols.carga], dRow[cols.carga], ss) : "TBD";
+        var loggedRpeNum = (cols.rpe &gt;= 0 &amp;&amp; row[cols.rpe] !== "" &amp;&amp; row[cols.rpe] !== null &amp;&amp; row[cols.rpe] !== undefined)
+          ? extractSheetNumericRpe(row[cols.rpe], dRow[cols.rpe], ss, 8)
+          : extractSheetNumericRpe(rpePresVal, "", ss, 8);
 
         upsertExerciseItem(sesionesByDate[fechaSesion].ejercicios, {
           uid: "row-" + cIdx + "-" + i,
@@ -2180,18 +2189,18 @@ function readPlansForAthlete(ss, deportista, altId) {
           grupo: cols.tipoEj &gt;= 0 ? String(row[cols.tipoEj] || "General").trim() : "General",
           equipamiento: cols.equip &gt;= 0 ? String(row[cols.equip] || "Libre").trim() : "Libre",
           materialReal: cols.equip &gt;= 0 ? String(row[cols.equip] || "Libre").trim() : "Libre",
-          series: cols.serie &gt;= 0 ? String(row[cols.serie] || "3").trim() : "3",
-          reps: cols.rep &gt;= 0 ? String(row[cols.rep] || "10").trim() : "10",
-          repsReal: cols.repsReal &gt;= 0 ? String(row[cols.repsReal] || "").trim() : "",
-          descanso: cols.descanso &gt;= 0 ? String(row[cols.descanso] || "75s").trim() : "75s",
-          carga: cols.carga &gt;= 0 ? String(row[cols.carga] || "A definir").trim() : "A definir",
-          cargaReal: cols.carga &gt;= 0 ? String(row[cols.carga] || "A definir").trim() : "A definir",
+          series: cols.serie &gt;= 0 ? readPlainTextCell(row[cols.serie], dRow[cols.serie], ss, "3") : "3",
+          reps: cols.rep &gt;= 0 ? readPlainTextCell(row[cols.rep], dRow[cols.rep], ss, "10") : "10",
+          repsReal: cols.repsReal &gt;= 0 ? readPlainTextCell(row[cols.repsReal], dRow[cols.repsReal], ss, "") : "",
+          descanso: cols.descanso &gt;= 0 ? readPlainTextCell(row[cols.descanso], dRow[cols.descanso], ss, "75s") : "75s",
+          carga: planLoadVal,
+          cargaReal: planLoadVal,
           realizado: isDone,
           estadoRealizado: isDone ? "realizado" : "no realizado",
           rpePrescrito: rpePresVal,
-          rpe: cols.rpe &gt;= 0 &amp;&amp; row[cols.rpe] !== "" ? Number(row[cols.rpe]) : rpePresVal,
+          rpe: loggedRpeNum,
           youtube: cols.youtube &gt;= 0 ? String(row[cols.youtube] || "").trim() : "",
-          tempo: cols.tempo &gt;= 0 ? String(row[cols.tempo] || "").trim() : "",
+          tempo: cols.tempo &gt;= 0 ? readPlainTextCell(row[cols.tempo], dRow[cols.tempo], ss, "") : "",
           notas: cols.notasTec &gt;= 0 ? String(row[cols.notasTec] || "").trim() : "",
           notaAtleta: cols.notaAtleta &gt;= 0 ? String(row[cols.notaAtleta] || "").trim() : ""
         });
@@ -2244,7 +2253,9 @@ function readHistoryForAthlete(ss, deportista, altId) {
   for (var cIdx = 0; cIdx &lt; sheetsToRead.length; cIdx++) {
     var shHist = sheetsToRead[cIdx];
     if (!shHist || shHist.getLastRow() &lt; 2) continue;
-    var data = shHist.getDataRange().getValues();
+    var range = shHist.getDataRange();
+    var data = range.getValues();
+    var displayData = range.getDisplayValues();
     var headers = data[0].map(function(h) { return normalizeHeader(h); });
     var cols = mapStructuredColIndices(headers);
     var slName = normalizeSlug(shHist.getName());
@@ -2252,6 +2263,7 @@ function readHistoryForAthlete(ss, deportista, altId) {
 
     for (var i = 1; i &lt; data.length; i++) {
       var row = data[i];
+      var dRow = displayData[i] || [];
       var depVal = cols.dep &gt;= 0 ? String(row[cols.dep] || "").trim() : "";
       var depSlug = normalizeSlug(depVal);
       var matchesAthlete = isDedicated ||
@@ -2304,25 +2316,28 @@ function readHistoryForAthlete(ss, deportista, altId) {
 
       var realizadoRaw = cols.realizado &gt;= 0 ? String(row[cols.realizado] || "").trim().toLowerCase() : "";
       var isDone = (realizadoRaw === "realizado" || realizadoRaw === "true" || realizadoRaw === "si" || realizadoRaw === "sí" || realizadoRaw === "1" || realizadoRaw === "✓");
-      var exRpePres = (cols.rpePrescrito &gt;= 0 &amp;&amp; row[cols.rpePrescrito] !== "") ? Number(row[cols.rpePrescrito]) : "";
+      var exRpePres = (cols.rpePrescrito &gt;= 0 &amp;&amp; row[cols.rpePrescrito] !== "" &amp;&amp; row[cols.rpePrescrito] !== null &amp;&amp; row[cols.rpePrescrito] !== undefined)
+        ? readPlainTextCell(row[cols.rpePrescrito], dRow[cols.rpePrescrito], ss, "")
+        : "";
+      var histLoadVal = cols.carga &gt;= 0 ? normalizeSheetLoadText(row[cols.carga], dRow[cols.carga], ss) : "TBD";
       histByDate[fechaSesion].ejercicios.push({
-        bloque: cols.bloque &gt;= 0 ? String(row[cols.bloque] || "A").trim() : "A",
+        bloque: cols.bloque &gt;= 0 ? readPlainTextCell(row[cols.bloque], dRow[cols.bloque], ss, "A") : "A",
         nombre: nombreEj,
         zona: cols.zona &gt;= 0 ? String(row[cols.zona] || "Full Body").trim() : "Full Body",
         grupo: cols.tipoEj &gt;= 0 ? String(row[cols.tipoEj] || "General").trim() : "General",
-        series: cols.serie &gt;= 0 ? String(row[cols.serie] || "3").trim() : "3",
-        reps: cols.rep &gt;= 0 ? String(row[cols.rep] || "10").trim() : "10",
-        repsReal: cols.repsReal &gt;= 0 ? String(row[cols.repsReal] || "").trim() : "",
-        descanso: cols.descanso &gt;= 0 ? String(row[cols.descanso] || "75s").trim() : "75s",
+        series: cols.serie &gt;= 0 ? readPlainTextCell(row[cols.serie], dRow[cols.serie], ss, "3") : "3",
+        reps: cols.rep &gt;= 0 ? readPlainTextCell(row[cols.rep], dRow[cols.rep], ss, "10") : "10",
+        repsReal: cols.repsReal &gt;= 0 ? readPlainTextCell(row[cols.repsReal], dRow[cols.repsReal], ss, "") : "",
+        descanso: cols.descanso &gt;= 0 ? readPlainTextCell(row[cols.descanso], dRow[cols.descanso], ss, "75s") : "75s",
         cargaPrescrita: "",
-        cargaReal: cols.carga &gt;= 0 ? String(row[cols.carga] || "A definir").trim() : "A definir",
+        cargaReal: histLoadVal,
         materialReal: cols.equip &gt;= 0 ? String(row[cols.equip] || "Libre").trim() : "Libre",
         realizado: isDone,
         estado: isDone ? "realizado" : "no realizado",
         rpePrescrito: exRpePres,
-        rpe: cols.rpe &gt;= 0 &amp;&amp; row[cols.rpe] !== "" ? Number(row[cols.rpe]) : 7,
+        rpe: (cols.rpe &gt;= 0 &amp;&amp; row[cols.rpe] !== "" &amp;&amp; row[cols.rpe] !== null &amp;&amp; row[cols.rpe] !== undefined) ? extractSheetNumericRpe(row[cols.rpe], dRow[cols.rpe], ss, 7) : 7,
         youtube: cols.youtube &gt;= 0 ? String(row[cols.youtube] || "").trim() : "",
-        tempo: cols.tempo &gt;= 0 ? String(row[cols.tempo] || "").trim() : "",
+        tempo: cols.tempo &gt;= 0 ? readPlainTextCell(row[cols.tempo], dRow[cols.tempo], ss, "") : "",
         notaAtleta: cols.notaAtleta &gt;= 0 ? String(row[cols.notaAtleta] || "").trim() : ""
       });
     }
@@ -3161,17 +3176,20 @@ function buildStructuredRows(data, isPlan, ss) {
     var ex = exercises[i];
     var isDone = Boolean(ex.realizado);
     var estadoTexto = isDone ? "realizado" : "no realizado";
-    var cargaFinal = isPlan
-      ? String(ex.carga || ex.cargaReal || "A definir").trim()
-      : String(ex.cargaReal || ex.carga || "A definir").trim();
+    var cargaFinal = normalizeSheetLoadText(
+      isPlan ? (ex.carga || ex.cargaReal) : (ex.cargaReal || ex.carga),
+      "",
+      null
+    );
     var equipFinal = isPlan
       ? String(ex.equipamiento || ex.materialReal || "Libre").trim()
       : String(ex.materialReal || ex.equipamiento || "Libre").trim();
-    var blkCode = String(ex.bloque || "A").trim();
+    var blkCode = readPlainTextCell(ex.bloque, "", null, "A");
     var blkMetaJson = blockMetaByCode[blkCode.toLowerCase()] || "";
-    var rpePresVal = (ex.rpePrescrito !== undefined &amp;&amp; ex.rpePrescrito !== "")
-      ? Number(ex.rpePrescrito)
-      : (isPlan &amp;&amp; ex.rpe !== undefined &amp;&amp; ex.rpe !== "" ? Number(ex.rpe) : "");
+    var rpePresRaw = (ex.rpePrescrito !== undefined &amp;&amp; ex.rpePrescrito !== null &amp;&amp; String(ex.rpePrescrito).trim() !== "")
+      ? ex.rpePrescrito
+      : (isPlan &amp;&amp; ex.rpe !== undefined &amp;&amp; ex.rpe !== null &amp;&amp; String(ex.rpe).trim() !== "" ? ex.rpe : "");
+    var rpePresVal = readPlainTextCell(rpePresRaw, "", null, "");
 
     rows.push([
       timestamp,
@@ -3185,20 +3203,20 @@ function buildStructuredRows(data, isPlan, ss) {
       String(ex.zona || "Full Body").trim(),
       String(ex.grupo || "General").trim(),
       equipFinal,
-      String(ex.series || "3").trim(),
-      String(ex.reps || "10").trim(),
-      String(ex.descanso || "75s").trim(),
+      readPlainTextCell(ex.series, "", null, "3"),
+      readPlainTextCell(ex.reps, "", null, "10"),
+      readPlainTextCell(ex.descanso, "", null, "75s"),
       cargaFinal,
       estadoTexto,
-      ex.rpe !== undefined &amp;&amp; ex.rpe !== "" ? Number(ex.rpe) : "",
+      (ex.rpe !== undefined &amp;&amp; ex.rpe !== null &amp;&amp; String(ex.rpe).trim() !== "") ? readPlainTextCell(ex.rpe, "", null, "") : "",
       String(ex.youtube || "").trim(),
-      String(ex.tempo || "").trim(),
+      readPlainTextCell(ex.tempo, "", null, ""),
       String(ex.notas || "").trim(),
       notasSesion,
       blkMetaJson,
       feedbackAtleta,
       tipoSesion,
-      String(ex.repsReal || "").trim(),
+      readPlainTextCell(ex.repsReal, "", null, ""),
       String(ex.notaAtleta || "").trim(),
       isPlan ? "" : readinessStr,
       isPlan ? "" : duracionVal,
@@ -3212,8 +3230,11 @@ function replaceExistingRowsForSession(sheet, deportistaName, fechaSesion, isPla
   if (!sheet || sheet.getLastRow() &lt; 2) return;
   var targetSlug = normalizeSlug(deportistaName);
   var targetFecha = formatDateValue(fechaSesion, ss);
-  var data = sheet.getDataRange().getValues();
+  var range = sheet.getDataRange();
+  var data = range.getValues();
+  var displayData = range.getDisplayValues();
   var headers = data[0].map(normalizeHeader);
+  var cols = mapStructuredColIndices(headers);
   var idxTipo = findColIndex(headers, ["tipo", "tiporegistro"], 1);
   var idxDep = findColIndex(headers, ["deportista", "atleta", "athlete"], 2);
   var idxFecha = findColIndex(headers, ["fecha_sesion", "fecha"], 3);
@@ -3236,6 +3257,7 @@ function replaceExistingRowsForSession(sheet, deportistaName, fechaSesion, isPla
     if (matchesDateAndAthlete &amp;&amp; matchesType) {
       removedCount++;
     } else {
+      sanitizeStructuredRowDates(row, displayData[i], cols, ss);
       keptRows.push(row);
     }
   }
@@ -3245,9 +3267,7 @@ function replaceExistingRowsForSession(sheet, deportistaName, fechaSesion, isPla
     var numCols = sheet.getLastColumn();
     sheet.getRange(2, 1, lastRow - 1, numCols).clearContent();
     if (keptRows.length &gt; 0) {
-      if (idxFecha &gt;= 0) {
-        sheet.getRange(2, idxFecha + 1, keptRows.length, 1).setNumberFormat("@");
-      }
+      formatStructuredTextColumns(sheet, 2, keptRows.length, cols, keptRows[0].length);
       sheet.getRange(2, 1, keptRows.length, keptRows[0].length).setValues(keptRows);
     }
   }
@@ -3261,8 +3281,8 @@ function syncExecutionStatusToPlanSheets(ss, deportistaName, fechaSesion, exerci
     if (!ex || ex.type === "block" || !ex.nombre) continue;
     var infoObj = {
       estado: Boolean(ex.realizado) ? "realizado" : "no realizado",
-      rpe: ex.rpe !== undefined &amp;&amp; ex.rpe !== "" ? Number(ex.rpe) : "",
-      repsReal: String(ex.repsReal || "").trim(),
+      rpe: (ex.rpe !== undefined &amp;&amp; ex.rpe !== null &amp;&amp; String(ex.rpe).trim() !== "") ? readPlainTextCell(ex.rpe, "", null, "") : "",
+      repsReal: readPlainTextCell(ex.repsReal, "", null, ""),
       notaAtleta: String(ex.notaAtleta || "").trim()
     };
     var nm = String(ex.nombre).toLowerCase().trim();
@@ -3285,6 +3305,7 @@ function syncExecutionStatusToPlanSheets(ss, deportistaName, fechaSesion, exerci
     ensureStructuredHeaders(sh);
     var range = sh.getDataRange();
     var vals = range.getValues();
+    var dispVals = range.getDisplayValues();
     var hdrs = vals[0].map(normalizeHeader);
     var cols = mapStructuredColIndices(hdrs);
 
@@ -3294,7 +3315,7 @@ function syncExecutionStatusToPlanSheets(ss, deportistaName, fechaSesion, exerci
       var depSlug = normalizeSlug(depVal);
       var rowFecha = formatDateValue(cols.fecha &gt;= 0 ? vals[r][cols.fecha] : "", ss);
       var ejName = cols.ejercicio &gt;= 0 ? String(vals[r][cols.ejercicio] || "").toLowerCase().trim() : "";
-      var rowBlk = cols.bloque &gt;= 0 ? String(vals[r][cols.bloque] || "A").toLowerCase().trim() : "a";
+      var rowBlk = cols.bloque &gt;= 0 ? readPlainTextCell(vals[r][cols.bloque], dispVals[r][cols.bloque], ss, "A").toLowerCase() : "a";
 
       var sameAthlete = (shSlug !== "planificaciones") || !depSlug || depSlug === targetSlug || depVal.toLowerCase() === deportistaName.toLowerCase();
       var info = statusByBlockName[rowBlk + "__" + ejName] || statusByName[ejName];
@@ -3306,7 +3327,13 @@ function syncExecutionStatusToPlanSheets(ss, deportistaName, fechaSesion, exerci
         if (cols.notaAtleta &gt;= 0 &amp;&amp; info.notaAtleta) { vals[r][cols.notaAtleta] = info.notaAtleta; changed = true; }
       }
     }
-    if (changed) range.setValues(vals);
+    if (changed) {
+      for (var sr = 1; sr &lt; vals.length; sr++) {
+        sanitizeStructuredRowDates(vals[sr], dispVals[sr], cols, ss);
+      }
+      formatStructuredTextColumns(sh, 2, vals.length - 1, cols, vals[0].length);
+      range.setValues(vals);
+    }
   }
 }
 
@@ -3355,7 +3382,7 @@ function formatHeaderRow(sheet, numCols) {
 function appendRowsToSheet(sheet, rows) {
   if (!rows || rows.length === 0) return;
   var startRow = sheet.getLastRow() + 1;
-  sheet.getRange(startRow, 4, rows.length, 1).setNumberFormat("@");
+  formatStructuredTextColumns(sheet, startRow, rows.length, null, rows[0].length);
   sheet.getRange(startRow, 1, rows.length, rows[0].length).setValues(rows);
 }
 
@@ -3399,6 +3426,180 @@ function formatTimestampValue(val, ss) {
     return val.toISOString();
   }
   return String(val);
+}
+
+function recoverSheetDateRangeText(val) {
+  if (val === null || val === undefined) return "";
+  var s = String(val).trim();
+  if (!s) return "";
+
+  var monthAbbrMap = {
+    jan: 1, ene: 1,
+    feb: 2,
+    mar: 3,
+    apr: 4, abr: 4,
+    may: 5,
+    jun: 6,
+    jul: 7,
+    aug: 8, ago: 8,
+    sep: 9, sept: 9,
+    oct: 10,
+    nov: 11,
+    dec: 12, dic: 12
+  };
+
+  var gmtMatch = s.match(/^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})\s+\d{4}\s+\d{2}:\d{2}:\d{2}\s+GMT[+-]\d{4}/i);
+  if (gmtMatch) {
+    var mo = monthAbbrMap[gmtMatch[1].toLowerCase()];
+    var dy = parseInt(gmtMatch[2], 10);
+    if (mo &amp;&amp; dy &gt;= 1 &amp;&amp; dy &lt;= 31) {
+      return Math.min(dy, mo) + "-" + Math.max(dy, mo);
+    }
+  }
+
+  var isoTsMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?$/i);
+  if (isoTsMatch) {
+    if (isoTsMatch[7] &amp;&amp; isoTsMatch[7].toUpperCase() === "Z") {
+      var dt = new Date(s);
+      if (!isNaN(dt.getTime())) {
+        if (parseInt(isoTsMatch[4], 10) &gt;= 12) {
+          dt = new Date(dt.getTime() + 12 * 3600 * 1000);
+        }
+        var dUtc = dt.getUTCDate();
+        var mUtc = dt.getUTCMonth() + 1;
+        return Math.min(dUtc, mUtc) + "-" + Math.max(dUtc, mUtc);
+      }
+    } else {
+      var mLoc = parseInt(isoTsMatch[2], 10);
+      var dLoc = parseInt(isoTsMatch[3], 10);
+      if (mLoc &gt;= 1 &amp;&amp; mLoc &lt;= 12 &amp;&amp; dLoc &gt;= 1 &amp;&amp; dLoc &lt;= 31) {
+        return Math.min(dLoc, mLoc) + "-" + Math.max(dLoc, mLoc);
+      }
+    }
+  }
+
+  var slashFull = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](?:19|20)\d{2}(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?$/);
+  if (slashFull) {
+    var a = parseInt(slashFull[1], 10);
+    var b = parseInt(slashFull[2], 10);
+    if (a &gt;= 1 &amp;&amp; b &gt;= 1) {
+      return Math.min(a, b) + "-" + Math.max(a, b);
+    }
+  }
+
+  var isoOnly = s.match(/^(?:19|20)\d{2}-(\d{2})-(\d{2})$/);
+  if (isoOnly) {
+    var mOnly = parseInt(isoOnly[1], 10);
+    var dOnly = parseInt(isoOnly[2], 10);
+    if (mOnly &gt;= 1 &amp;&amp; mOnly &lt;= 12 &amp;&amp; dOnly &gt;= 1 &amp;&amp; dOnly &lt;= 31) {
+      return Math.min(dOnly, mOnly) + "-" + Math.max(dOnly, mOnly);
+    }
+  }
+
+  var dayMonthText = s.match(/^(\d{1,2})[\-\/\s]+(ene|feb|mar|abr|may|jun|jul|ago|sep|sept|oct|nov|dic|jan|apr|aug|dec)\.?$/i);
+  if (dayMonthText) {
+    var dyTxt = parseInt(dayMonthText[1], 10);
+    var moTxt = monthAbbrMap[dayMonthText[2].toLowerCase()];
+    if (moTxt &amp;&amp; dyTxt &gt;= 1 &amp;&amp; dyTxt &lt;= 31) {
+      return Math.min(dyTxt, moTxt) + "-" + Math.max(dyTxt, moTxt);
+    }
+  }
+
+  return s;
+}
+
+function readPlainTextCell(rawVal, displayVal, ss, fallback) {
+  var fb = (fallback !== undefined &amp;&amp; fallback !== null) ? String(fallback) : "";
+  if (rawVal === null || rawVal === undefined || rawVal === "") return fb;
+  if (Object.prototype.toString.call(rawVal) === "[object Date]" &amp;&amp; !isNaN(rawVal.getTime())) {
+    var d, m;
+    if (typeof Utilities !== "undefined") {
+      var tz = (ss &amp;&amp; ss.getSpreadsheetTimeZone()) || (typeof Session !== "undefined" &amp;&amp; Session.getScriptTimeZone()) || "America/Santiago";
+      d = parseInt(Utilities.formatDate(rawVal, tz, "d"), 10);
+      m = parseInt(Utilities.formatDate(rawVal, tz, "M"), 10);
+    } else {
+      d = rawVal.getDate();
+      m = rawVal.getMonth() + 1;
+    }
+    var disp = String(displayVal || "").trim();
+    if (/^\d{1,2}\/\d{1,2}$/.test(disp)) return disp;
+    if (/^\d{1,2}-\d{1,2}$/.test(disp)) return disp;
+    return Math.min(d, m) + "-" + Math.max(d, m);
+  }
+  var recovered = recoverSheetDateRangeText(rawVal);
+  if (recovered === "") return fb;
+  var dispStr = String(displayVal || "").trim();
+  if (recovered === String(rawVal).trim() &amp;&amp; /^\d{1,2}\/\d{1,2}$/.test(dispStr) &amp;&amp; dispStr.length &lt;= 5 &amp;&amp; String(rawVal).indexOf("/") === -1) {
+    return dispStr;
+  }
+  return recovered;
+}
+
+function normalizeSheetLoadText(rawVal, displayVal, ss) {
+  var s = readPlainTextCell(rawVal, displayVal, ss, "");
+  if (!s || /^a\s*definir$/i.test(s) || /^por\s*definir$/i.test(s)) return "TBD";
+  return s;
+}
+
+function extractSheetNumericRpe(rawVal, displayVal, ss, fallback) {
+  var fb = (fallback !== undefined &amp;&amp; fallback !== null) ? fallback : 8;
+  var s = readPlainTextCell(rawVal, displayVal, ss, "");
+  if (!s) return fb;
+  if (/^\d{1,2}(\.\d+)?$/.test(s)) {
+    var n = Math.round(Number(s));
+    return Math.max(1, Math.min(10, n));
+  }
+  var m = s.match(/(\d{1,2})/);
+  if (m) {
+    var parsed = parseInt(m[1], 10);
+    if (!isNaN(parsed)) return Math.max(1, Math.min(10, parsed));
+  }
+  return fb;
+}
+
+function formatStructuredTextColumns(sheet, startRow, numRows, colsMap, maxCols) {
+  if (!sheet || numRows &lt;= 0) return;
+  var colLimit = maxCols || sheet.getLastColumn() || 29;
+  var oneBasedCols = [];
+  if (colsMap) {
+    var keys = ["fecha", "bloque", "serie", "rep", "descanso", "carga", "rpe", "tempo", "repsReal", "rpePrescrito"];
+    for (var i = 0; i &lt; keys.length; i++) {
+      var idx = colsMap[keys[i]];
+      if (typeof idx === "number" &amp;&amp; idx &gt;= 0 &amp;&amp; (idx + 1) &lt;= colLimit) {
+        oneBasedCols.push(idx + 1);
+      }
+    }
+  } else {
+    var defaults = [4, 7, 12, 13, 14, 15, 17, 19, 25, 29];
+    for (var j = 0; j &lt; defaults.length; j++) {
+      if (defaults[j] &lt;= colLimit) oneBasedCols.push(defaults[j]);
+    }
+  }
+  for (var c = 0; c &lt; oneBasedCols.length; c++) {
+    sheet.getRange(startRow, oneBasedCols[c], numRows, 1).setNumberFormat("@");
+  }
+}
+
+function sanitizeStructuredRowDates(row, displayRow, colsMap, ss) {
+  if (!row || !colsMap) return;
+  var dRow = displayRow || [];
+  if (colsMap.fecha &gt;= 0 &amp;&amp; colsMap.fecha &lt; row.length) {
+    row[colsMap.fecha] = formatDateValue(row[colsMap.fecha], ss);
+  }
+  var textKeys = ["bloque", "serie", "rep", "descanso", "rpe", "tempo", "repsReal", "rpePrescrito"];
+  for (var i = 0; i &lt; textKeys.length; i++) {
+    var colIdx = colsMap[textKeys[i]];
+    if (typeof colIdx === "number" &amp;&amp; colIdx &gt;= 0 &amp;&amp; colIdx &lt; row.length) {
+      if (row[colIdx] !== "" &amp;&amp; row[colIdx] !== null &amp;&amp; row[colIdx] !== undefined) {
+        row[colIdx] = readPlainTextCell(row[colIdx], dRow[colIdx], ss, "");
+      }
+    }
+  }
+  if (colsMap.carga &gt;= 0 &amp;&amp; colsMap.carga &lt; row.length) {
+    if (row[colsMap.carga] !== "" &amp;&amp; row[colsMap.carga] !== null &amp;&amp; row[colsMap.carga] !== undefined) {
+      row[colsMap.carga] = normalizeSheetLoadText(row[colsMap.carga], dRow[colsMap.carga], ss);
+    }
+  }
 }
 
 function jsonResponse(obj) {
@@ -3604,33 +3805,33 @@ function jsonResponse(obj) {
   <!-- ======================================================================= -->
   <!-- MODAL 10: ATHLETE READINESS CHECK-IN EXPRESS POPUP                      -->
   <!-- ======================================================================= -->
-  <div id="modal-readiness-checkin" onclick="handleModalBackdropClick(event, closeReadinessCheckinModal)" class="fixed inset-0 z-50 hidden bg-[#0C2D63]/45 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#FFFFFF] border border-[#C0B9AD] rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl max-h-[90vh] flex flex-col">
-      <div class="flex items-start justify-between gap-3 border-b border-[#C0B9AD] pb-3">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-2xl bg-[#F4F2EE] border border-[#C0B9AD] flex items-center justify-center text-[#9E720B] shrink-0">
-            <i data-lucide="activity" class="w-5 h-5"></i>
+  <div id="modal-readiness-checkin" onclick="handleModalBackdropClick(event, closeReadinessCheckinModal)" class="fixed inset-0 z-50 hidden bg-[#0C2D63]/45 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-[#FFFFFF] border border-[#C0B9AD] rounded-2xl max-w-sm w-full p-3.5 sm:p-4 space-y-2.5 shadow-2xl max-h-[92vh] flex flex-col">
+      <div class="flex items-start justify-between gap-2 border-b border-[#C0B9AD] pb-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-[#F4F2EE] border border-[#C0B9AD] flex items-center justify-center text-[#9E720B] shrink-0">
+            <i data-lucide="activity" class="w-4 h-4"></i>
           </div>
           <div class="min-w-0">
-            <h3 class="text-sm sm:text-base font-extrabold text-[#0C2D63] truncate">Check-in Express de Readiness</h3>
-            <p id="readiness-modal-sub" class="text-[11px] font-mono text-[#0C2D63]/70 truncate">Antes de iniciar tu sesión</p>
+            <h3 class="text-sm font-extrabold text-[#0C2D63] truncate">Check-in Express de Readiness</h3>
+            <p id="readiness-modal-sub" class="text-[10px] font-mono text-[#0C2D63]/70 truncate">Antes de iniciar tu sesión</p>
           </div>
         </div>
-        <button type="button" onclick="closeReadinessCheckinModal()" class="min-w-[40px] min-h-[40px] p-2 rounded-full bg-[#F4F2EE] hover:bg-[#E8E4DD] text-[#0C2D63] flex items-center justify-center shrink-0 transition-colors" title="Cerrar">
+        <button type="button" onclick="closeReadinessCheckinModal()" class="min-w-[34px] min-h-[34px] p-1.5 rounded-full bg-[#F4F2EE] hover:bg-[#E8E4DD] text-[#0C2D63] flex items-center justify-center shrink-0 transition-colors" title="Cerrar">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <div id="readiness-modal-body" class="overflow-y-auto space-y-3 pr-0.5 flex-1">
+      <div id="readiness-modal-body" class="overflow-y-auto space-y-2 pr-0.5 flex-1">
         <!-- Populated dynamically by openReadinessCheckinModal() -->
       </div>
 
-      <div class="flex flex-col gap-2 pt-3 border-t border-[#C0B9AD]">
-        <button id="readiness-modal-submit-btn" type="button" onclick="submitReadinessCheckinModal()" class="w-full min-h-[44px] py-3 px-4 rounded-full bg-[#234987] hover:bg-[#19396E] text-[#FFFFFF] font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-[#234987]/20 transition-all">
+      <div class="flex flex-col gap-1.5 pt-2 border-t border-[#C0B9AD]">
+        <button id="readiness-modal-submit-btn" type="button" onclick="submitReadinessCheckinModal()" class="w-full min-h-[40px] py-2 px-4 rounded-full bg-[#234987] hover:bg-[#19396E] text-[#FFFFFF] font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-[#234987]/20 transition-all">
           <i data-lucide="play-circle" class="w-4 h-4"></i>
           <span>Enviar Check-in y Comenzar</span>
         </button>
-        <button id="readiness-modal-skip-btn" type="button" onclick="skipReadinessAndStartSession()" class="w-full min-h-[40px] py-2 px-4 rounded-full bg-[#F4F2EE] hover:bg-[#E8E4DD] border border-[#C0B9AD] text-[#0C2D63]/80 font-semibold text-xs transition-colors">
+        <button id="readiness-modal-skip-btn" type="button" onclick="skipReadinessAndStartSession()" class="w-full min-h-[34px] py-1.5 px-4 rounded-full bg-[#F4F2EE] hover:bg-[#E8E4DD] border border-[#C0B9AD] text-[#0C2D63]/80 font-semibold text-[11px] transition-colors">
           Omitir e ir a la sesión
         </button>
       </div>
@@ -4345,6 +4546,122 @@ function jsonResponse(obj) {
       };
     }
 
+    function recoverSheetsDateRangeText(val) {
+      if (val === null || val === undefined) return '';
+      if (val instanceof Date && !isNaN(val.getTime())) {
+        const d = val.getDate();
+        const m = val.getMonth() + 1;
+        return `${Math.min(d, m)}-${Math.max(d, m)}`;
+      }
+      const s = String(val).trim();
+      if (!s) return '';
+
+      const monthAbbrMap = {
+        jan: 1, ene: 1,
+        feb: 2,
+        mar: 3,
+        apr: 4, abr: 4,
+        may: 5,
+        jun: 6,
+        jul: 7,
+        aug: 8, ago: 8,
+        sep: 9, sept: 9,
+        oct: 10,
+        nov: 11,
+        dec: 12, dic: 12
+      };
+
+      // Format A: JS / Apps Script Date.toString() ("Thu Oct 08 2026 00:00:00 GMT-0300 ...")
+      const gmtMatch = s.match(/^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})\s+\d{4}\s+\d{2}:\d{2}:\d{2}\s+GMT[+-]\d{4}/i);
+      if (gmtMatch) {
+        const mo = monthAbbrMap[gmtMatch[1].toLowerCase()];
+        const dy = parseInt(gmtMatch[2], 10);
+        if (mo && dy >= 1 && dy <= 31) {
+          return `${Math.min(dy, mo)}-${Math.max(dy, mo)}`;
+        }
+      }
+
+      // Format B: ISO 8601 timestamp ("2026-10-08T03:00:00.000Z" or local midnight)
+      const isoTsMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?$/i);
+      if (isoTsMatch) {
+        if (isoTsMatch[7] && isoTsMatch[7].toUpperCase() === 'Z') {
+          let dt = new Date(s);
+          if (!isNaN(dt.getTime())) {
+            if (parseInt(isoTsMatch[4], 10) >= 12) {
+              dt = new Date(dt.getTime() + 12 * 3600 * 1000);
+            }
+            const dy = dt.getUTCDate();
+            const mo = dt.getUTCMonth() + 1;
+            return `${Math.min(dy, mo)}-${Math.max(dy, mo)}`;
+          }
+        } else {
+          const mo = parseInt(isoTsMatch[2], 10);
+          const dy = parseInt(isoTsMatch[3], 10);
+          if (mo >= 1 && mo <= 12 && dy >= 1 && dy <= 31) {
+            return `${Math.min(dy, mo)}-${Math.max(dy, mo)}`;
+          }
+        }
+      }
+
+      // Format C: Full date with year or month text accidentally stored in a range cell
+      const slashOrDashFull = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](?:19|20)\d{2}(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?$/);
+      if (slashOrDashFull) {
+        const a = parseInt(slashOrDashFull[1], 10);
+        const b = parseInt(slashOrDashFull[2], 10);
+        if (a >= 1 && b >= 1) {
+          return `${Math.min(a, b)}-${Math.max(a, b)}`;
+        }
+      }
+
+      const isoDateOnly = s.match(/^(?:19|20)\d{2}-(\d{2})-(\d{2})$/);
+      if (isoDateOnly) {
+        const mo = parseInt(isoDateOnly[1], 10);
+        const dy = parseInt(isoDateOnly[2], 10);
+        if (mo >= 1 && mo <= 12 && dy >= 1 && dy <= 31) {
+          return `${Math.min(dy, mo)}-${Math.max(dy, mo)}`;
+        }
+      }
+
+      const dayMonthText = s.match(/^(\d{1,2})[\-\/\s]+(ene|feb|mar|abr|may|jun|jul|ago|sep|sept|oct|nov|dic|jan|apr|aug|dec)\.?$/i);
+      if (dayMonthText) {
+        const dy = parseInt(dayMonthText[1], 10);
+        const mo = monthAbbrMap[dayMonthText[2].toLowerCase()];
+        if (mo && dy >= 1 && dy <= 31) {
+          return `${Math.min(dy, mo)}-${Math.max(dy, mo)}`;
+        }
+      }
+
+      return s;
+    }
+
+    function sanitizeWorkoutTextField(val, fallback = '') {
+      const cleaned = recoverSheetsDateRangeText(val);
+      return cleaned !== '' ? cleaned : fallback;
+    }
+
+    function normalizeLoadText(val) {
+      const cleaned = recoverSheetsDateRangeText(val);
+      if (!cleaned || /^a\s*definir$/i.test(cleaned) || /^por\s*definir$/i.test(cleaned)) {
+        return 'TBD';
+      }
+      return cleaned;
+    }
+
+    function extractNumericRpe(val, fallback = 8) {
+      const cleaned = recoverSheetsDateRangeText(val);
+      if (!cleaned) return fallback;
+      if (/^\d{1,2}(\.\d+)?$/.test(cleaned)) {
+        const n = Math.round(Number(cleaned));
+        return Number.isFinite(n) ? Math.max(1, Math.min(10, n)) : fallback;
+      }
+      const m = cleaned.match(/(\d{1,2})/);
+      if (m) {
+        const n = parseInt(m[1], 10);
+        if (Number.isFinite(n)) return Math.max(1, Math.min(10, n));
+      }
+      return fallback;
+    }
+
     // === FEATURE 2: PRESCRIBED VS LOGGED NORMALIZATION (RETROCOMPATIBLE) ===
     function normalizeSessionItems(rawItems, deduplicateByName = false) {
       if (!Array.isArray(rawItems)) return [];
@@ -4381,12 +4698,18 @@ function jsonResponse(obj) {
           const blkCode = String(raw.bloque || currentBlockLabel || 'A').trim();
           const cleanName = String(raw.nombre || '').trim();
           const exUid = raw.uid || ('item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
-          const prescribedRpeVal = (raw.rpePrescrito !== undefined && raw.rpePrescrito !== '' && !isNaN(Number(raw.rpePrescrito)))
-            ? Number(raw.rpePrescrito)
-            : (raw.rpe !== undefined && raw.rpe !== '' && !isNaN(Number(raw.rpe)) ? Number(raw.rpe) : 8);
-          const loggedRpeVal = (raw.rpe !== undefined && raw.rpe !== '' && !isNaN(Number(raw.rpe)))
-            ? Number(raw.rpe)
-            : prescribedRpeVal;
+          const rawRpePresc = (raw.rpePrescrito !== undefined && raw.rpePrescrito !== null && String(raw.rpePrescrito).trim() !== '')
+            ? raw.rpePrescrito
+            : ((raw.rpe !== undefined && raw.rpe !== null && String(raw.rpe).trim() !== '') ? raw.rpe : 8);
+          const cleanRpePrescStr = sanitizeWorkoutTextField(rawRpePresc, '8');
+          const prescribedRpeVal = /^\d{1,2}(\.\d+)?$/.test(cleanRpePrescStr)
+            ? Math.max(1, Math.min(10, Math.round(Number(cleanRpePrescStr))))
+            : cleanRpePrescStr;
+          const loggedRpeVal = extractNumericRpe(raw.rpe, extractNumericRpe(prescribedRpeVal, 8));
+          const normalizedPrescribedLoad = normalizeLoadText(raw.carga);
+          const normalizedLoggedLoad = (raw.cargaReal !== undefined && raw.cargaReal !== null && String(raw.cargaReal).trim() !== '')
+            ? normalizeLoadText(raw.cargaReal)
+            : normalizedPrescribedLoad;
 
           const exObj = {
             ...raw,
@@ -4397,18 +4720,18 @@ function jsonResponse(obj) {
             zona: raw.zona || 'Full Body',
             grupo: raw.grupo || 'General',
             // Campos prescritos fijos del Coach
-            series: raw.series !== undefined ? String(raw.series) : '3',
-            reps: raw.reps !== undefined ? String(raw.reps) : '10',
-            descanso: raw.descanso !== undefined && String(raw.descanso).trim() !== '' ? String(raw.descanso) : '75s',
-            carga: raw.carga !== undefined ? String(raw.carga) : 'A definir',
+            series: sanitizeWorkoutTextField(raw.series, '3'),
+            reps: sanitizeWorkoutTextField(raw.reps, '10'),
+            descanso: sanitizeWorkoutTextField(raw.descanso, '75s'),
+            carga: normalizedPrescribedLoad,
             equipamiento: raw.equipamiento || 'Libre',
             rpePrescrito: prescribedRpeVal,
-            tempo: raw.tempo !== undefined ? String(raw.tempo) : '',
+            tempo: sanitizeWorkoutTextField(raw.tempo, ''),
             notas: raw.notas !== undefined ? String(raw.notas) : '',
             youtube: raw.youtube || '',
             // Campos reales ejecutados por el Atleta
-            cargaReal: raw.cargaReal !== undefined ? raw.cargaReal : (raw.carga || 'A definir'),
-            repsReal: raw.repsReal !== undefined ? String(raw.repsReal) : '',
+            cargaReal: normalizedLoggedLoad,
+            repsReal: sanitizeWorkoutTextField(raw.repsReal, ''),
             materialReal: raw.materialReal !== undefined ? raw.materialReal : (raw.equipamiento || 'Libre'),
             rpe: loggedRpeVal,
             notaAtleta: raw.notaAtleta !== undefined ? String(raw.notaAtleta) : '',
@@ -5608,11 +5931,22 @@ function jsonResponse(obj) {
           const plannedMatch = plannedSes && Array.isArray(plannedSes.ejercicios)
             ? plannedSes.ejercicios.find(pe => pe && pe.type !== 'block' && normalizeSearchText(pe.nombre) === normalizeSearchText(e.nombre))
             : null;
+          const rawRpePresc = (e.rpePrescrito !== undefined && e.rpePrescrito !== null && String(e.rpePrescrito).trim() !== '')
+            ? e.rpePrescrito
+            : (plannedMatch ? plannedMatch.rpePrescrito : '');
+          const cleanRpePresc = sanitizeWorkoutTextField(rawRpePresc, '');
+          const cleanCargaReal = sanitizeWorkoutTextField(e.cargaReal, '');
           return {
             ...e,
-            cargaPrescrita: e.cargaPrescrita || (plannedMatch ? plannedMatch.carga : ''),
-            rpePrescrito: (e.rpePrescrito !== undefined && e.rpePrescrito !== '') ? e.rpePrescrito : (plannedMatch ? plannedMatch.rpePrescrito : ''),
-            repsReal: e.repsReal !== undefined ? String(e.repsReal) : '',
+            series: sanitizeWorkoutTextField(e.series, plannedMatch ? sanitizeWorkoutTextField(plannedMatch.series, '3') : '3'),
+            reps: sanitizeWorkoutTextField(e.reps, plannedMatch ? sanitizeWorkoutTextField(plannedMatch.reps, '10') : '10'),
+            descanso: sanitizeWorkoutTextField(e.descanso, plannedMatch ? sanitizeWorkoutTextField(plannedMatch.descanso, '') : ''),
+            tempo: sanitizeWorkoutTextField(e.tempo, plannedMatch ? sanitizeWorkoutTextField(plannedMatch.tempo, '') : ''),
+            cargaPrescrita: normalizeLoadText(e.cargaPrescrita || (plannedMatch ? plannedMatch.carga : '')),
+            cargaReal: cleanCargaReal ? normalizeLoadText(cleanCargaReal) : '',
+            rpePrescrito: cleanRpePresc,
+            rpe: extractNumericRpe(e.rpe, extractNumericRpe(cleanRpePresc, 8)),
+            repsReal: sanitizeWorkoutTextField(e.repsReal !== undefined ? String(e.repsReal) : '', ''),
             notaAtleta: e.notaAtleta !== undefined ? String(e.notaAtleta) : ''
           };
         });
@@ -8504,8 +8838,8 @@ function jsonResponse(obj) {
         grupo: catItem.grupo,
         series: defaultSeries,
         reps: defaultReps,
-        carga: 'A definir',
-        cargaReal: 'A definir',
+        carga: 'TBD',
+        cargaReal: 'TBD',
         repsReal: '',
         equipamiento: catItem.equipamiento,
         materialReal: catItem.equipamiento,
@@ -8550,8 +8884,8 @@ function jsonResponse(obj) {
         grupo: catItem.grupo,
         series: '3',
         reps: '10',
-        carga: 'A definir',
-        cargaReal: 'A definir',
+        carga: 'TBD',
+        cargaReal: 'TBD',
         repsReal: '',
         equipamiento: catItem.equipamiento,
         materialReal: catItem.equipamiento,
@@ -8818,13 +9152,17 @@ function jsonResponse(obj) {
       const ex = session.ejercicios.find(e => e.uid === uid && e.type !== 'block');
       if (!ex) return;
       if (field === 'rpePrescrito') {
-        if (val === '' || val === null || val === undefined) {
+        const cleanedRpe = sanitizeWorkoutTextField(val, '');
+        if (!cleanedRpe) {
           ex.rpePrescrito = '';
-        } else {
-          const parsed = Math.round(Number(val));
+        } else if (/^\d{1,2}(\.\d+)?$/.test(cleanedRpe)) {
+          const parsed = Math.round(Number(cleanedRpe));
           const clamped = Number.isFinite(parsed) ? Math.max(1, Math.min(10, parsed)) : 8;
           ex.rpePrescrito = clamped;
           if (!ex.realizado) ex.rpe = clamped;
+        } else {
+          ex.rpePrescrito = cleanedRpe;
+          if (!ex.realizado) ex.rpe = extractNumericRpe(cleanedRpe, 8);
         }
       } else {
         ex[field] = val;
@@ -8840,7 +9178,7 @@ function jsonResponse(obj) {
       updateBuilderStatusBadge(session);
       if (field === 'series' || field === 'reps' || field === 'rpePrescrito') {
         const srBadge = document.getElementById(`coach-ex-sr-${uid}`);
-        if (srBadge) srBadge.textContent = `${ex.series}×${ex.reps} • RPE ${ex.rpePrescrito || ex.rpe || 8}`;
+        if (srBadge) srBadge.textContent = `${sanitizeWorkoutTextField(ex.series, '3')}×${sanitizeWorkoutTextField(ex.reps, '10')} • RPE ${sanitizeWorkoutTextField(ex.rpePrescrito || ex.rpe || 8, '8')}`;
       }
     }
 
@@ -9181,30 +9519,30 @@ function jsonResponse(obj) {
                 </div>
               ` : ''}
 
-              <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs">
-                <div>
-                  <label class="block text-[10px] font-mono text-[#0C2D63]/65 mb-0.5">Series</label>
-                  <input type="text" value="${escapeAttr(item.series)}" oninput="updateExercisePrescription('${item.uid}', 'series', this.value)" class="w-full bg-[#FFFFFF] border border-[#C0B9AD] rounded-lg px-2 py-1 font-mono text-[#0C2D63] outline-none focus:border-[#234987]" />
+              <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs min-w-0">
+                <div class="min-w-0">
+                  <label class="block text-[10px] font-mono text-[#0C2D63]/65 mb-0.5 truncate">Series</label>
+                  <input type="text" value="${escapeAttr(sanitizeWorkoutTextField(item.series, '3'))}" oninput="updateExercisePrescription('${item.uid}', 'series', this.value)" class="w-full min-w-0 bg-[#FFFFFF] border border-[#C0B9AD] rounded-lg px-2 py-1 font-mono text-[#0C2D63] outline-none focus:border-[#234987]" />
                 </div>
-                <div>
-                  <label class="block text-[10px] font-mono text-[#0C2D63]/65 mb-0.5">Reps / Dist.</label>
-                  <input type="text" value="${escapeAttr(item.reps)}" oninput="updateExercisePrescription('${item.uid}', 'reps', this.value)" class="w-full bg-[#FFFFFF] border border-[#C0B9AD] rounded-lg px-2 py-1 font-mono text-[#0C2D63] outline-none focus:border-[#234987]" />
+                <div class="min-w-0">
+                  <label class="block text-[10px] font-mono text-[#0C2D63]/65 mb-0.5 truncate">Reps / Dist.</label>
+                  <input type="text" value="${escapeAttr(sanitizeWorkoutTextField(item.reps, '10'))}" oninput="updateExercisePrescription('${item.uid}', 'reps', this.value)" class="w-full min-w-0 bg-[#FFFFFF] border border-[#C0B9AD] rounded-lg px-2 py-1 font-mono text-[#0C2D63] outline-none focus:border-[#234987]" />
                 </div>
-                <div>
-                  <label class="block text-[10px] font-mono text-[#0C2D63]/65 mb-0.5">Carga Sugerida</label>
-                  <input id="coach-ex-carga-${item.uid}" type="text" value="${escapeAttr(item.carga)}" oninput="updateExercisePrescription('${item.uid}', 'carga', this.value)" placeholder="Ej. 80 kg o 80%" class="w-full bg-[#FFFFFF] border border-[#C0B9AD] rounded-lg px-2 py-1 font-mono text-[#0C2D63] outline-none focus:border-[#234987]" />
+                <div class="min-w-0">
+                  <label class="block text-[10px] font-mono text-[#0C2D63]/65 mb-0.5 truncate">Carga Sugerida</label>
+                  <input id="coach-ex-carga-${item.uid}" type="text" value="${escapeAttr(normalizeLoadText(item.carga))}" oninput="updateExercisePrescription('${item.uid}', 'carga', this.value)" placeholder="Ej. 80 kg, 80% o TBD" class="w-full min-w-0 bg-[#FFFFFF] border border-[#C0B9AD] rounded-lg px-2 py-1 font-mono text-[#0C2D63] outline-none focus:border-[#234987]" />
                 </div>
-                <div>
-                  <label class="block text-[10px] font-mono text-[#9E720B] font-semibold mb-0.5">RPE Meta (1-10)</label>
-                  <input type="number" min="1" max="10" value="${escapeAttr(item.rpePrescrito !== undefined && item.rpePrescrito !== '' ? item.rpePrescrito : (item.rpe || 8))}" oninput="updateExercisePrescription('${item.uid}', 'rpePrescrito', this.value)" class="w-full bg-[#FFFFFF] border border-[#C0B9AD] rounded-lg px-2 py-1 font-mono font-bold text-[#9E720B] outline-none focus:border-[#234987]" />
+                <div class="min-w-0">
+                  <label class="block text-[10px] font-mono text-[#9E720B] font-semibold mb-0.5 truncate">RPE Meta (1-10)</label>
+                  <input type="text" value="${escapeAttr(sanitizeWorkoutTextField(item.rpePrescrito !== undefined && item.rpePrescrito !== '' ? item.rpePrescrito : (item.rpe || 8), '8'))}" placeholder="8 o 7-8" oninput="updateExercisePrescription('${item.uid}', 'rpePrescrito', this.value)" class="w-full min-w-0 bg-[#FFFFFF] border border-[#C0B9AD] rounded-lg px-2 py-1 font-mono font-bold text-[#9E720B] outline-none focus:border-[#234987]" />
                 </div>
-                <div>
-                  <label class="block text-[10px] font-mono text-[#0C2D63]/65 mb-0.5">Tempo</label>
-                  <input type="text" value="${escapeAttr(item.tempo || '')}" oninput="updateExercisePrescription('${item.uid}', 'tempo', this.value)" placeholder="3-1-1-0" class="w-full bg-[#FFFFFF] border border-[#C0B9AD] rounded-lg px-2 py-1 font-mono text-[#0C2D63] outline-none focus:border-[#234987]" />
+                <div class="min-w-0">
+                  <label class="block text-[10px] font-mono text-[#0C2D63]/65 mb-0.5 truncate">Tempo</label>
+                  <input type="text" value="${escapeAttr(sanitizeWorkoutTextField(item.tempo || '', ''))}" oninput="updateExercisePrescription('${item.uid}', 'tempo', this.value)" placeholder="3-1-1-0" class="w-full min-w-0 bg-[#FFFFFF] border border-[#C0B9AD] rounded-lg px-2 py-1 font-mono text-[#0C2D63] outline-none focus:border-[#234987]" />
                 </div>
-                <div>
-                  <label class="block text-[10px] font-mono text-[#0C2D63]/65 mb-0.5">Descanso</label>
-                  <input type="text" value="${escapeAttr(item.descanso || '')}" oninput="updateExercisePrescription('${item.uid}', 'descanso', this.value)" placeholder="90s" class="w-full bg-[#FFFFFF] border border-[#C0B9AD] rounded-lg px-2 py-1 font-mono text-[#0C2D63] outline-none focus:border-[#234987]" />
+                <div class="min-w-0">
+                  <label class="block text-[10px] font-mono text-[#0C2D63]/65 mb-0.5 truncate">Descanso</label>
+                  <input type="text" value="${escapeAttr(sanitizeWorkoutTextField(item.descanso || '', ''))}" oninput="updateExercisePrescription('${item.uid}', 'descanso', this.value)" placeholder="90s" class="w-full min-w-0 bg-[#FFFFFF] border border-[#C0B9AD] rounded-lg px-2 py-1 font-mono text-[#0C2D63] outline-none focus:border-[#234987]" />
                 </div>
               </div>
 
@@ -9965,18 +10303,18 @@ function jsonResponse(obj) {
         if (friendsCount > 0) {
           const top3 = entries.slice(0, 3);
           miniPreviewEl.innerHTML = `
-            <div class="flex items-center justify-between text-[10px] font-mono uppercase text-[#0C2D63]/60 mb-1.5">
-              <span>Top Racha (${isWeek ? 'Semanal' : 'Histórico'})</span>
-              <span class="text-[#9E720B] font-bold">${entries.length} activos</span>
+            <div class="flex items-center justify-between gap-2 text-[9px] font-mono uppercase text-[#0C2D63]/60 mb-1 min-w-0">
+              <span class="truncate">Top (${isWeek ? 'Semanal' : 'Histórico'})</span>
+              <span class="text-[#9E720B] font-bold shrink-0">${entries.length} activos</span>
             </div>
-            <div class="space-y-1">
+            <div class="space-y-0.5">
               ${top3.map((e, i) => {
                 const isMeRow = slugify(e.id) === mySlug;
                 const pctVal = isWeek ? e.weekPct : e.histPct;
                 return `
-                  <div class="flex items-center justify-between gap-2 text-[11px] font-mono ${isMeRow ? 'text-[#234987] font-bold' : 'text-[#0C2D63]/85'}">
-                    <span class="truncate"><span class="text-[#9E720B] font-extrabold mr-1">#${i + 1}</span>${escapeAttr(e.nombre)}${isMeRow ? ' (Tú)' : ''}</span>
-                    <span class="shrink-0 text-[10px]">${pctVal}% • 🔥${e.streakTotalDays}d</span>
+                  <div class="flex items-center justify-between gap-1.5 text-[10px] font-mono min-w-0 ${isMeRow ? 'text-[#234987] font-bold' : 'text-[#0C2D63]/85'}">
+                    <span class="min-w-0 truncate"><span class="text-[#9E720B] font-extrabold mr-1">#${i + 1}</span>${escapeAttr(e.nombre)}${isMeRow ? ' (Tú)' : ''}</span>
+                    <span class="shrink-0 text-[9px]">${pctVal}% • 🔥${e.streakTotalDays}d</span>
                   </div>
                 `;
               }).join('')}
@@ -9984,8 +10322,8 @@ function jsonResponse(obj) {
           `;
         } else {
           miniPreviewEl.innerHTML = `
-            <div class="flex items-center justify-between gap-2 text-[11px]">
-              <span class="text-[#0C2D63]/75">Comparte tu código <strong class="font-mono text-[#9E720B]">${escapeAttr(ath.codigoRacha)}</strong> o agrega a un amigo abajo.</span>
+            <div class="flex items-center justify-between gap-2 text-[10px] leading-snug min-w-0">
+              <span class="text-[#0C2D63]/75 break-words">Código <strong class="font-mono text-[#9E720B]">${escapeAttr(ath.codigoRacha)}</strong> — compártelo o agrega un amigo abajo.</span>
             </div>
           `;
         }
@@ -10312,38 +10650,38 @@ function jsonResponse(obj) {
 
       if (isFrozen) {
         if (flameBadge) {
-          flameBadge.className = 'relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border flex items-center justify-center shrink-0 transition-all duration-500 streak-badge-frozen';
+          flameBadge.className = 'relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center shrink-0 transition-all duration-500 streak-badge-frozen';
         }
         if (flameWrap) {
           flameWrap.className = 'flame-frozen text-[#70849F]';
           flameWrap.style.color = '#70849F';
-          flameWrap.innerHTML = `<i data-lucide="flame" class="w-6 h-6 sm:w-7 sm:h-7 fill-[#70849F]/20"></i>`;
+          flameWrap.innerHTML = `<i data-lucide="flame" class="w-5 h-5 fill-[#70849F]/20"></i>`;
         }
         if (streakDaysEl) {
-          streakDaysEl.className = 'text-4xl sm:text-5xl font-black text-[#70849F] font-mono leading-none streak-number-frost transition-colors duration-500';
+          streakDaysEl.className = 'text-2xl sm:text-3xl font-black text-[#70849F] font-mono leading-none streak-number-frost transition-colors duration-500';
         }
         if (statusPill) {
-          statusPill.className = 'inline-flex items-center gap-1 mt-1 text-[10px] font-mono px-2 py-0.5 rounded-md border streak-pill-frozen';
+          statusPill.className = 'inline-flex items-center gap-1 mt-0.5 max-w-full text-[9px] font-mono px-1.5 py-0.5 rounded-md border streak-pill-frozen';
           statusPill.innerHTML = stats.needsWorkoutToday
-            ? `<i data-lucide="snowflake" class="w-3 h-3"></i><span>Hoy toca entrenar — ¡enciende tu llama!</span>`
-            : `<i data-lucide="snowflake" class="w-3 h-3"></i><span>Lista para encender</span>`;
+            ? `<i data-lucide="snowflake" class="w-2.5 h-2.5 shrink-0"></i><span class="truncate">Hoy toca entrenar — ¡enciende tu llama!</span>`
+            : `<i data-lucide="snowflake" class="w-2.5 h-2.5 shrink-0"></i><span class="truncate">Lista para encender</span>`;
         }
       } else {
         const motiv = getMotivationalStreakCopy(stats, false);
         if (flameBadge) {
-          flameBadge.className = 'relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border flex items-center justify-center shrink-0 transition-all duration-500 streak-badge-alive';
+          flameBadge.className = 'relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center shrink-0 transition-all duration-500 streak-badge-alive';
         }
         if (flameWrap) {
           flameWrap.className = 'flame-alive text-[#9E720B]';
           flameWrap.style.color = '#D29E1F';
-          flameWrap.innerHTML = `<i data-lucide="flame" class="w-7 h-7 sm:w-8 sm:h-8 fill-[#D29E1F]/45"></i>`;
+          flameWrap.innerHTML = `<i data-lucide="flame" class="w-5 h-5 fill-[#D29E1F]/45"></i>`;
         }
         if (streakDaysEl) {
-          streakDaysEl.className = 'text-4xl sm:text-5xl font-black text-[#9E720B] font-mono leading-none streak-number-glow transition-colors duration-500';
+          streakDaysEl.className = 'text-2xl sm:text-3xl font-black text-[#9E720B] font-mono leading-none streak-number-glow transition-colors duration-500';
         }
         if (statusPill) {
-          statusPill.className = 'inline-flex items-center gap-1 mt-1 text-[10px] font-mono px-2 py-0.5 rounded-md border font-semibold streak-pill-alive';
-          statusPill.innerHTML = `<i data-lucide="flame" class="w-3 h-3"></i><span>${escapeAttr(motiv.pillText)}</span>`;
+          statusPill.className = 'inline-flex items-center gap-1 mt-0.5 max-w-full text-[9px] font-mono px-1.5 py-0.5 rounded-md border font-semibold streak-pill-alive';
+          statusPill.innerHTML = `<i data-lucide="flame" class="w-2.5 h-2.5 shrink-0"></i><span class="truncate">${escapeAttr(motiv.pillText)}</span>`;
         }
       }
 
@@ -10557,14 +10895,14 @@ function jsonResponse(obj) {
           const clickable = info.status !== 'empty';
 
           weekCards += `
-            <button type="button" ${clickable ? `onclick="selectAthleteAgendaDay('${dISO}')"` : 'disabled'} class="text-left p-2.5 rounded-xl border transition-all flex flex-col justify-between min-h-[96px] ${cardStyle} ${ringClass} ${clickable ? 'cursor-pointer hover:brightness-110' : 'cursor-default'}">
-              <div class="flex items-center justify-between w-full gap-1">
+            <button type="button" ${clickable ? `onclick="selectAthleteAgendaDay('${dISO}')"` : 'disabled'} class="min-w-0 overflow-hidden text-left p-2.5 rounded-xl border transition-all flex flex-col justify-between min-h-[92px] ${cardStyle} ${ringClass} ${clickable ? 'cursor-pointer hover:brightness-110' : 'cursor-default'}">
+              <div class="flex items-center justify-between w-full gap-1 min-w-0">
                 <span class="text-[11px] font-mono font-semibold ${isToday ? 'text-[#234987]' : 'text-[#0C2D63]/70'}">${dayName}</span>
-                <span class="text-xs font-mono font-bold px-1.5 py-0.5 rounded ${isToday ? 'bg-[#234987] text-[#FFFFFF]' : 'text-[#0C2D63]/90'}">${dayNum}</span>
+                <span class="text-xs font-mono font-bold px-1.5 py-0.5 rounded shrink-0 ${isToday ? 'bg-[#234987] text-[#FFFFFF]' : 'text-[#0C2D63]/90'}">${dayNum}</span>
               </div>
-              <div class="mt-2 w-full space-y-1">
+              <div class="mt-2 w-full min-w-0 space-y-1">
                 <p class="text-[11px] font-bold leading-tight truncate ${info.status === 'empty' ? 'text-[#0C2D63]/30 font-normal' : 'text-[#0C2D63]'}">${info.status === 'empty' ? '—' : escapeAttr(info.title)}</p>
-                <div>${badgeHtml}</div>
+                <div class="min-w-0">${badgeHtml}</div>
               </div>
             </button>
           `;
@@ -10625,9 +10963,9 @@ function jsonResponse(obj) {
           const ringClass = isSelected ? 'ring-2 ring-[#0C2D63] ring-offset-1 ring-offset-[#FFFFFF]' : '';
 
           monthCells += `
-            <button type="button" ${clickable ? `onclick="selectAthleteAgendaDay('${dISO}')"` : 'disabled'} class="p-1.5 sm:p-2 rounded-xl border transition-all flex flex-col justify-between items-start min-h-[56px] sm:min-h-[74px] text-left ${cellBg} ${ringClass} ${clickable ? 'cursor-pointer hover:brightness-110' : 'cursor-default'}">
+            <button type="button" ${clickable ? `onclick="selectAthleteAgendaDay('${dISO}')"` : 'disabled'} class="min-w-0 overflow-hidden p-1.5 sm:p-2 rounded-xl border transition-all flex flex-col justify-between items-start min-h-[56px] sm:min-h-[74px] text-left ${cellBg} ${ringClass} ${clickable ? 'cursor-pointer hover:brightness-110' : 'cursor-default'}">
               <span class="text-[11px] font-mono font-bold px-1 rounded ${isToday ? 'bg-[#234987] text-[#FFFFFF]' : (isCurrentMonth ? 'text-[#0C2D63]/90' : 'text-[#0C2D63]/45')}">${cd}</span>
-              <div class="w-full flex items-center sm:flex-col sm:items-start gap-1 mt-1 overflow-hidden">
+              <div class="w-full min-w-0 flex items-center sm:flex-col sm:items-start gap-1 mt-1 overflow-hidden">
                 ${dotHtml}
               </div>
             </button>
@@ -10636,8 +10974,8 @@ function jsonResponse(obj) {
 
         html += `
           <div>
-            <div class="grid grid-cols-7 gap-1.5">${dayHeaders}</div>
-            <div class="grid grid-cols-7 gap-1.5">${monthCells}</div>
+            <div class="grid grid-cols-7 gap-1 sm:gap-1.5">${dayHeaders}</div>
+            <div class="grid grid-cols-7 gap-1 sm:gap-1.5">${monthCells}</div>
           </div>
         `;
       }
@@ -10791,23 +11129,23 @@ function jsonResponse(obj) {
         : `<span class="text-[10px] font-mono text-[#0C2D63]/60 hidden sm:inline">Energía, sueño y fatiga (1–5)</span>`;
 
       container.innerHTML = `
-        <div class="bg-[#FFFFFF]/85 border border-[#C0B9AD] rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <div class="w-8 h-8 rounded-xl bg-[#F4F2EE] border border-[#C0B9AD] flex items-center justify-center text-[#9E720B] shrink-0">
-              <i data-lucide="activity" class="w-4 h-4"></i>
+        <div class="bg-[#FFFFFF]/85 border border-[#C0B9AD] rounded-xl px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2 min-w-0">
+          <div class="flex items-center gap-2 min-w-0 flex-1">
+            <div class="w-7 h-7 rounded-lg bg-[#F4F2EE] border border-[#C0B9AD] flex items-center justify-center text-[#9E720B] shrink-0">
+              <i data-lucide="activity" class="w-3.5 h-3.5"></i>
             </div>
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-xs font-extrabold text-[#0C2D63]">Check-in Readiness</span>
-                <span id="athlete-readiness-summary-pill" class="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border ${meta.pillClass}">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1 min-w-0">
+                <span class="text-[11px] font-extrabold text-[#0C2D63] leading-tight">Check-in Readiness</span>
+                <span id="athlete-readiness-summary-pill" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border leading-tight ${meta.pillClass}">
                   ${isFilled ? `${avg}/5 • ${meta.label}` : 'Pendiente'}
                 </span>
               </div>
               ${metricsMini}
             </div>
           </div>
-          <button type="button" onclick="openReadinessCheckinModal({ sessionDate: '${escapeAttr(targetSes.date)}', startAfterSubmit: false })" class="min-h-[36px] px-3 py-1.5 rounded-full bg-[#FFFFFF] hover:bg-[#234987] text-[#234987] hover:text-[#FFFFFF] border border-[#234987]/50 text-[11px] font-mono font-bold flex items-center gap-1.5 transition-colors shrink-0">
-            <i data-lucide="${isFilled ? 'edit-3' : 'clipboard-check'}" class="w-3.5 h-3.5"></i>
+          <button type="button" onclick="openReadinessCheckinModal({ sessionDate: '${escapeAttr(targetSes.date)}', startAfterSubmit: false })" class="ml-auto min-h-[30px] px-2.5 py-1 rounded-full bg-[#FFFFFF] hover:bg-[#234987] text-[#234987] hover:text-[#FFFFFF] border border-[#234987]/50 text-[10px] font-mono font-bold flex items-center gap-1 transition-colors shrink-0">
+            <i data-lucide="${isFilled ? 'edit-3' : 'clipboard-check'}" class="w-3 h-3 shrink-0"></i>
             <span>${isFilled ? 'Editar Check-in' : 'Completar'}</span>
           </button>
         </div>
@@ -10846,30 +11184,30 @@ function jsonResponse(obj) {
 
       if (bodyEl) {
         bodyEl.innerHTML = `
-          <div class="flex items-center justify-between gap-2 bg-[#F4F2EE]/65 border border-[#C0B9AD] rounded-2xl px-3.5 py-2">
-            <span class="text-[11px] font-mono text-[#0C2D63]/80 font-semibold">Estado calculado:</span>
-            <span id="readiness-modal-summary-pill" class="text-[11px] font-mono font-bold px-3 py-1 rounded-full border ${meta.pillClass}">
+          <div class="flex items-center justify-between gap-2 bg-[#F4F2EE]/65 border border-[#C0B9AD] rounded-xl px-3 py-1.5 min-w-0">
+            <span class="text-[11px] font-mono text-[#0C2D63]/80 font-semibold truncate">Estado calculado:</span>
+            <span id="readiness-modal-summary-pill" class="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border shrink-0 ${meta.pillClass}">
               ${avg !== null ? `Promedio: ${avg}/5 • ${meta.label}` : 'Sin completar'}
             </span>
           </div>
           ${readinessMetrics.map(m => `
-            <div class="bg-[#F4F2EE]/65 border border-[#C0B9AD] rounded-2xl p-3 space-y-2">
+            <div class="bg-[#F4F2EE]/65 border border-[#C0B9AD] rounded-xl p-2 space-y-1.5 min-w-0">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-bold text-[#0C2D63] flex items-center gap-1.5">
-                  <i data-lucide="${m.icon}" class="w-3.5 h-3.5 text-[#9E720B]"></i>
+                <span class="text-xs font-bold text-[#0C2D63] flex items-center gap-1.5 truncate">
+                  <i data-lucide="${m.icon}" class="w-3.5 h-3.5 text-[#9E720B] shrink-0"></i>
                   ${m.label}
                 </span>
-                <span class="text-[10px] font-mono text-[#0C2D63]/60">1 a 5</span>
+                <span class="text-[10px] font-mono text-[#0C2D63]/60 shrink-0">1 a 5</span>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
                 ${[1, 2, 3, 4, 5].map(n => {
                   const active = rd[m.key] === n;
-                  return `<button type="button" data-readiness-btn="${m.key}" data-val="${n}" onclick="setAthleteReadinessMetric('${m.key}', ${n})" class="${active ? 'trena-readiness-btn min-h-[44px] flex-1 rounded-2xl border font-mono text-sm font-extrabold transition-all flex items-center justify-center bg-[#234987] text-[#FFFFFF] border-[#234987] shadow-md' : 'trena-readiness-btn min-h-[44px] flex-1 rounded-2xl border font-mono text-sm font-bold transition-all flex items-center justify-center bg-[#FFFFFF] hover:bg-[#F4F2EE] text-[#0C2D63] border-[#C0B9AD]'}">${n}</button>`;
+                  return `<button type="button" data-readiness-btn="${m.key}" data-val="${n}" onclick="setAthleteReadinessMetric('${m.key}', ${n})" class="${active ? 'trena-readiness-btn min-h-[36px] h-9 flex-1 min-w-0 rounded-xl border font-mono text-xs font-extrabold transition-all flex items-center justify-center bg-[#234987] text-[#FFFFFF] border-[#234987] shadow-md' : 'trena-readiness-btn min-h-[36px] h-9 flex-1 min-w-0 rounded-xl border font-mono text-xs font-bold transition-all flex items-center justify-center bg-[#FFFFFF] hover:bg-[#F4F2EE] text-[#0C2D63] border-[#C0B9AD]'}">${n}</button>`;
                 }).join('')}
               </div>
             </div>
           `).join('')}
-          <p class="text-[11px] font-mono text-[#0C2D63]/65 text-center">1 = Muy bajo / Mucha fatiga · 5 = Óptimo / Fresco</p>
+          <p class="text-[10px] font-mono text-[#0C2D63]/65 text-center leading-tight">1 = Muy bajo / Mucha fatiga · 5 = Óptimo / Fresco</p>
         `;
       }
 
@@ -10957,8 +11295,8 @@ function jsonResponse(obj) {
         const bVal = Number(btn.getAttribute('data-val'));
         const isActive = session.readiness[metric] === bVal;
         btn.className = isActive
-          ? 'trena-readiness-btn min-h-[44px] flex-1 rounded-2xl border font-mono text-sm font-extrabold transition-all flex items-center justify-center bg-[#234987] text-[#FFFFFF] border-[#234987] shadow-md'
-          : 'trena-readiness-btn min-h-[44px] flex-1 rounded-2xl border font-mono text-sm font-bold transition-all flex items-center justify-center bg-[#FFFFFF] hover:bg-[#F4F2EE] text-[#0C2D63] border-[#C0B9AD]';
+          ? 'trena-readiness-btn min-h-[36px] h-9 flex-1 min-w-0 rounded-xl border font-mono text-xs font-extrabold transition-all flex items-center justify-center bg-[#234987] text-[#FFFFFF] border-[#234987] shadow-md'
+          : 'trena-readiness-btn min-h-[36px] h-9 flex-1 min-w-0 rounded-xl border font-mono text-xs font-bold transition-all flex items-center justify-center bg-[#FFFFFF] hover:bg-[#F4F2EE] text-[#0C2D63] border-[#C0B9AD]';
       });
 
       const avg = session.readiness.promedio;
@@ -11076,30 +11414,44 @@ function jsonResponse(obj) {
         const exCardsHtml = blk.exercises.map(item => {
           const isDone = Boolean(item.realizado);
           const expandByDefault = !isDone && expandedAthleteCardUids.has(item.uid);
-          const restSec = parseRestDurationToSeconds(item.descanso);
+          const cleanSeries = sanitizeWorkoutTextField(item.series, '3');
+          const cleanReps = sanitizeWorkoutTextField(item.reps, '10');
+          const cleanDescanso = sanitizeWorkoutTextField(item.descanso, '—');
+          const cleanTempo = sanitizeWorkoutTextField(item.tempo, '');
+          const restSec = parseRestDurationToSeconds(cleanDescanso === '—' ? item.descanso : cleanDescanso);
           const lastRef = getLastExecutionReference(state.selectedAthleteViewId, item.nombre, session.date);
-          const targetRpe = item.rpePrescrito !== undefined && item.rpePrescrito !== null && item.rpePrescrito !== ''
+          const rawTargetRpe = item.rpePrescrito !== undefined && item.rpePrescrito !== null && item.rpePrescrito !== ''
             ? item.rpePrescrito
             : (item.rpe || 8);
-          const displayLoad = item.cargaReal || item.carga || 'A definir';
+          const targetRpe = sanitizeWorkoutTextField(rawTargetRpe, '8');
+          const displayLoad = normalizeLoadText(item.cargaReal || item.carga);
+          const rawExecLoad = sanitizeWorkoutTextField(item.cargaReal || '', '');
+          const normalizedPrescribedLoad = normalizeLoadText(item.carga);
+          const execLoadInputVal = rawExecLoad && rawExecLoad !== 'TBD' && !/^a definir$/i.test(rawExecLoad)
+            ? rawExecLoad
+            : (normalizedPrescribedLoad !== 'TBD' ? normalizedPrescribedLoad : '');
+          const execRepsInputVal = sanitizeWorkoutTextField(item.repsReal, '');
+          const lastRefLoad = lastRef && lastRef.cargaReal ? normalizeLoadText(lastRef.cargaReal) : '—';
+          const lastRefReps = lastRef && lastRef.repsDisplay ? sanitizeWorkoutTextField(lastRef.repsDisplay, '—') : '—';
+          const lastRefRpe = lastRef && lastRef.rpe ? sanitizeWorkoutTextField(lastRef.rpe, '—') : '—';
 
           const switchBtnHtml = `
-            <button type="button" role="switch" aria-checked="${isDone ? 'true' : 'false'}" aria-label="${isDone ? 'Marcar como pendiente' : 'Marcar ejercicio finalizado'}" onclick="event.stopPropagation(); toggleExerciseDone('${item.uid}')" class="shrink-0 inline-flex items-center gap-1.5 min-h-[38px] pl-2 pr-1.5 py-1 rounded-full border transition-all ${
+            <button type="button" role="switch" aria-checked="${isDone ? 'true' : 'false'}" aria-label="${isDone ? 'Marcar como pendiente' : 'Marcar ejercicio finalizado'}" onclick="event.stopPropagation(); toggleExerciseDone('${item.uid}')" class="shrink-0 inline-flex items-center gap-1.5 min-h-[34px] pl-2 pr-1 py-0.5 rounded-full border transition-all ${
               isDone
                 ? 'bg-[#234987]/15 border-[#234987]/60 text-[#234987]'
                 : 'bg-[#F4F2EE] border-[#C0B9AD] text-[#0C2D63]/75 hover:border-[#234987]'
             }" title="${isDone ? 'Ejercicio finalizado (toca para desmarcar)' : 'Finalizar ejercicio'}">
               <span class="text-[10px] font-mono font-bold uppercase tracking-wide">${isDone ? 'Realizado' : 'Listo'}</span>
-              <span class="relative inline-flex items-center w-9 h-5 rounded-full transition-colors ${isDone ? 'bg-[#234987]' : 'bg-[#C0B9AD]'}">
-                <span class="inline-block w-4 h-4 rounded-full bg-[#FFFFFF] shadow-sm transform transition-transform ${isDone ? 'translate-x-4' : 'translate-x-0.5'}"></span>
+              <span class="relative inline-flex items-center w-8 h-[18px] rounded-full transition-colors ${isDone ? 'bg-[#234987]' : 'bg-[#C0B9AD]'}">
+                <span class="inline-block w-3.5 h-3.5 rounded-full bg-[#FFFFFF] shadow-sm transform transition-transform ${isDone ? 'translate-x-3.5' : 'translate-x-0.5'}"></span>
               </span>
             </button>
           `;
 
           if (isDone) {
             return `
-              <div id="ath-card-${item.uid}" class="exercise-done-card border rounded-2xl px-3.5 py-2.5 transition-all">
-                <div class="flex items-center justify-between gap-2.5">
+              <div id="ath-card-${item.uid}" class="exercise-done-card border rounded-2xl px-3 py-2 transition-all overflow-hidden">
+                <div class="flex items-center justify-between gap-2 min-w-0">
                   <div class="min-w-0 flex-1 flex items-start gap-2">
                     <span class="mt-0.5 w-5 h-5 rounded-full bg-[#234987] text-[#FFFFFF] flex items-center justify-center shrink-0">
                       <i data-lucide="check" class="w-3 h-3 stroke-[3]"></i>
@@ -11117,51 +11469,51 @@ function jsonResponse(obj) {
 
           return `
             <div id="ath-card-${item.uid}" class="bg-[#FFFFFF] border border-[#C0B9AD] rounded-2xl transition-all overflow-hidden">
-              <div class="p-3 space-y-2">
+              <div class="p-3 space-y-2 min-w-0">
                 <!-- Fila 1: Nombre completo (sin cortar) + Switch de finalizado -->
-                <div class="flex items-start justify-between gap-2.5">
+                <div class="flex items-start justify-between gap-2 min-w-0">
                   <h4 class="text-sm sm:text-base font-extrabold text-[#0C2D63] leading-snug break-words whitespace-normal min-w-0 flex-1">${escapeAttr(item.nombre)}</h4>
                   ${switchBtnHtml}
                 </div>
 
-                <!-- Fila 2: Series, Repeticiones, Carga y Descanso (compacto móvil) -->
-                <div class="grid grid-cols-4 gap-1 text-center">
-                  <div class="bg-[#F4F2EE]/65 border border-[#C0B9AD]/80 rounded-lg px-1 py-1 leading-tight">
-                    <span class="block text-[8px] font-mono uppercase tracking-tight text-[#0C2D63]/65 leading-none mb-0.5">Series</span>
-                    <strong class="text-[11px] font-mono font-extrabold text-[#0C2D63] leading-tight break-words">${escapeAttr(item.series)}</strong>
+                <!-- Fila 2: Series, Repeticiones, Carga y Descanso (compacto móvil, alineado) -->
+                <div class="grid grid-cols-4 gap-1 items-stretch text-center min-w-0">
+                  <div class="min-w-0 overflow-hidden bg-[#F4F2EE]/75 border border-[#C0B9AD]/80 rounded-lg px-1 py-1.5 flex flex-col justify-center items-center">
+                    <span class="block w-full text-[8px] font-mono uppercase tracking-tight text-[#0C2D63]/65 leading-none mb-0.5 truncate">Series</span>
+                    <strong class="block w-full text-[11px] font-mono font-extrabold text-[#0C2D63] leading-tight break-words [overflow-wrap:anywhere]">${escapeAttr(cleanSeries)}</strong>
                   </div>
-                  <div class="bg-[#F4F2EE]/65 border border-[#C0B9AD]/80 rounded-lg px-1 py-1 leading-tight">
-                    <span class="block text-[8px] font-mono uppercase tracking-tight text-[#0C2D63]/65 leading-none mb-0.5">Reps</span>
-                    <strong class="text-[11px] font-mono font-extrabold text-[#0C2D63] leading-tight break-words">${escapeAttr(item.reps)}</strong>
+                  <div class="min-w-0 overflow-hidden bg-[#F4F2EE]/75 border border-[#C0B9AD]/80 rounded-lg px-1 py-1.5 flex flex-col justify-center items-center">
+                    <span class="block w-full text-[8px] font-mono uppercase tracking-tight text-[#0C2D63]/65 leading-none mb-0.5 truncate">Reps</span>
+                    <strong class="block w-full text-[11px] font-mono font-extrabold text-[#0C2D63] leading-tight break-words [overflow-wrap:anywhere]">${escapeAttr(cleanReps)}</strong>
                   </div>
-                  <div class="bg-[#F4F2EE]/65 border border-[#C0B9AD]/80 rounded-lg px-1 py-1 leading-tight">
-                    <span class="block text-[8px] font-mono uppercase tracking-tight text-[#0C2D63]/65 leading-none mb-0.5">Carga</span>
-                    <strong id="ath-carga-pill-${item.uid}" class="text-[11px] font-mono font-extrabold text-[#234987] leading-tight break-words">${escapeAttr(displayLoad)}</strong>
+                  <div class="min-w-0 overflow-hidden bg-[#F4F2EE]/75 border border-[#C0B9AD]/80 rounded-lg px-1 py-1.5 flex flex-col justify-center items-center">
+                    <span class="block w-full text-[8px] font-mono uppercase tracking-tight text-[#0C2D63]/65 leading-none mb-0.5 truncate">Carga</span>
+                    <strong id="ath-carga-pill-${item.uid}" class="block w-full text-[11px] font-mono font-extrabold text-[#234987] leading-tight break-words [overflow-wrap:anywhere]">${escapeAttr(displayLoad)}</strong>
                   </div>
-                  <div class="bg-[#F4F2EE]/65 border border-[#C0B9AD]/80 rounded-lg px-1 py-1 leading-tight">
-                    <span class="block text-[8px] font-mono uppercase tracking-tight text-[#0C2D63]/65 leading-none mb-0.5">Descanso</span>
-                    <strong class="text-[11px] font-mono font-extrabold text-[#9E720B] leading-tight break-words">${escapeAttr(item.descanso || '—')}</strong>
+                  <div class="min-w-0 overflow-hidden bg-[#F4F2EE]/75 border border-[#C0B9AD]/80 rounded-lg px-1 py-1.5 flex flex-col justify-center items-center">
+                    <span class="block w-full text-[8px] font-mono uppercase tracking-tight text-[#0C2D63]/65 leading-none mb-0.5 truncate">Descanso</span>
+                    <strong class="block w-full text-[11px] font-mono font-extrabold text-[#9E720B] leading-tight break-words [overflow-wrap:anywhere]">${escapeAttr(cleanDescanso)}</strong>
                   </div>
                 </div>
 
                 <!-- Meta secundaria compacta -->
-                <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10px] font-mono text-[#0C2D63]/75">
+                <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10px] font-mono text-[#0C2D63]/75 min-w-0">
                   <span class="text-[#9E720B] font-bold">RPE ${escapeAttr(targetRpe)}</span>
-                  ${item.tempo ? `<span>• Tempo ${escapeAttr(item.tempo)}</span>` : ''}
-                  ${item.equipamiento ? `<span>• ${escapeAttr(item.equipamiento)}</span>` : ''}
-                  <span class="inline-flex items-center gap-1 text-[#9E720B]">
+                  ${cleanTempo ? `<span class="break-words">• Tempo ${escapeAttr(cleanTempo)}</span>` : ''}
+                  ${item.equipamiento ? `<span class="break-words">• ${escapeAttr(item.equipamiento)}</span>` : ''}
+                  <span class="inline-flex items-center gap-1 text-[#9E720B] min-w-0 break-words">
                     <i data-lucide="history" class="w-3 h-3 shrink-0"></i>
-                    <span>${lastRef ? `Últ: ${escapeAttr(lastRef.cargaReal || '—')} | ${escapeAttr(lastRef.repsDisplay || '—')} (RPE ${escapeAttr(lastRef.rpe || '—')})` : '1ª vez'}</span>
+                    <span class="break-words">${lastRef ? `Últ: ${escapeAttr(lastRefLoad)} | ${escapeAttr(lastRefReps)} (RPE ${escapeAttr(lastRefRpe)})` : '1ª vez'}</span>
                   </span>
                 </div>
                 ${item.notas ? `
-                  <p class="text-[11px] text-[#0C2D63]/85 bg-[#F4F2EE]/55 border border-[#C0B9AD]/70 rounded-xl px-2.5 py-1 leading-snug break-words">
+                  <p class="text-[11px] text-[#0C2D63]/85 bg-[#F4F2EE]/55 border border-[#C0B9AD]/70 rounded-xl px-2.5 py-1 leading-snug break-words [overflow-wrap:anywhere]">
                     <strong class="text-[#234987]">Nota:</strong> ${escapeAttr(item.notas)}
                   </p>
                 ` : ''}
 
                 <!-- Fila 3: Video, Descanso y botón lápiz alineados en una fila -->
-                <div class="flex items-center gap-1.5 pt-0.5">
+                <div class="flex items-center gap-1.5 pt-0.5 min-w-0">
                   ${hasValidVideoUrl(item.youtube) ? `
                     <button type="button" onclick="event.stopPropagation(); openAthleteVideoModalByUid('${item.uid}')" class="min-h-[34px] px-2.5 py-1 rounded-lg bg-[#F4F2EE] hover:bg-[#B83B2E]/15 text-[#0C2D63] hover:text-[#B83B2E] border border-[#C0B9AD] text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors">
                       <i data-lucide="play-circle" class="w-3.5 h-3.5 text-[#B83B2E] shrink-0"></i>
@@ -11171,7 +11523,7 @@ function jsonResponse(obj) {
                   ${restSec > 0 ? `
                     <button type="button" onclick="event.stopPropagation(); startRestTimerForUid('${item.uid}', ${restSec})" class="min-h-[34px] px-2.5 py-1 rounded-lg bg-[#F4F2EE] hover:bg-[#D29E1F]/25 text-[#9E720B] border border-[#C0B9AD] hover:border-[#D29E1F] text-[11px] font-mono font-bold inline-flex items-center gap-1 min-w-0 transition-colors">
                       <i data-lucide="timer" class="w-3.5 h-3.5 shrink-0"></i>
-                      <span class="truncate">Descanso ${escapeAttr(item.descanso)}</span>
+                      <span class="truncate">Descanso ${escapeAttr(cleanDescanso)}</span>
                     </button>
                   ` : ''}
                   <button id="ath-mod-btn-${item.uid}" type="button" onclick="event.stopPropagation(); toggleAthleteCardExpand('${item.uid}')" aria-label="Modificar registro" aria-expanded="${expandByDefault ? 'true' : 'false'}" title="${expandByDefault ? 'Ocultar edición' : 'Modificar registro'}" class="ml-auto w-[34px] h-[34px] rounded-lg border inline-flex items-center justify-center shrink-0 transition-colors ${
@@ -11185,32 +11537,32 @@ function jsonResponse(obj) {
               </div>
 
               <!-- Registro Real del Atleta (colapsado por defecto, compacto móvil) -->
-              <div id="ath-body-${item.uid}" class="${expandByDefault ? '' : 'hidden'} px-3.5 pb-3.5 pt-2.5 border-t border-[#C0B9AD]/80 bg-[#FFFFFF]/65 space-y-2.5">
-                <div class="grid grid-cols-2 gap-2">
-                  <div>
-                    <label class="block text-[10px] font-mono uppercase text-[#0C2D63]/70 font-semibold mb-1">Carga usada</label>
-                    <input type="text" value="${escapeAttr(item.cargaReal || item.carga || '')}" placeholder="Ej. 60 kg" onclick="event.stopPropagation()" oninput="updateAthleteExecution('${item.uid}', 'cargaReal', this.value)" onblur="flushAthleteExecutionSave()" class="w-full min-h-[40px] bg-[#FFFFFF] border border-[#C0B9AD] focus:border-[#234987] rounded-xl px-2.5 py-1.5 text-xs font-mono font-bold text-[#0C2D63] outline-none" />
+              <div id="ath-body-${item.uid}" class="${expandByDefault ? '' : 'hidden'} px-3 pb-3 pt-2.5 border-t border-[#C0B9AD]/80 bg-[#FFFFFF]/65 space-y-2.5 min-w-0">
+                <div class="grid grid-cols-2 gap-2 min-w-0">
+                  <div class="min-w-0">
+                    <label class="block text-[10px] font-mono uppercase text-[#0C2D63]/70 font-semibold mb-1 truncate">Carga usada</label>
+                    <input type="text" value="${escapeAttr(execLoadInputVal)}" placeholder="TBD / ej. 60 kg" onclick="event.stopPropagation()" oninput="updateAthleteExecution('${item.uid}', 'cargaReal', this.value)" onblur="flushAthleteExecutionSave()" class="w-full min-w-0 min-h-[40px] bg-[#FFFFFF] border border-[#C0B9AD] focus:border-[#234987] rounded-xl px-2.5 py-1.5 text-xs font-mono font-bold text-[#0C2D63] outline-none" />
                   </div>
-                  <div>
-                    <label class="block text-[10px] font-mono uppercase text-[#0C2D63]/70 font-semibold mb-1">Reps / Series reales</label>
-                    <input type="text" value="${escapeAttr(item.repsReal || '')}" placeholder="Ej. ${escapeAttr(item.series)}×${escapeAttr(item.reps)}" onclick="event.stopPropagation()" oninput="updateAthleteExecution('${item.uid}', 'repsReal', this.value)" onblur="flushAthleteExecutionSave()" class="w-full min-h-[40px] bg-[#FFFFFF] border border-[#C0B9AD] focus:border-[#234987] rounded-xl px-2.5 py-1.5 text-xs font-mono font-bold text-[#0C2D63] outline-none" />
+                  <div class="min-w-0">
+                    <label class="block text-[10px] font-mono uppercase text-[#0C2D63]/70 font-semibold mb-1 truncate">Reps / Series reales</label>
+                    <input type="text" value="${escapeAttr(execRepsInputVal)}" placeholder="Ej. ${escapeAttr(cleanSeries)}×${escapeAttr(cleanReps)}" onclick="event.stopPropagation()" oninput="updateAthleteExecution('${item.uid}', 'repsReal', this.value)" onblur="flushAthleteExecutionSave()" class="w-full min-w-0 min-h-[40px] bg-[#FFFFFF] border border-[#C0B9AD] focus:border-[#234987] rounded-xl px-2.5 py-1.5 text-xs font-mono font-bold text-[#0C2D63] outline-none" />
                   </div>
-                  <div>
-                    <label class="block text-[10px] font-mono uppercase text-[#0C2D63]/70 font-semibold mb-1">RPE (1 - 10)</label>
-                    <select onclick="event.stopPropagation()" onchange="updateAthleteExecution('${item.uid}', 'rpe', Number(this.value)); flushAthleteExecutionSave()" class="w-full min-h-[40px] bg-[#FFFFFF] border border-[#C0B9AD] focus:border-[#234987] rounded-xl px-2.5 py-1.5 text-xs font-mono font-bold text-[#234987] outline-none">
+                  <div class="min-w-0">
+                    <label class="block text-[10px] font-mono uppercase text-[#0C2D63]/70 font-semibold mb-1 truncate">RPE (1 - 10)</label>
+                    <select onclick="event.stopPropagation()" onchange="updateAthleteExecution('${item.uid}', 'rpe', Number(this.value)); flushAthleteExecutionSave()" class="w-full min-w-0 min-h-[40px] bg-[#FFFFFF] border border-[#C0B9AD] focus:border-[#234987] rounded-xl px-2.5 py-1.5 text-xs font-mono font-bold text-[#234987] outline-none">
                       ${[1,2,3,4,5,6,7,8,9,10].map(n =>
-                        `<option value="${n}" ${Number(item.rpe) === n ? 'selected' : ''}>RPE ${n}</option>`
+                        `<option value="${n}" ${extractNumericRpe(item.rpe, 8) === n ? 'selected' : ''}>RPE ${n}</option>`
                       ).join('')}
                     </select>
                   </div>
-                  <div>
-                    <label class="block text-[10px] font-mono uppercase text-[#0C2D63]/70 font-semibold mb-1">Material usado</label>
-                    <input type="text" value="${escapeAttr(item.materialReal || item.equipamiento || '')}" onclick="event.stopPropagation()" oninput="updateAthleteExecution('${item.uid}', 'materialReal', this.value)" onblur="flushAthleteExecutionSave()" class="w-full min-h-[40px] bg-[#FFFFFF] border border-[#C0B9AD] focus:border-[#234987] rounded-xl px-2.5 py-1.5 text-xs text-[#0C2D63] outline-none" />
+                  <div class="min-w-0">
+                    <label class="block text-[10px] font-mono uppercase text-[#0C2D63]/70 font-semibold mb-1 truncate">Material usado</label>
+                    <input type="text" value="${escapeAttr(item.materialReal || item.equipamiento || '')}" onclick="event.stopPropagation()" oninput="updateAthleteExecution('${item.uid}', 'materialReal', this.value)" onblur="flushAthleteExecutionSave()" class="w-full min-w-0 min-h-[40px] bg-[#FFFFFF] border border-[#C0B9AD] focus:border-[#234987] rounded-xl px-2.5 py-1.5 text-xs text-[#0C2D63] outline-none" />
                   </div>
                 </div>
-                <div>
+                <div class="min-w-0">
                   <label class="block text-[10px] font-mono uppercase text-[#0C2D63]/70 font-semibold mb-1">Notas rápidas</label>
-                  <input type="text" value="${escapeAttr(item.notaAtleta || '')}" placeholder="Sensaciones o ajustes..." onclick="event.stopPropagation()" oninput="updateAthleteExecution('${item.uid}', 'notaAtleta', this.value)" onblur="flushAthleteExecutionSave()" class="w-full min-h-[40px] bg-[#FFFFFF] border border-[#C0B9AD] focus:border-[#234987] rounded-xl px-2.5 py-1.5 text-xs text-[#0C2D63] outline-none" />
+                  <input type="text" value="${escapeAttr(item.notaAtleta || '')}" placeholder="Sensaciones o ajustes..." onclick="event.stopPropagation()" oninput="updateAthleteExecution('${item.uid}', 'notaAtleta', this.value)" onblur="flushAthleteExecutionSave()" class="w-full min-w-0 min-h-[40px] bg-[#FFFFFF] border border-[#C0B9AD] focus:border-[#234987] rounded-xl px-2.5 py-1.5 text-xs text-[#0C2D63] outline-none" />
                 </div>
               </div>
             </div>
@@ -11222,12 +11574,12 @@ function jsonResponse(obj) {
         const showModePill = blkTimerMeta && blkTimerMeta.blockType && blkTimerMeta.blockType !== 'repeticiones';
 
         return `
-          <div id="ath-block-${blk.key}" class="scroll-mt-20 rounded-3xl border ${accent.border} bg-[#FFFFFF]/95 overflow-hidden shadow-md">
-            <div onclick="toggleAthleteBlock('${blk.key}')" role="button" tabindex="0" class="w-full px-4 py-3.5 ${accent.bg} hover:brightness-105 flex flex-wrap items-center justify-between gap-2 text-left transition-all cursor-pointer select-none min-h-[48px]">
-              <div class="flex items-center gap-2.5 min-w-0">
+          <div id="ath-block-${blk.key}" class="scroll-mt-20 rounded-3xl border ${accent.border} bg-[#FFFFFF] overflow-hidden shadow-md">
+            <div onclick="toggleAthleteBlock('${blk.key}')" role="button" tabindex="0" class="w-full px-3.5 py-3 ${accent.bg} hover:brightness-105 flex flex-wrap items-center justify-between gap-2 text-left transition-all cursor-pointer select-none min-h-[44px]">
+              <div class="flex items-center gap-2 min-w-0 flex-1">
                 <i data-lucide="${isBlockOpen ? 'chevron-down' : 'chevron-right'}" class="w-4 h-4 text-[#0C2D63] shrink-0"></i>
                 <span class="w-2.5 h-2.5 rounded-full ${accent.dot} shrink-0"></span>
-                <div class="min-w-0">
+                <div class="min-w-0 flex-1">
                   <div class="flex flex-wrap items-center gap-1.5">
                     <h4 class="text-sm sm:text-base font-extrabold text-[#0C2D63] tracking-tight break-words whitespace-normal">${escapeAttr(blk.titulo)}</h4>
                     ${showModePill ? `<span class="px-2 py-0.5 rounded-full bg-[#D29E1F]/15 border border-[#D29E1F]/50 text-[#9E720B] text-[10px] font-mono font-bold uppercase">${escapeAttr(blkTimerMeta.preset.shortLabel)}</span>` : ''}
@@ -11237,22 +11589,22 @@ function jsonResponse(obj) {
               </div>
               <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-mono min-w-0 max-w-full">
                 ${showBlockStartTimer ? `
-                  <button type="button" onclick="event.stopPropagation(); startBlockTimer('${blk.key}')" class="min-h-[36px] px-3 py-1 rounded-full bg-[#234987] hover:bg-[#19396E] text-[#FFFFFF] font-bold flex items-center gap-1.5 shadow-sm transition-colors" title="Iniciar cronómetro ${escapeAttr(blkTimerMeta.preset.shortLabel)}">
+                  <button type="button" onclick="event.stopPropagation(); startBlockTimer('${blk.key}')" class="min-h-[34px] px-3 py-1 rounded-full bg-[#234987] hover:bg-[#19396E] text-[#FFFFFF] font-bold flex items-center gap-1.5 shadow-sm transition-colors" title="Iniciar cronómetro ${escapeAttr(blkTimerMeta.preset.shortLabel)}">
                     <i data-lucide="play" class="w-3 h-3"></i>
                     <span>Iniciar ${escapeAttr(blkTimerMeta.preset.shortLabel)}</span>
                   </button>
                 ` : ''}
-                ${blk.rondas ? `<span class="px-2.5 py-0.5 rounded-full bg-[#FFFFFF]/85 border border-[#C0B9AD] text-[#0C2D63]">${escapeAttr(blk.rondas)}</span>` : ''}
+                ${blk.rondas ? `<span class="px-2.5 py-0.5 rounded-full bg-[#FFFFFF]/85 border border-[#C0B9AD] text-[#0C2D63] max-w-full break-words">${escapeAttr(blk.rondas)}</span>` : ''}
                 ${blk.descansoBloque ? (!showBlockStartTimer && blockRestSec > 0
-                  ? `<button type="button" onclick="event.stopPropagation(); startRestTimer(${blockRestSec}, 'Bloque ${escapeAttr(blk.code)}')" class="min-h-[36px] px-2.5 py-1 rounded-full bg-[#FFFFFF]/85 hover:bg-[#D29E1F]/20 border border-[#D29E1F]/45 text-[#9E720B] flex items-center gap-1" title="Iniciar descanso de bloque"><i data-lucide="timer" class="w-3 h-3"></i>${escapeAttr(blk.descansoBloque)}</button>`
-                  : `<span class="px-2.5 py-0.5 rounded-full bg-[#FFFFFF]/85 border border-[#C0B9AD] text-[#0C2D63]/90">${escapeAttr(blk.descansoBloque)}</span>`
+                  ? `<button type="button" onclick="event.stopPropagation(); startRestTimer(${blockRestSec}, 'Bloque ${escapeAttr(blk.code)}')" class="min-h-[34px] px-2.5 py-1 rounded-full bg-[#FFFFFF]/85 hover:bg-[#D29E1F]/20 border border-[#D29E1F]/45 text-[#9E720B] flex items-center gap-1 max-w-full break-words" title="Iniciar descanso de bloque"><i data-lucide="timer" class="w-3 h-3 shrink-0"></i><span>${escapeAttr(blk.descansoBloque)}</span></button>`
+                  : `<span class="px-2.5 py-0.5 rounded-full bg-[#FFFFFF]/85 border border-[#C0B9AD] text-[#0C2D63]/90 max-w-full break-words">${escapeAttr(blk.descansoBloque)}</span>`
                 ) : ''}
                 ${blockTotal > 0 ? `<span class="px-2.5 py-0.5 rounded-full font-bold ${blockDone === blockTotal ? 'bg-[#234987] text-[#FFFFFF]' : 'bg-[#FFFFFF] text-[#234987] border border-[#234987]/45'}">${blockDone}/${blockTotal}</span>` : ''}
                 <span class="text-[10px] uppercase text-[#0C2D63]/75 hidden sm:inline">${isBlockOpen ? 'Ocultar' : 'Desplegar'}</span>
               </div>
             </div>
 
-            <div class="${isBlockOpen ? '' : 'hidden'} p-3 sm:p-4 space-y-3 border-t border-[#C0B9AD]/70">
+            <div class="${isBlockOpen ? '' : 'hidden'} p-2.5 sm:p-4 space-y-2.5 border-t border-[#C0B9AD]/70">
               ${exCardsHtml || '<p class="text-xs text-[#0C2D63]/65">Sin ejercicios en este bloque.</p>'}
             </div>
           </div>
@@ -11265,36 +11617,34 @@ function jsonResponse(obj) {
 
       workspace.innerHTML = `
         <div class="bg-[#FFFFFF] border border-[#C0B9AD] rounded-3xl overflow-hidden">
-          <div class="bg-[#234987]/12 border-b border-[#234987]/30 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
+          <div class="bg-[#234987]/10 border-b border-[#234987]/30 px-3.5 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-[10px] font-mono uppercase tracking-wider text-[#234987] font-bold">Pauta del Día • ${formatHumanDate(session.date)}</span>
                 ${sessionTypeBadge}
               </div>
-              <h3 class="text-base sm:text-lg font-extrabold text-[#0C2D63] mt-0.5">${escapeAttr(session.titulo)}</h3>
+              <h3 class="text-base sm:text-lg font-extrabold text-[#0C2D63] mt-0.5 break-words whitespace-normal">${escapeAttr(session.titulo)}</h3>
             </div>
-            <div class="flex items-center gap-3">
-              <div class="text-right">
-                <span class="text-xs font-mono font-bold text-[#234987]">${progressPct}% Completado</span>
-                <div class="w-28 h-2 bg-[#FFFFFF] rounded-full overflow-hidden mt-1 border border-[#C0B9AD]/50">
-                  <div class="h-full bg-[#234987] transition-all duration-300" style="width: ${progressPct}%"></div>
-                </div>
+            <div class="w-full sm:w-auto flex items-center justify-between sm:block sm:text-right gap-2 shrink-0">
+              <span class="text-xs font-mono font-bold text-[#234987]">${progressPct}% Completado</span>
+              <div class="w-28 h-2 bg-[#FFFFFF] rounded-full overflow-hidden sm:mt-1 border border-[#C0B9AD]/50">
+                <div class="h-full bg-[#234987] transition-all duration-300" style="width: ${progressPct}%"></div>
               </div>
             </div>
           </div>
 
-          <div class="p-4 sm:p-5 space-y-3">
-            ${session.notas ? `<p class="text-xs text-[#0C2D63]/90 bg-[#F4F2EE] border border-[#C0B9AD] rounded-2xl px-3.5 py-2.5"><strong class="text-[#234987]">Nota del Coach:</strong> ${escapeAttr(session.notas)}</p>` : ''}
+          <div class="p-3.5 sm:p-5 space-y-2.5">
+            ${session.notas ? `<p class="text-xs text-[#0C2D63]/90 bg-[#F4F2EE] border border-[#C0B9AD] rounded-2xl px-3 py-2 break-words"><strong class="text-[#234987]">Nota del Coach:</strong> ${escapeAttr(session.notas)}</p>` : ''}
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0">
                 ${previewBullets}
               </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="setAllAthleteBlocksExpanded(true)" class="min-h-[40px] px-3 py-1.5 rounded-full bg-[#F4F2EE] hover:bg-[#234987]/15 border border-[#C0B9AD] hover:border-[#234987]/60 text-[11px] font-mono font-semibold text-[#0C2D63] hover:text-[#234987] flex items-center gap-1 transition-colors">
+              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                <button type="button" onclick="setAllAthleteBlocksExpanded(true)" class="min-h-[36px] px-2.5 py-1 rounded-full bg-[#F4F2EE] hover:bg-[#234987]/15 border border-[#C0B9AD] hover:border-[#234987]/60 text-[11px] font-mono font-semibold text-[#0C2D63] hover:text-[#234987] flex items-center gap-1 transition-colors">
                   <i data-lucide="chevrons-down-up" class="w-3.5 h-3.5"></i>
                   <span>Desplegar todo</span>
                 </button>
-                <button type="button" onclick="setAllAthleteBlocksExpanded(false)" class="min-h-[40px] px-3 py-1.5 rounded-full bg-[#F4F2EE] hover:bg-[#E8E4DD] border border-[#C0B9AD] text-[11px] font-mono font-semibold text-[#0C2D63]/80 hover:text-[#0C2D63] flex items-center gap-1 transition-colors">
+                <button type="button" onclick="setAllAthleteBlocksExpanded(false)" class="min-h-[36px] px-2.5 py-1 rounded-full bg-[#F4F2EE] hover:bg-[#E8E4DD] border border-[#C0B9AD] text-[11px] font-mono font-semibold text-[#0C2D63]/80 hover:text-[#0C2D63] flex items-center gap-1 transition-colors">
                   <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5"></i>
                   <span>Cerrar todo</span>
                 </button>
@@ -11534,7 +11884,7 @@ function jsonResponse(obj) {
       session.athleteDirty = true;
       if (field === 'cargaReal') {
         const pill = document.getElementById(`ath-carga-pill-${uid}`);
-        if (pill) pill.textContent = String(value || ex.carga || '');
+        if (pill) pill.textContent = normalizeLoadText(value || ex.carga);
       }
       scheduleAthleteExecSave();
     }
@@ -11868,22 +12218,22 @@ function jsonResponse(obj) {
           nombre: e.nombre,
           zona: e.zona || 'Full Body',
           grupo: e.grupo || 'General',
-          series: e.series,
-          reps: e.reps,
-          descanso: e.descanso || '75s',
-          tempo: e.tempo || '',
+          series: sanitizeWorkoutTextField(e.series, '3'),
+          reps: sanitizeWorkoutTextField(e.reps, '10'),
+          descanso: sanitizeWorkoutTextField(e.descanso, '75s'),
+          tempo: sanitizeWorkoutTextField(e.tempo, ''),
           notas: e.notas || '',
           youtube: e.youtube || '',
           equipamiento: e.equipamiento || 'Libre',
-          rpePrescrito: (e.rpePrescrito !== undefined && e.rpePrescrito !== null && e.rpePrescrito !== '') ? Number(e.rpePrescrito) : (e.rpe || 8),
-          cargaPrescrita: e.carga,
-          cargaReal: e.cargaReal || e.carga,
-          repsReal: e.repsReal !== undefined ? String(e.repsReal) : '',
+          rpePrescrito: sanitizeWorkoutTextField(e.rpePrescrito !== undefined && e.rpePrescrito !== null && e.rpePrescrito !== '' ? e.rpePrescrito : (e.rpe || 8), '8'),
+          cargaPrescrita: normalizeLoadText(e.carga),
+          cargaReal: normalizeLoadText(e.cargaReal || e.carga),
+          repsReal: sanitizeWorkoutTextField(e.repsReal !== undefined ? String(e.repsReal) : '', ''),
           materialReal: e.materialReal || e.equipamiento,
           notaAtleta: e.notaAtleta !== undefined ? String(e.notaAtleta) : '',
           realizado: Boolean(e.realizado),
           estado: Boolean(e.realizado) ? 'realizado' : 'no realizado',
-          rpe: e.rpe || 7
+          rpe: extractNumericRpe(e.rpe, 7)
         }))
       };
 
