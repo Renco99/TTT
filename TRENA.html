@@ -243,6 +243,38 @@
       border-color: rgba(210, 158, 31, 0.50) !important;
       color: #9E720B !important;
     }
+    @keyframes trenaCardSoftPulse {
+      0%, 100% {
+        box-shadow: 0 6px 20px rgba(35, 73, 135, 0.16), 0 0 0 0 rgba(35, 73, 135, 0.28);
+      }
+      50% {
+        box-shadow: 0 10px 26px rgba(35, 73, 135, 0.28), 0 0 0 5px rgba(35, 73, 135, 0.08);
+      }
+    }
+    @keyframes trenaNextCardPulse {
+      0%, 100% {
+        box-shadow: 0 4px 14px rgba(210, 158, 31, 0.16), 0 0 0 0 rgba(210, 158, 31, 0.24);
+      }
+      50% {
+        box-shadow: 0 6px 18px rgba(210, 158, 31, 0.28), 0 0 0 4px rgba(210, 158, 31, 0.08);
+      }
+    }
+    .trena-card-working {
+      border-color: #234987 !important;
+      border-width: 2px !important;
+      animation: trenaCardSoftPulse 1.8s ease-in-out infinite;
+    }
+    .trena-card-next {
+      border-color: #D29E1F !important;
+      border-width: 2px !important;
+      background-color: #FDF8EA !important;
+      animation: trenaNextCardPulse 1.6s ease-in-out infinite;
+    }
+    .trena-card-prep {
+      border-color: #70849F !important;
+      border-width: 2px !important;
+      box-shadow: 0 6px 18px rgba(112, 132, 159, 0.22);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-[#234987]/20 selection:text-[#234987]">
@@ -913,6 +945,9 @@
         <button id="rest-timer-minus-btn" type="button" onclick="adjustRestTimer(-15)" class="px-2 py-1.5 rounded-lg bg-[#F4F2EE] hover:bg-[#E8E4DD] border border-[#C0B9AD] text-[11px] font-mono text-[#0C2D63]">-15s</button>
         <button id="rest-timer-plus-btn" type="button" onclick="adjustRestTimer(15)" class="px-2 py-1.5 rounded-lg bg-[#F4F2EE] hover:bg-[#E8E4DD] border border-[#C0B9AD] text-[11px] font-mono text-[#0C2D63]">+15s</button>
         <button id="rest-timer-round-btn" type="button" onclick="incrementTimerRound()" class="hidden px-2.5 py-1.5 rounded-lg bg-[#D29E1F] hover:bg-[#B58516] text-[#0C2D63] font-bold text-[11px] font-mono transition-colors">+1 Ronda</button>
+        <button id="rest-timer-skip-btn" type="button" onclick="skipBlockTimerStep()" class="hidden p-1.5 rounded-lg bg-[#F4F2EE] hover:bg-[#E8E4DD] border border-[#C0B9AD] text-[#0C2D63]" title="Saltar intervalo">
+          <i data-lucide="skip-forward" class="w-3.5 h-3.5"></i>
+        </button>
         <button id="rest-timer-toggle-btn" type="button" onclick="toggleRestTimerPause()" class="px-2.5 py-1.5 rounded-lg bg-[#234987] hover:bg-[#19396E] text-[#FFFFFF] font-bold text-xs flex items-center gap-1 transition-colors">
           <i data-lucide="pause" class="w-3.5 h-3.5"></i>
           <span>Pausa</span>
@@ -3972,6 +4007,7 @@ function jsonResponse(obj) {
         timerKind: 'none',
         workSec: 0,
         restSec: 90,
+        roundRestSec: 0,
         rounds: 4,
         durationMin: 0,
         rondasText: '4 series',
@@ -3987,6 +4023,7 @@ function jsonResponse(obj) {
         timerKind: 'interval',
         workSec: 40,
         restSec: 20,
+        roundRestSec: 0,
         rounds: 6,
         durationMin: 0,
         rondasText: '6 rondas',
@@ -4002,6 +4039,7 @@ function jsonResponse(obj) {
         timerKind: 'none',
         workSec: 0,
         restSec: 60,
+        roundRestSec: 0,
         rounds: 4,
         durationMin: 0,
         rondasText: '4 rondas',
@@ -4017,6 +4055,7 @@ function jsonResponse(obj) {
         timerKind: 'interval',
         workSec: 30,
         restSec: 15,
+        roundRestSec: 0,
         rounds: 8,
         durationMin: 0,
         rondasText: '8 rondas',
@@ -4032,6 +4071,7 @@ function jsonResponse(obj) {
         timerKind: 'interval',
         workSec: 20,
         restSec: 10,
+        roundRestSec: 0,
         rounds: 8,
         durationMin: 0,
         rondasText: '8 rondas',
@@ -4047,8 +4087,10 @@ function jsonResponse(obj) {
         timerKind: 'emom',
         workSec: 60,
         restSec: 0,
+        roundRestSec: 0,
         rounds: 10,
         durationMin: 10,
+        emomMode: 'rotate',
         rondasText: 'EMOM 10 min',
         descansoText: 'Cada 60s',
         defaultExSeries: '10',
@@ -4062,6 +4104,7 @@ function jsonResponse(obj) {
         timerKind: 'amrap',
         workSec: 0,
         restSec: 0,
+        roundRestSec: 0,
         rounds: 1,
         durationMin: 12,
         rondasText: 'AMRAP 12 min',
@@ -4077,6 +4120,7 @@ function jsonResponse(obj) {
         timerKind: 'stopwatch',
         workSec: 0,
         restSec: 30,
+        roundRestSec: 0,
         rounds: 4,
         durationMin: 15,
         rondasText: '4 rondas (Cap 15m)',
@@ -4115,8 +4159,10 @@ function jsonResponse(obj) {
 
       let workSec = rawCfg ? toNum(rawCfg.workSec, preset.workSec) : preset.workSec;
       let restSec = rawCfg ? toNum(rawCfg.restSec, preset.restSec) : preset.restSec;
+      let roundRestSec = rawCfg ? toNum(rawCfg.roundRestSec, preset.roundRestSec || 0) : (preset.roundRestSec || 0);
       let rounds = rawCfg ? Math.max(1, toNum(rawCfg.rounds, preset.rounds)) : preset.rounds;
       let durationMin = rawCfg ? toNum(rawCfg.durationMin, preset.durationMin) : preset.durationMin;
+      const emomMode = (rawCfg && rawCfg.emomMode === 'all') ? 'all' : (preset.emomMode || 'rotate');
 
       if (!rawCfg) {
         const descText = `${safeBlk.descansoBloque || ''} ${safeBlk.titulo || ''}`.toLowerCase();
@@ -4141,8 +4187,147 @@ function jsonResponse(obj) {
       return {
         blockType,
         preset,
-        timerConfig: { workSec, restSec, rounds, durationMin },
+        timerConfig: { workSec, restSec, roundRestSec, rounds, durationMin, emomMode },
         isTimed: preset.timerKind !== 'none'
+      };
+    }
+
+    function buildBlockIntervalTimeline(blkMeta, exercises) {
+      const safeMeta = blkMeta || {};
+      const preset = safeMeta.preset || BLOCK_MODE_PRESETS.intervalo;
+      const cfg = safeMeta.timerConfig || {};
+      const kind = preset.timerKind;
+      const rounds = Math.max(1, Number(cfg.rounds) || preset.rounds || 1);
+      const rawExList = Array.isArray(exercises)
+        ? exercises.filter(e => e && e.type !== 'block')
+        : [];
+      const list = rawExList.length > 0
+        ? rawExList
+        : [{ uid: '', nombre: preset.shortLabel || 'Intervalo' }];
+      const hasRealEx = rawExList.length > 0;
+      const steps = [];
+
+      if (kind === 'interval') {
+        const workSec = Math.max(5, Number(cfg.workSec) || preset.workSec || 20);
+        const restSec = Math.max(0, Number(cfg.restSec) || 0);
+        const roundRestSec = Math.max(0, Number(cfg.roundRestSec) || 0);
+
+        for (let r = 1; r <= rounds; r++) {
+          for (let i = 0; i < list.length; i++) {
+            const ex = list[i];
+            steps.push({
+              phase: 'work',
+              sec: workSec,
+              round: r,
+              totalRounds: rounds,
+              exUid: hasRealEx ? (ex.uid || '') : '',
+              exName: ex.nombre || `Ejercicio ${i + 1}`,
+              exIndex: i,
+              allExercises: false
+            });
+
+            const isLastExInRound = i === list.length - 1;
+            const isFinalStep = isLastExInRound && r === rounds;
+            if (isFinalStep) continue;
+
+            if (!isLastExInRound) {
+              if (restSec > 0) {
+                const nextEx = list[i + 1];
+                steps.push({
+                  phase: 'rest',
+                  sec: restSec,
+                  round: r,
+                  totalRounds: rounds,
+                  exUid: hasRealEx ? (ex.uid || '') : '',
+                  exName: ex.nombre || `Ejercicio ${i + 1}`,
+                  exIndex: i,
+                  nextExUid: hasRealEx ? (nextEx.uid || '') : '',
+                  nextExName: nextEx.nombre || `Ejercicio ${i + 2}`,
+                  nextExIndex: i + 1,
+                  nextRound: r,
+                  allExercises: false
+                });
+              }
+            } else {
+              const firstNext = list[0];
+              if (roundRestSec > 0) {
+                steps.push({
+                  phase: 'round_rest',
+                  sec: roundRestSec,
+                  round: r,
+                  totalRounds: rounds,
+                  exUid: hasRealEx ? (ex.uid || '') : '',
+                  exName: ex.nombre || `Ejercicio ${i + 1}`,
+                  exIndex: i,
+                  nextExUid: hasRealEx ? (firstNext.uid || '') : '',
+                  nextExName: firstNext.nombre || 'Ejercicio 1',
+                  nextExIndex: 0,
+                  nextRound: r + 1,
+                  allExercises: false
+                });
+              } else if (restSec > 0) {
+                steps.push({
+                  phase: 'rest',
+                  sec: restSec,
+                  round: r,
+                  totalRounds: rounds,
+                  exUid: hasRealEx ? (ex.uid || '') : '',
+                  exName: ex.nombre || `Ejercicio ${i + 1}`,
+                  exIndex: i,
+                  nextExUid: hasRealEx ? (firstNext.uid || '') : '',
+                  nextExName: firstNext.nombre || 'Ejercicio 1',
+                  nextExIndex: 0,
+                  nextRound: r + 1,
+                  allExercises: false
+                });
+              }
+            }
+          }
+        }
+      } else if (kind === 'emom') {
+        const workSec = Math.max(5, Number(cfg.workSec) || preset.workSec || 60);
+        const emomMode = cfg.emomMode === 'all' ? 'all' : 'rotate';
+        const isAllMode = emomMode === 'all' && hasRealEx && list.length > 1;
+
+        for (let r = 1; r <= rounds; r++) {
+          const exIdx = isAllMode ? 0 : ((r - 1) % list.length);
+          const ex = list[exIdx];
+          steps.push({
+            phase: 'work',
+            sec: workSec,
+            round: r,
+            totalRounds: rounds,
+            exUid: isAllMode ? '' : (hasRealEx ? (ex.uid || '') : ''),
+            exName: isAllMode ? `Todos (${list.length} ej.)` : (ex.nombre || `Ejercicio ${exIdx + 1}`),
+            exIndex: exIdx,
+            allExercises: isAllMode
+          });
+        }
+      }
+
+      return steps;
+    }
+
+    function summarizeBlockTimeline(steps) {
+      const list = Array.isArray(steps) ? steps : [];
+      let workCount = 0;
+      let restCount = 0;
+      let roundRestCount = 0;
+      let totalSec = 0;
+      list.forEach(s => {
+        if (!s) return;
+        const sec = Math.max(0, Number(s.sec) || 0);
+        totalSec += sec;
+        if (s.phase === 'work') workCount += 1;
+        else if (s.phase === 'rest') restCount += 1;
+        else if (s.phase === 'round_rest') roundRestCount += 1;
+      });
+      return {
+        totalSec,
+        workCount,
+        restCount,
+        roundRestCount,
+        stepCount: list.length
       };
     }
 
@@ -8667,14 +8852,130 @@ function jsonResponse(obj) {
       }
     }
 
+    function getBlockExercisesInSession(session, blockUid) {
+      const items = (session && Array.isArray(session.ejercicios)) ? session.ejercicios : [];
+      const blkIdx = items.findIndex(i => i && i.uid === blockUid && i.type === 'block');
+      if (blkIdx < 0) return [];
+      const list = [];
+      for (let i = blkIdx + 1; i < items.length; i++) {
+        if (!items[i] || items[i].type === 'block') break;
+        list.push(items[i]);
+      }
+      return list;
+    }
+
+    function formatCoachBlockSummaryText(blk, blockExs) {
+      const blkMeta = inferBlockTimerConfig(blk);
+      const cfg = blkMeta.timerConfig || {};
+      const kind = blkMeta.preset ? blkMeta.preset.timerKind : 'none';
+      const exList = Array.isArray(blockExs) ? blockExs : [];
+      const exCount = exList.length;
+
+      if (kind === 'interval') {
+        const rounds = Math.max(1, Number(cfg.rounds) || 1);
+        const workS = Math.max(5, Number(cfg.workSec) || 20);
+        const restS = Math.max(0, Number(cfg.restSec) || 0);
+        const roundRestS = Math.max(0, Number(cfg.roundRestSec) || 0);
+        if (exCount === 0) {
+          return `Sin ejercicios aún · ${rounds} rondas (${workS}s trabajo / ${restS}s desc)`;
+        }
+        const timeline = buildBlockIntervalTimeline(blkMeta, exList);
+        const summary = summarizeBlockTimeline(timeline);
+        const rrPart = (roundRestS > 0 && rounds > 1) ? ` (pausa ${roundRestS}s e/ronda)` : '';
+        return `${exCount} ejercicio${exCount === 1 ? '' : 's'} × ${rounds} ronda${rounds === 1 ? '' : 's'} = ${summary.workCount} intervalos · Total ${formatTimerSeconds(summary.totalSec)}${rrPart}`;
+      }
+
+      if (kind === 'emom') {
+        const rounds = Math.max(1, Number(cfg.rounds) || 1);
+        const workS = Math.max(5, Number(cfg.workSec) || 60);
+        if (exCount === 0) {
+          return `Sin ejercicios aún · EMOM ${rounds} rondas × ${workS}s`;
+        }
+        const timeline = buildBlockIntervalTimeline(blkMeta, exList);
+        const summary = summarizeBlockTimeline(timeline);
+        if (cfg.emomMode === 'all') {
+          return `Todos los ${exCount} ej. cada ${workS}s × ${rounds} rondas · Total ${formatTimerSeconds(summary.totalSec)}`;
+        }
+        const perExMin = Math.floor(rounds / exCount);
+        const perExMax = Math.ceil(rounds / exCount);
+        const turnsLabel = perExMin === perExMax ? `${perExMin} turno${perExMin === 1 ? '' : 's'} c/u` : `${perExMin}-${perExMax} turnos/ej`;
+        return `${exCount} ej. alternados (1/turno) × ${rounds} min · ${turnsLabel} · Total ${formatTimerSeconds(summary.totalSec)}`;
+      }
+
+      if (kind === 'amrap') {
+        return `AMRAP ${Math.max(1, Number(cfg.durationMin) || 10)} min continuos (${exCount} ejercicio${exCount === 1 ? '' : 's'})`;
+      }
+
+      if (kind === 'stopwatch') {
+        const rounds = Math.max(1, Number(cfg.rounds) || 1);
+        return `Por Tiempo · ${rounds} ronda${rounds === 1 ? '' : 's'} (${exCount} ej.)${cfg.durationMin ? ` · Cap ${cfg.durationMin}m` : ''}`;
+      }
+
+      return '';
+    }
+
+    function syncExercisesToBlockConfig(session, blk, { syncDom = true } = {}) {
+      if (!session || !blk) return;
+      const blkMeta = inferBlockTimerConfig(blk);
+      if (!blkMeta.isTimed) return;
+
+      const cfg = blkMeta.timerConfig || {};
+      const kind = blkMeta.preset.timerKind;
+      const blockExs = getBlockExercisesInSession(session, blk.uid);
+      if (blockExs.length === 0) return;
+
+      const roundsVal = Math.max(1, Number(cfg.rounds) || 1);
+      const workVal = Math.max(1, Number(cfg.workSec) || blkMeta.preset.workSec || 20);
+      const restVal = Math.max(0, Number(cfg.restSec) || 0);
+
+      blockExs.forEach((ex, idx) => {
+        if (kind === 'interval') {
+          ex.series = String(roundsVal);
+          ex.reps = `${workVal}s`;
+          ex.descanso = `${restVal}s`;
+        } else if (kind === 'emom') {
+          if (cfg.emomMode === 'all') {
+            ex.series = String(roundsVal);
+          } else {
+            const exCount = blockExs.length;
+            const turns = Math.floor(roundsVal / exCount) + (idx < (roundsVal % exCount) ? 1 : 0);
+            ex.series = String(Math.max(0, turns));
+          }
+          ex.descanso = `Cada ${workVal}s`;
+        } else if (kind === 'amrap') {
+          ex.series = 'AMRAP';
+          ex.descanso = 'Continuo';
+        } else if (kind === 'stopwatch') {
+          ex.series = String(roundsVal);
+          ex.descanso = `${restVal}s`;
+        }
+
+        if (syncDom) {
+          const sEl = document.getElementById(`coach-ex-series-${ex.uid}`);
+          if (sEl) sEl.value = ex.series || '';
+          const rEl = document.getElementById(`coach-ex-reps-${ex.uid}`);
+          if (rEl) rEl.value = ex.reps || '';
+          const dEl = document.getElementById(`coach-ex-descanso-${ex.uid}`);
+          if (dEl) dEl.value = ex.descanso || '';
+          const srBadge = document.getElementById(`coach-ex-sr-${ex.uid}`);
+          if (srBadge) {
+            const rpeTxt = (ex.rpePrescrito !== undefined && ex.rpePrescrito !== '') ? ex.rpePrescrito : (ex.rpe || 8);
+            srBadge.textContent = `${sanitizeWorkoutTextField(ex.series, '3')}×${sanitizeWorkoutTextField(ex.reps, '10')} • RPE ${sanitizeWorkoutTextField(rpeTxt, '8')}`;
+          }
+        }
+      });
+    }
+
     function syncBlockDescriptiveLabelsFromConfig(blk) {
       if (!blk) return;
       const bType = BLOCK_MODE_PRESETS[blk.blockType] ? blk.blockType : 'repeticiones';
       const preset = BLOCK_MODE_PRESETS[bType];
       const cfg = blk.timerConfig || {};
       if (preset.timerKind === 'interval') {
+        const rrVal = Math.max(0, Number(cfg.roundRestSec) || 0);
+        const rrNote = rrVal > 0 ? ` / ${rrVal}s ronda` : '';
         blk.rondas = `${cfg.rounds || preset.rounds} rondas`;
-        blk.descansoBloque = `${cfg.workSec || preset.workSec}s trab / ${cfg.restSec !== undefined ? cfg.restSec : preset.restSec}s desc`;
+        blk.descansoBloque = `${cfg.workSec || preset.workSec}s trab / ${cfg.restSec !== undefined ? cfg.restSec : preset.restSec}s desc${rrNote}`;
       } else if (preset.timerKind === 'emom') {
         blk.rondas = `EMOM ${cfg.rounds || preset.rounds} min`;
         blk.descansoBloque = `Cada ${cfg.workSec || 60}s`;
@@ -8696,12 +8997,14 @@ function jsonResponse(obj) {
       blk.timerConfig = {
         workSec: preset.workSec,
         restSec: preset.restSec,
+        roundRestSec: preset.roundRestSec || 0,
         rounds: preset.rounds,
-        durationMin: preset.durationMin
+        durationMin: preset.durationMin,
+        emomMode: preset.emomMode || 'rotate'
       };
       if (preset.key !== 'repeticiones') {
-        blk.rondas = preset.rondasText;
-        blk.descansoBloque = preset.descansoText;
+        syncBlockDescriptiveLabelsFromConfig(blk);
+        syncExercisesToBlockConfig(session, blk, { syncDom: false });
       }
       expandedCoachItemUids.add(uid);
       markCurrentSessionDirty(session);
@@ -8720,11 +9023,13 @@ function jsonResponse(obj) {
       blk.timerConfig = {
         workSec: preset.workSec,
         restSec: preset.restSec,
+        roundRestSec: preset.roundRestSec || 0,
         rounds: preset.rounds,
-        durationMin: preset.durationMin
+        durationMin: preset.durationMin,
+        emomMode: preset.emomMode || 'rotate'
       };
-      blk.rondas = preset.rondasText;
-      blk.descansoBloque = preset.descansoText;
+      syncBlockDescriptiveLabelsFromConfig(blk);
+      syncExercisesToBlockConfig(session, blk, { syncDom: false });
       markCurrentSessionDirty(session);
       saveState();
       renderSessionBuilder();
@@ -8738,9 +9043,14 @@ function jsonResponse(obj) {
       const meta = inferBlockTimerConfig(blk);
       blk.blockType = meta.blockType;
       blk.timerConfig = { ...meta.timerConfig };
-      const parsed = Math.max(0, Math.round(Number(rawVal) || 0));
-      blk.timerConfig[field] = parsed;
+      if (field === 'emomMode') {
+        blk.timerConfig.emomMode = rawVal === 'all' ? 'all' : 'rotate';
+      } else {
+        const parsed = Math.max(0, Math.round(Number(rawVal) || 0));
+        blk.timerConfig[field] = parsed;
+      }
       syncBlockDescriptiveLabelsFromConfig(blk);
+      syncExercisesToBlockConfig(session, blk, { syncDom: true });
 
       const rondasEl = document.getElementById(`coach-blk-rondas-${uid}`);
       if (rondasEl) rondasEl.value = blk.rondas || '';
@@ -8750,14 +9060,19 @@ function jsonResponse(obj) {
       if (badgeEl) {
         const c = blk.timerConfig;
         if (meta.preset.timerKind === 'interval') {
-          badgeEl.textContent = `${meta.preset.shortLabel} • ${c.workSec}s/${c.restSec}s × ${c.rounds}`;
+          const rrPart = c.roundRestSec > 0 ? ` • ${c.roundRestSec}s rondas` : '';
+          badgeEl.textContent = `${meta.preset.shortLabel} • ${c.workSec}s/${c.restSec}s × ${c.rounds}${rrPart}`;
         } else if (meta.preset.timerKind === 'emom') {
-          badgeEl.textContent = `EMOM • ${c.rounds}×${c.workSec}s`;
+          badgeEl.textContent = `EMOM • ${c.rounds}×${c.workSec}s (${c.emomMode === 'all' ? 'Todos' : 'Alternado'})`;
         } else if (meta.preset.timerKind === 'amrap') {
           badgeEl.textContent = `AMRAP • ${c.durationMin}m`;
         } else if (meta.preset.timerKind === 'stopwatch') {
           badgeEl.textContent = `Por Tiempo${c.durationMin ? ` • Cap ${c.durationMin}m` : ''}`;
         }
+      }
+      const sumEl = document.getElementById(`coach-blk-summary-${uid}`);
+      if (sumEl) {
+        sumEl.textContent = formatCoachBlockSummaryText(blk, getBlockExercisesInSession(session, uid));
       }
 
       markCurrentSessionDirty(session);
@@ -8854,6 +9169,9 @@ function jsonResponse(obj) {
       });
 
       recalculateExerciseBlockContexts(session);
+      if (blkMeta.isTimed) {
+        syncExercisesToBlockConfig(session, blk, { syncDom: false });
+      }
       markCurrentSessionDirty(session);
       if (!expandedSections.has('builder')) toggleCollapsibleSection('builder');
       saveState();
@@ -8868,12 +9186,27 @@ function jsonResponse(obj) {
       const session = ensureCurrentCoachSession();
 
       let activeBlock = 'A';
+      let activeBlockObj = null;
       for (let i = session.ejercicios.length - 1; i >= 0; i--) {
         if (session.ejercicios[i].type === 'block') {
-          activeBlock = session.ejercicios[i].code || session.ejercicios[i].titulo || 'A';
+          activeBlockObj = session.ejercicios[i];
+          activeBlock = activeBlockObj.code || activeBlockObj.titulo || 'A';
           break;
         }
       }
+
+      const blkMeta = activeBlockObj ? inferBlockTimerConfig(activeBlockObj) : null;
+      const preset = blkMeta ? blkMeta.preset : null;
+      const isTimed = Boolean(blkMeta && blkMeta.isTimed);
+      const initSeries = (isTimed && (preset.timerKind === 'interval' || preset.timerKind === 'emom') && blkMeta.timerConfig.rounds)
+        ? String(blkMeta.timerConfig.rounds)
+        : (isTimed ? preset.defaultExSeries : '3');
+      const initReps = (isTimed && preset.timerKind === 'interval' && blkMeta.timerConfig.workSec)
+        ? `${blkMeta.timerConfig.workSec}s`
+        : (isTimed ? preset.defaultExReps : '10');
+      const initRest = (isTimed && preset.timerKind === 'interval' && blkMeta.timerConfig.restSec >= 0)
+        ? `${blkMeta.timerConfig.restSec}s`
+        : (isTimed ? preset.defaultExRest : '75s');
 
       session.ejercicios.push({
         uid: 'item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
@@ -8882,15 +9215,15 @@ function jsonResponse(obj) {
         nombre: catItem.nombre,
         zona: catItem.zona,
         grupo: catItem.grupo,
-        series: '3',
-        reps: '10',
+        series: initSeries,
+        reps: initReps,
         carga: 'TBD',
         cargaReal: 'TBD',
         repsReal: '',
         equipamiento: catItem.equipamiento,
         materialReal: catItem.equipamiento,
-        tempo: '3-1-1-0',
-        descanso: '75s',
+        tempo: (isTimed && preset.timerKind !== 'none') ? 'Dinámico' : '3-1-1-0',
+        descanso: initRest,
         notas: '',
         notaAtleta: '',
         youtube: catItem.youtube || '',
@@ -8899,6 +9232,10 @@ function jsonResponse(obj) {
         realizado: false
       });
 
+      recalculateExerciseBlockContexts(session);
+      if (isTimed && activeBlockObj) {
+        syncExercisesToBlockConfig(session, activeBlockObj, { syncDom: false });
+      }
       markCurrentSessionDirty(session);
       if (!expandedSections.has('builder')) toggleCollapsibleSection('builder');
       saveState();
@@ -8910,12 +9247,27 @@ function jsonResponse(obj) {
     function addCustomExercise() {
       const session = ensureCurrentCoachSession();
       let activeBlock = 'A';
+      let activeBlockObj = null;
       for (let i = session.ejercicios.length - 1; i >= 0; i--) {
         if (session.ejercicios[i].type === 'block') {
-          activeBlock = session.ejercicios[i].code || session.ejercicios[i].titulo || 'A';
+          activeBlockObj = session.ejercicios[i];
+          activeBlock = activeBlockObj.code || activeBlockObj.titulo || 'A';
           break;
         }
       }
+
+      const blkMeta = activeBlockObj ? inferBlockTimerConfig(activeBlockObj) : null;
+      const preset = blkMeta ? blkMeta.preset : null;
+      const isTimed = Boolean(blkMeta && blkMeta.isTimed);
+      const initSeries = (isTimed && (preset.timerKind === 'interval' || preset.timerKind === 'emom') && blkMeta.timerConfig.rounds)
+        ? String(blkMeta.timerConfig.rounds)
+        : (isTimed ? preset.defaultExSeries : '3');
+      const initReps = (isTimed && preset.timerKind === 'interval' && blkMeta.timerConfig.workSec)
+        ? `${blkMeta.timerConfig.workSec}s`
+        : (isTimed ? preset.defaultExReps : '12');
+      const initRest = (isTimed && preset.timerKind === 'interval' && blkMeta.timerConfig.restSec >= 0)
+        ? `${blkMeta.timerConfig.restSec}s`
+        : (isTimed ? preset.defaultExRest : '60s');
 
       const customCount = session.ejercicios.filter(i => i.type !== 'block' && /^Ejercicio Manual/i.test(i.nombre)).length + 1;
       const newUid = 'item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
@@ -8927,15 +9279,15 @@ function jsonResponse(obj) {
         nombre: `Ejercicio Manual #${customCount}`,
         zona: 'Full Body',
         grupo: 'General',
-        series: '3',
-        reps: '12',
+        series: initSeries,
+        reps: initReps,
         carga: 'Peso Corporal',
         cargaReal: 'Peso Corporal',
         repsReal: '',
         equipamiento: 'Libre',
         materialReal: 'Libre',
-        tempo: 'Controlado',
-        descanso: '60s',
+        tempo: (isTimed && preset.timerKind !== 'none') ? 'Dinámico' : 'Controlado',
+        descanso: initRest,
         notas: '',
         notaAtleta: '',
         youtube: '',
@@ -8944,6 +9296,10 @@ function jsonResponse(obj) {
         realizado: false
       });
 
+      recalculateExerciseBlockContexts(session);
+      if (isTimed && activeBlockObj) {
+        syncExercisesToBlockConfig(session, activeBlockObj, { syncDom: false });
+      }
       expandedCoachItemUids.add(newUid);
       markCurrentSessionDirty(session);
       if (!expandedSections.has('builder')) toggleCollapsibleSection('builder');
@@ -9182,14 +9538,31 @@ function jsonResponse(obj) {
       }
     }
 
+    function findParentBlockForItemIndex(items, itemIdx) {
+      if (!Array.isArray(items) || itemIdx < 0) return null;
+      for (let i = Math.min(itemIdx - 1, items.length - 1); i >= 0; i--) {
+        if (items[i] && items[i].type === 'block') return items[i];
+      }
+      return null;
+    }
+
     function moveSessionItem(index, delta) {
       const session = ensureCurrentCoachSession();
       const targetIdx = index + delta;
       if (targetIdx < 0 || targetIdx >= session.ejercicios.length) return;
+      const moved = session.ejercicios[index];
+      const prevBlk = (moved && moved.type !== 'block') ? findParentBlockForItemIndex(session.ejercicios, index) : null;
       const temp = session.ejercicios[index];
       session.ejercicios[index] = session.ejercicios[targetIdx];
       session.ejercicios[targetIdx] = temp;
       recalculateExerciseBlockContexts(session);
+      const nextBlk = (moved && moved.type !== 'block') ? findParentBlockForItemIndex(session.ejercicios, targetIdx) : null;
+      if (nextBlk && nextBlk !== prevBlk && inferBlockTimerConfig(nextBlk).isTimed) {
+        syncExercisesToBlockConfig(session, nextBlk, { syncDom: false });
+      }
+      if (prevBlk && prevBlk !== nextBlk && inferBlockTimerConfig(prevBlk).blockType === 'emom') {
+        syncExercisesToBlockConfig(session, prevBlk, { syncDom: false });
+      }
       markCurrentSessionDirty(session);
       saveState();
       renderSessionBuilder();
@@ -9206,8 +9579,14 @@ function jsonResponse(obj) {
         confirmLabel: 'Eliminar',
         danger: true,
         onConfirm: () => {
+          const curIdx = session.ejercicios.findIndex(e => e.uid === uid);
+          const curTarget = curIdx >= 0 ? session.ejercicios[curIdx] : null;
+          const parentBlk = (curTarget && curTarget.type !== 'block') ? findParentBlockForItemIndex(session.ejercicios, curIdx) : null;
           session.ejercicios = session.ejercicios.filter(e => e.uid !== uid);
           recalculateExerciseBlockContexts(session);
+          if (parentBlk && inferBlockTimerConfig(parentBlk).blockType === 'emom') {
+            syncExercisesToBlockConfig(session, parentBlk, { syncDom: false });
+          }
           markCurrentSessionDirty(session);
           saveState();
           renderCoachWeekGrid();
@@ -9338,9 +9717,10 @@ function jsonResponse(obj) {
           let modeBadgeText = '';
           if (bType !== 'repeticiones') {
             if (blkMeta.preset.timerKind === 'interval') {
-              modeBadgeText = `${blkMeta.preset.shortLabel} • ${bCfg.workSec}s/${bCfg.restSec}s × ${bCfg.rounds}`;
+              const rrPart = bCfg.roundRestSec > 0 ? ` • ${bCfg.roundRestSec}s rondas` : '';
+              modeBadgeText = `${blkMeta.preset.shortLabel} • ${bCfg.workSec}s/${bCfg.restSec}s × ${bCfg.rounds}${rrPart}`;
             } else if (blkMeta.preset.timerKind === 'emom') {
-              modeBadgeText = `EMOM • ${bCfg.rounds}×${bCfg.workSec}s`;
+              modeBadgeText = `EMOM • ${bCfg.rounds}×${bCfg.workSec}s (${bCfg.emomMode === 'all' ? 'Todos' : 'Alternado'})`;
             } else if (blkMeta.preset.timerKind === 'amrap') {
               modeBadgeText = `AMRAP • ${bCfg.durationMin}m`;
             } else if (blkMeta.preset.timerKind === 'stopwatch') {
@@ -9405,7 +9785,7 @@ function jsonResponse(obj) {
                       ` : ''}
                       ${(blkMeta.preset.timerKind === 'interval' || blkMeta.preset.timerKind === 'stopwatch') ? `
                         <div>
-                          <label class="block text-[9px] font-mono text-[#0C2D63]/65 mb-0.5">Descanso (seg)</label>
+                          <label class="block text-[9px] font-mono text-[#0C2D63]/65 mb-0.5">${blkMeta.preset.timerKind === 'interval' ? 'Descanso e/ej (seg)' : 'Descanso (seg)'}</label>
                           <input type="number" min="0" max="600" value="${escapeAttr(bCfg.restSec)}" oninput="updateBlockTimerConfig('${item.uid}', 'restSec', this.value)" class="w-full bg-[#FFFFFF] border border-[#C0B9AD] focus:border-[#234987] rounded-lg px-2 py-1 font-mono text-[#0C2D63] outline-none" />
                         </div>
                       ` : ''}
@@ -9415,6 +9795,21 @@ function jsonResponse(obj) {
                           <input type="number" min="1" max="99" value="${escapeAttr(bCfg.rounds)}" oninput="updateBlockTimerConfig('${item.uid}', 'rounds', this.value)" class="w-full bg-[#FFFFFF] border border-[#C0B9AD] focus:border-[#234987] rounded-lg px-2 py-1 font-mono text-[#0C2D63] outline-none" />
                         </div>
                       ` : ''}
+                      ${blkMeta.preset.timerKind === 'interval' ? `
+                        <div>
+                          <label class="block text-[9px] font-mono text-[#0C2D63]/65 mb-0.5">Pausa rondas (seg)</label>
+                          <input type="number" min="0" max="600" value="${escapeAttr(bCfg.roundRestSec ?? 0)}" placeholder="0 = igual" oninput="updateBlockTimerConfig('${item.uid}', 'roundRestSec', this.value)" class="w-full bg-[#FFFFFF] border border-[#C0B9AD] focus:border-[#234987] rounded-lg px-2 py-1 font-mono text-[#0C2D63] outline-none" />
+                        </div>
+                      ` : ''}
+                      ${blkMeta.preset.timerKind === 'emom' ? `
+                        <div class="col-span-2 sm:col-span-2">
+                          <label class="block text-[9px] font-mono text-[#0C2D63]/65 mb-0.5">Modo EMOM</label>
+                          <select onchange="updateBlockTimerConfig('${item.uid}', 'emomMode', this.value)" class="w-full bg-[#FFFFFF] border border-[#C0B9AD] focus:border-[#234987] rounded-lg px-2 py-1 font-mono text-[#0C2D63] outline-none">
+                            <option value="rotate" ${(bCfg.emomMode || 'rotate') !== 'all' ? 'selected' : ''}>1 ej./min (Alternado)</option>
+                            <option value="all" ${bCfg.emomMode === 'all' ? 'selected' : ''}>Todos en el minuto</option>
+                          </select>
+                        </div>
+                      ` : ''}
                       ${(blkMeta.preset.timerKind === 'amrap' || blkMeta.preset.timerKind === 'stopwatch') ? `
                         <div>
                           <label class="block text-[9px] font-mono text-[#0C2D63]/65 mb-0.5">${blkMeta.preset.timerKind === 'amrap' ? 'Duración (min)' : 'Time Cap (min)'}</label>
@@ -9422,6 +9817,7 @@ function jsonResponse(obj) {
                         </div>
                       ` : ''}
                     </div>
+                    <p id="coach-blk-summary-${item.uid}" class="text-[11px] font-mono text-[#234987] font-semibold pt-1">${escapeAttr(formatCoachBlockSummaryText(item, getBlockExercisesInSession(session, item.uid)))}</p>
                   </div>
                 ` : ''}
 
@@ -9522,11 +9918,11 @@ function jsonResponse(obj) {
               <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs min-w-0">
                 <div class="min-w-0">
                   <label class="block text-[10px] font-mono text-[#0C2D63]/65 mb-0.5 truncate">Series</label>
-                  <input type="text" value="${escapeAttr(sanitizeWorkoutTextField(item.series, '3'))}" oninput="updateExercisePrescription('${item.uid}', 'series', this.value)" class="w-full min-w-0 bg-[#FFFFFF] border border-[#C0B9AD] rounded-lg px-2 py-1 font-mono text-[#0C2D63] outline-none focus:border-[#234987]" />
+                  <input id="coach-ex-series-${item.uid}" type="text" value="${escapeAttr(sanitizeWorkoutTextField(item.series, '3'))}" oninput="updateExercisePrescription('${item.uid}', 'series', this.value)" class="w-full min-w-0 bg-[#FFFFFF] border border-[#C0B9AD] rounded-lg px-2 py-1 font-mono text-[#0C2D63] outline-none focus:border-[#234987]" />
                 </div>
                 <div class="min-w-0">
                   <label class="block text-[10px] font-mono text-[#0C2D63]/65 mb-0.5 truncate">Reps / Dist.</label>
-                  <input type="text" value="${escapeAttr(sanitizeWorkoutTextField(item.reps, '10'))}" oninput="updateExercisePrescription('${item.uid}', 'reps', this.value)" class="w-full min-w-0 bg-[#FFFFFF] border border-[#C0B9AD] rounded-lg px-2 py-1 font-mono text-[#0C2D63] outline-none focus:border-[#234987]" />
+                  <input id="coach-ex-reps-${item.uid}" type="text" value="${escapeAttr(sanitizeWorkoutTextField(item.reps, '10'))}" oninput="updateExercisePrescription('${item.uid}', 'reps', this.value)" class="w-full min-w-0 bg-[#FFFFFF] border border-[#C0B9AD] rounded-lg px-2 py-1 font-mono text-[#0C2D63] outline-none focus:border-[#234987]" />
                 </div>
                 <div class="min-w-0">
                   <label class="block text-[10px] font-mono text-[#0C2D63]/65 mb-0.5 truncate">Carga Sugerida</label>
@@ -9542,7 +9938,7 @@ function jsonResponse(obj) {
                 </div>
                 <div class="min-w-0">
                   <label class="block text-[10px] font-mono text-[#0C2D63]/65 mb-0.5 truncate">Descanso</label>
-                  <input type="text" value="${escapeAttr(sanitizeWorkoutTextField(item.descanso || '', ''))}" oninput="updateExercisePrescription('${item.uid}', 'descanso', this.value)" placeholder="90s" class="w-full min-w-0 bg-[#FFFFFF] border border-[#C0B9AD] rounded-lg px-2 py-1 font-mono text-[#0C2D63] outline-none focus:border-[#234987]" />
+                  <input id="coach-ex-descanso-${item.uid}" type="text" value="${escapeAttr(sanitizeWorkoutTextField(item.descanso || '', ''))}" oninput="updateExercisePrescription('${item.uid}', 'descanso', this.value)" placeholder="90s" class="w-full min-w-0 bg-[#FFFFFF] border border-[#C0B9AD] rounded-lg px-2 py-1 font-mono text-[#0C2D63] outline-none focus:border-[#234987]" />
                 </div>
               </div>
 
@@ -11450,29 +11846,43 @@ function jsonResponse(obj) {
 
           if (isDone) {
             return `
-              <div id="ath-card-${item.uid}" class="exercise-done-card border rounded-2xl px-3 py-2 transition-all overflow-hidden">
-                <div class="flex items-center justify-between gap-2 min-w-0">
-                  <div class="min-w-0 flex-1 flex items-start gap-2">
-                    <span class="mt-0.5 w-5 h-5 rounded-full bg-[#234987] text-[#FFFFFF] flex items-center justify-center shrink-0">
-                      <i data-lucide="check" class="w-3 h-3 stroke-[3]"></i>
-                    </span>
-                    <div class="min-w-0 flex-1">
-                      <h4 class="text-sm font-bold text-[#234987] leading-snug break-words whitespace-normal">${escapeAttr(item.nombre)}</h4>
-                      <span class="inline-block text-[10px] font-mono font-semibold text-[#234987]/80">✓ Realizado</span>
+              <div id="ath-card-${item.uid}" class="trena-ath-card relative exercise-done-card border rounded-2xl transition-all overflow-hidden">
+                <div id="ath-card-fill-${item.uid}" class="trena-card-fill-layer hidden absolute inset-y-0 left-0 pointer-events-none" style="width:0%"></div>
+                <div class="relative z-10 px-3 py-2 space-y-1.5">
+                  <div class="flex items-center justify-between gap-2 min-w-0">
+                    <div class="min-w-0 flex-1 flex items-start gap-2">
+                      <span class="mt-0.5 w-5 h-5 rounded-full bg-[#234987] text-[#FFFFFF] flex items-center justify-center shrink-0">
+                        <i data-lucide="check" class="w-3 h-3 stroke-[3]"></i>
+                      </span>
+                      <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <h4 class="text-sm font-bold text-[#234987] leading-snug break-words whitespace-normal">${escapeAttr(item.nombre)}</h4>
+                          <span id="ath-card-live-badge-${item.uid}" class="trena-card-live-badge hidden shrink-0 px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold tabular-nums"></span>
+                        </div>
+                        <span class="inline-block text-[10px] font-mono font-semibold text-[#234987]/80">✓ Realizado</span>
+                      </div>
                     </div>
+                    ${switchBtnHtml}
                   </div>
-                  ${switchBtnHtml}
+                  <div id="ath-card-rounds-${item.uid}" class="trena-card-rounds hidden flex flex-wrap gap-1 pt-0.5"></div>
+                </div>
+                <div id="ath-card-prog-wrap-${item.uid}" class="trena-card-prog-wrap hidden relative z-10 h-1.5 w-full bg-[#E8E4DD]">
+                  <div id="ath-card-prog-${item.uid}" class="trena-card-prog-bar h-full bg-[#234987] transition-all duration-100" style="width:0%"></div>
                 </div>
               </div>
             `;
           }
 
           return `
-            <div id="ath-card-${item.uid}" class="bg-[#FFFFFF] border border-[#C0B9AD] rounded-2xl transition-all overflow-hidden">
-              <div class="p-3 space-y-2 min-w-0">
+            <div id="ath-card-${item.uid}" class="trena-ath-card relative bg-[#FFFFFF] border border-[#C0B9AD] rounded-2xl transition-all overflow-hidden">
+              <div id="ath-card-fill-${item.uid}" class="trena-card-fill-layer hidden absolute inset-y-0 left-0 pointer-events-none" style="width:0%"></div>
+              <div class="relative z-10 p-3 space-y-2 min-w-0">
                 <!-- Fila 1: Nombre completo (sin cortar) + Switch de finalizado -->
                 <div class="flex items-start justify-between gap-2 min-w-0">
-                  <h4 class="text-sm sm:text-base font-extrabold text-[#0C2D63] leading-snug break-words whitespace-normal min-w-0 flex-1">${escapeAttr(item.nombre)}</h4>
+                  <div class="min-w-0 flex-1 flex flex-wrap items-center gap-1.5">
+                    <h4 class="text-sm sm:text-base font-extrabold text-[#0C2D63] leading-snug break-words whitespace-normal min-w-0">${escapeAttr(item.nombre)}</h4>
+                    <span id="ath-card-live-badge-${item.uid}" class="trena-card-live-badge hidden shrink-0 px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold tabular-nums"></span>
+                  </div>
                   ${switchBtnHtml}
                 </div>
 
@@ -11564,6 +11974,10 @@ function jsonResponse(obj) {
                   <label class="block text-[10px] font-mono uppercase text-[#0C2D63]/70 font-semibold mb-1">Notas rápidas</label>
                   <input type="text" value="${escapeAttr(item.notaAtleta || '')}" placeholder="Sensaciones o ajustes..." onclick="event.stopPropagation()" oninput="updateAthleteExecution('${item.uid}', 'notaAtleta', this.value)" onblur="flushAthleteExecutionSave()" class="w-full min-w-0 min-h-[40px] bg-[#FFFFFF] border border-[#C0B9AD] focus:border-[#234987] rounded-xl px-2.5 py-1.5 text-xs text-[#0C2D63] outline-none" />
                 </div>
+                <div id="ath-card-rounds-${item.uid}" class="trena-card-rounds hidden flex flex-wrap gap-1 pt-0.5"></div>
+              </div>
+              <div id="ath-card-prog-wrap-${item.uid}" class="trena-card-prog-wrap hidden relative z-10 h-1.5 w-full bg-[#E8E4DD]">
+                <div id="ath-card-prog-${item.uid}" class="trena-card-prog-bar h-full bg-[#234987] transition-all duration-100" style="width:0%"></div>
               </div>
             </div>
           `;
@@ -11572,6 +11986,7 @@ function jsonResponse(obj) {
         const blkTimerMeta = inferBlockTimerConfig(blk);
         const showBlockStartTimer = blkTimerMeta && blkTimerMeta.isTimed;
         const showModePill = blkTimerMeta && blkTimerMeta.blockType && blkTimerMeta.blockType !== 'repeticiones';
+        const showEjCountPill = blkTimerMeta && blkTimerMeta.preset && (blkTimerMeta.preset.timerKind === 'interval' || blkTimerMeta.preset.timerKind === 'emom') && blockTotal > 0;
 
         return `
           <div id="ath-block-${blk.key}" class="scroll-mt-20 rounded-3xl border ${accent.border} bg-[#FFFFFF] overflow-hidden shadow-md">
@@ -11594,6 +12009,7 @@ function jsonResponse(obj) {
                     <span>Iniciar ${escapeAttr(blkTimerMeta.preset.shortLabel)}</span>
                   </button>
                 ` : ''}
+                ${showEjCountPill ? `<span class="px-2.5 py-0.5 rounded-full bg-[#FFFFFF]/85 border border-[#C0B9AD] text-[#0C2D63] font-semibold">${blockTotal} ej.</span>` : ''}
                 ${blk.rondas ? `<span class="px-2.5 py-0.5 rounded-full bg-[#FFFFFF]/85 border border-[#C0B9AD] text-[#0C2D63] max-w-full break-words">${escapeAttr(blk.rondas)}</span>` : ''}
                 ${blk.descansoBloque ? (!showBlockStartTimer && blockRestSec > 0
                   ? `<button type="button" onclick="event.stopPropagation(); startRestTimer(${blockRestSec}, 'Bloque ${escapeAttr(blk.code)}')" class="min-h-[34px] px-2.5 py-1 rounded-full bg-[#FFFFFF]/85 hover:bg-[#D29E1F]/20 border border-[#D29E1F]/45 text-[#9E720B] flex items-center gap-1 max-w-full break-words" title="Iniciar descanso de bloque"><i data-lucide="timer" class="w-3 h-3 shrink-0"></i><span>${escapeAttr(blk.descansoBloque)}</span></button>`
@@ -11605,6 +12021,7 @@ function jsonResponse(obj) {
             </div>
 
             <div class="${isBlockOpen ? '' : 'hidden'} p-2.5 sm:p-4 space-y-2.5 border-t border-[#C0B9AD]/70">
+              <div id="ath-blk-live-banner-${blk.key}" class="trena-blk-live-banner hidden"></div>
               ${exCardsHtml || '<p class="text-xs text-[#0C2D63]/65">Sin ejercicios en este bloque.</p>'}
             </div>
           </div>
@@ -11686,6 +12103,9 @@ function jsonResponse(obj) {
       `;
 
       lucide.createIcons();
+      if (typeof restTimerState !== 'undefined' && restTimerState.blockKey && restTimerState.phase !== 'idle') {
+        applyActiveTimerCardHighlights();
+      }
     }
 
     const expandedAthleteCardUids = new Set();
@@ -12306,7 +12726,7 @@ function jsonResponse(obj) {
     // -------------------------------------------------------------------------
     const restTimerState = {
       mode: 'rest', // 'rest' | 'interval' | 'emom' | 'amrap' | 'stopwatch'
-      phase: 'idle', // 'idle' | 'prep' | 'work' | 'rest' | 'done'
+      phase: 'idle', // 'idle' | 'prep' | 'work' | 'rest' | 'round_rest' | 'done'
       totalSec: 90,
       remainingSec: 90,
       elapsedSec: 0,
@@ -12315,8 +12735,20 @@ function jsonResponse(obj) {
       totalRounds: 1,
       workSec: 0,
       restSec: 0,
+      roundRestSec: 0,
       durationMin: 0,
       amrapRounds: 0,
+      blockKey: '',
+      blockLabel: '',
+      timeline: [],
+      stepIndex: 0,
+      stepDurationMs: 0,
+      completedWorkCount: 0,
+      totalWorkCount: 0,
+      doneRoundsByUid: {},
+      currentExerciseUid: '',
+      exerciseCount: 0,
+      pausedRemMs: 0,
       running: false,
       label: 'Descanso',
       soundEnabled: true,
@@ -12371,16 +12803,343 @@ function jsonResponse(obj) {
       playTimerCue('done');
     }
 
+    function getTimedBlockExerciseUids() {
+      const uids = new Set();
+      (restTimerState.timeline || []).forEach(s => {
+        if (s && s.exUid) uids.add(s.exUid);
+        if (s && s.nextExUid) uids.add(s.nextExUid);
+      });
+      Object.keys(restTimerState.doneRoundsByUid || {}).forEach(u => uids.add(u));
+      if (restTimerState.blockKey && typeof state !== 'undefined' && state.sessions) {
+        const key = `${state.selectedAthleteViewId}__${state.athleteSelectedDate}`;
+        const session = state.sessions[key];
+        if (session && Array.isArray(session.ejercicios)) {
+          const blocks = buildSessionBlocks(normalizeSessionItems(session.ejercicios, false));
+          const blk = blocks.find(b => b.key === restTimerState.blockKey);
+          if (blk && Array.isArray(blk.exercises)) {
+            blk.exercises.forEach(e => { if (e && e.uid) uids.add(e.uid); });
+          }
+        }
+      }
+      return Array.from(uids);
+    }
+
+    function resetCardVisualSlots(uid) {
+      if (!uid) return;
+      const card = document.getElementById(`ath-card-${uid}`);
+      if (card) card.classList.remove('trena-card-working', 'trena-card-next', 'trena-card-prep');
+      const fill = document.getElementById(`ath-card-fill-${uid}`);
+      if (fill) {
+        fill.className = 'trena-card-fill-layer hidden absolute inset-y-0 left-0 pointer-events-none';
+        fill.style.width = '0%';
+      }
+      const progWrap = document.getElementById(`ath-card-prog-wrap-${uid}`);
+      if (progWrap) progWrap.classList.add('hidden');
+      const progBar = document.getElementById(`ath-card-prog-${uid}`);
+      if (progBar) progBar.style.width = '0%';
+      const badge = document.getElementById(`ath-card-live-badge-${uid}`);
+      if (badge) {
+        badge.className = 'trena-card-live-badge hidden shrink-0 px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold tabular-nums';
+        badge.textContent = '';
+      }
+    }
+
+    function clearActiveTimerCardHighlights() {
+      if (typeof document.querySelectorAll === 'function') {
+        document.querySelectorAll('.trena-ath-card').forEach(el => {
+          el.classList.remove('trena-card-working', 'trena-card-next', 'trena-card-prep');
+        });
+        document.querySelectorAll('.trena-card-fill-layer').forEach(el => {
+          el.className = 'trena-card-fill-layer hidden absolute inset-y-0 left-0 pointer-events-none';
+          el.style.width = '0%';
+        });
+        document.querySelectorAll('.trena-card-prog-wrap').forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll('.trena-card-prog-bar').forEach(el => { el.style.width = '0%'; });
+        document.querySelectorAll('.trena-card-live-badge').forEach(el => {
+          el.className = 'trena-card-live-badge hidden shrink-0 px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold tabular-nums';
+          el.textContent = '';
+        });
+        document.querySelectorAll('.trena-card-rounds').forEach(el => {
+          el.classList.add('hidden');
+          el.innerHTML = '';
+        });
+        document.querySelectorAll('.trena-blk-live-banner').forEach(el => {
+          el.classList.add('hidden');
+          el.innerHTML = '';
+        });
+      }
+      getTimedBlockExerciseUids().forEach(uid => {
+        resetCardVisualSlots(uid);
+        const roundsEl = document.getElementById(`ath-card-rounds-${uid}`);
+        if (roundsEl) {
+          roundsEl.classList.add('hidden');
+          roundsEl.innerHTML = '';
+        }
+      });
+      if (restTimerState.blockKey) {
+        const banner = document.getElementById(`ath-blk-live-banner-${restTimerState.blockKey}`);
+        if (banner) {
+          banner.classList.add('hidden');
+          banner.innerHTML = '';
+        }
+      }
+    }
+
+    function scrollTimerExerciseIntoView(exUid) {
+      if (!exUid || typeof document === 'undefined') return;
+      const el = document.getElementById(`ath-card-${exUid}`);
+      if (el && typeof el.scrollIntoView === 'function') {
+        try {
+          el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } catch (e) {}
+      }
+    }
+
+    function applyCardHighlightVisual(uid, opts) {
+      if (!uid) return;
+      const card = document.getElementById(`ath-card-${uid}`);
+      if (card && opts.cardClass) {
+        card.classList.add(opts.cardClass);
+      }
+      if (opts.fillPct !== undefined && opts.fillClass) {
+        const fill = document.getElementById(`ath-card-fill-${uid}`);
+        if (fill) {
+          fill.className = `trena-card-fill-layer absolute inset-y-0 left-0 pointer-events-none ${opts.fillClass}`;
+          fill.style.width = `${Math.max(0, Math.min(100, opts.fillPct)).toFixed(1)}%`;
+        }
+      }
+      if (opts.progPct !== undefined) {
+        const progWrap = document.getElementById(`ath-card-prog-wrap-${uid}`);
+        const progBar = document.getElementById(`ath-card-prog-${uid}`);
+        if (progWrap) progWrap.classList.remove('hidden');
+        if (progBar) {
+          progBar.className = `trena-card-prog-bar h-full transition-all duration-100 ${opts.progColor || 'bg-[#234987]'}`;
+          progBar.style.width = `${Math.max(0, Math.min(100, opts.progPct)).toFixed(1)}%`;
+        }
+      }
+      if (opts.badgeText) {
+        const badge = document.getElementById(`ath-card-live-badge-${uid}`);
+        if (badge) {
+          badge.className = `trena-card-live-badge shrink-0 px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold tabular-nums ${opts.badgeClass || 'bg-[#234987] text-[#FFFFFF]'}`;
+          badge.textContent = opts.badgeText;
+        }
+      }
+    }
+
+    function applyActiveTimerCardHighlights(fillPctOverride = null) {
+      clearActiveTimerCardHighlights();
+      const hasTimedSteps = (restTimerState.mode === 'interval' || restTimerState.mode === 'emom')
+        && Array.isArray(restTimerState.timeline)
+        && restTimerState.timeline.length > 0;
+      if (!restTimerState.blockKey || !hasTimedSteps || restTimerState.phase === 'idle') return;
+
+      const timeline = restTimerState.timeline;
+      const blockUids = getTimedBlockExerciseUids();
+      const step = (restTimerState.phase !== 'prep' && restTimerState.phase !== 'done')
+        ? timeline[restTimerState.stepIndex]
+        : null;
+
+      let remMs = 0;
+      let durMs = 1000;
+      let fillPct = 0;
+      if (restTimerState.phase === 'prep') {
+        durMs = 3000;
+        remMs = restTimerState.running
+          ? Math.max(0, restTimerState.endTimeMs - Date.now())
+          : (restTimerState.pausedRemMs > 0 ? restTimerState.pausedRemMs : (Math.max(0, Number(restTimerState.remainingSec) || 0) * 1000));
+        fillPct = Math.max(0, Math.min(100, ((durMs - remMs) / durMs) * 100));
+      } else if (restTimerState.phase === 'done') {
+        durMs = 1000;
+        remMs = 0;
+        fillPct = 100;
+      } else if (step) {
+        durMs = Math.max(1000, Number(restTimerState.stepDurationMs) || (step.sec * 1000));
+        remMs = restTimerState.running
+          ? Math.max(0, restTimerState.endTimeMs - Date.now())
+          : (restTimerState.pausedRemMs > 0 ? restTimerState.pausedRemMs : (Math.max(0, Number(restTimerState.remainingSec) || 0) * 1000));
+        fillPct = Math.max(0, Math.min(100, ((durMs - remMs) / durMs) * 100));
+      }
+      if (fillPctOverride !== null && Number.isFinite(fillPctOverride)) {
+        fillPct = Math.max(0, Math.min(100, fillPctOverride));
+      }
+      const shownSec = restTimerState.phase === 'done'
+        ? 0
+        : (restTimerState.running ? Math.max(1, Math.ceil(remMs / 1000)) : Math.max(0, Number(restTimerState.remainingSec) || 0));
+
+      // Render round completion chips on exercises
+      blockUids.forEach(uid => {
+        const roundsArr = (restTimerState.doneRoundsByUid && restTimerState.doneRoundsByUid[uid]) || [];
+        const roundsEl = document.getElementById(`ath-card-rounds-${uid}`);
+        if (roundsEl && roundsArr.length > 0) {
+          roundsEl.classList.remove('hidden');
+          roundsEl.innerHTML = roundsArr.map(r =>
+            `<span class="px-2 py-0.5 rounded-full bg-[#234987]/12 border border-[#234987]/35 text-[#234987] text-[10px] font-mono font-bold">✓ R${r}</span>`
+          ).join('');
+        }
+      });
+
+      // Block live banner (PREP / ENTRE RONDAS / COMPLETADO)
+      const bannerEl = document.getElementById(`ath-blk-live-banner-${restTimerState.blockKey}`);
+      if (bannerEl) {
+        if (restTimerState.phase === 'prep') {
+          const firstStep = timeline[0];
+          const firstLabel = firstStep ? (firstStep.allExercises ? 'Todos los ejercicios' : firstStep.exName) : 'Bloque';
+          bannerEl.classList.remove('hidden');
+          bannerEl.innerHTML = `
+            <div class="rounded-2xl bg-[#EEF2F7] border border-[#70849F] p-2.5 flex items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-[#0C2D63] truncate">Prepárate · Comienza con <strong>${escapeAttr(firstLabel)}</strong></span>
+              <span class="px-2.5 py-0.5 rounded-full bg-[#70849F] text-[#FFFFFF] text-[11px] font-mono font-extrabold tabular-nums shrink-0">${formatTimerSeconds(shownSec)}</span>
+            </div>
+          `;
+        } else if (step && step.phase === 'round_rest') {
+          bannerEl.classList.remove('hidden');
+          bannerEl.innerHTML = `
+            <div class="relative overflow-hidden rounded-2xl bg-[#FDF8EA] border-2 border-[#D29E1F] p-3 space-y-1 text-xs">
+              <div class="absolute inset-y-0 left-0 bg-[#D29E1F]/20 pointer-events-none" style="width:${fillPct.toFixed(1)}%"></div>
+              <div class="relative flex flex-wrap items-center justify-between gap-2">
+                <span class="font-extrabold text-[#0C2D63]">Ronda ${step.round}/${step.totalRounds} completada · Descanso entre rondas</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-[#D29E1F] text-[#0C2D63] text-[11px] font-mono font-extrabold tabular-nums">${formatTimerSeconds(shownSec)}</span>
+              </div>
+              <p class="relative text-[11px] font-semibold text-[#9E720B]">Siguiente: Ronda ${step.nextRound} → 1. ${escapeAttr(step.nextExName || '')}</p>
+            </div>
+          `;
+        } else if (restTimerState.phase === 'done') {
+          bannerEl.classList.remove('hidden');
+          bannerEl.innerHTML = `
+            <div class="rounded-2xl bg-[#234987] text-[#FFFFFF] p-3 flex flex-wrap items-center justify-between gap-2 text-xs shadow-sm">
+              <span class="font-extrabold">¡Bloque completado! (${restTimerState.totalRounds}/${restTimerState.totalRounds} rondas · ${restTimerState.totalWorkCount}/${restTimerState.totalWorkCount} intervalos)</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="markTimedBlockExercisesDone('${escapeAttr(restTimerState.blockKey)}')" class="px-3 py-1 rounded-full bg-[#D29E1F] hover:bg-[#B58516] text-[#0C2D63] text-[11px] font-extrabold transition-colors">Marcar ejercicios realizados</button>
+                <button type="button" onclick="resetRestTimer()" class="px-3 py-1 rounded-full bg-[#FFFFFF] text-[#234987] text-[11px] font-bold transition-colors">Repetir</button>
+              </div>
+            </div>
+          `;
+        } else {
+          bannerEl.classList.add('hidden');
+          bannerEl.innerHTML = '';
+        }
+      }
+
+      // Active / Next card highlights (Option A: Llenado progresivo + pulso suave)
+      if (restTimerState.phase === 'prep' && timeline[0]) {
+        const targets = timeline[0].allExercises ? blockUids : (timeline[0].exUid ? [timeline[0].exUid] : []);
+        targets.forEach(uid => {
+          applyCardHighlightVisual(uid, {
+            cardClass: 'trena-card-prep',
+            fillPct,
+            fillClass: 'bg-[#70849F]/15',
+            badgeText: `PREPÁRATE · ${formatTimerSeconds(shownSec)}`,
+            badgeClass: 'bg-[#70849F] text-[#FFFFFF]'
+          });
+        });
+      } else if (step && step.phase === 'work') {
+        const targets = step.allExercises ? blockUids : (step.exUid ? [step.exUid] : []);
+        const badgeLbl = restTimerState.mode === 'emom'
+          ? `MIN ${step.round}/${step.totalRounds} · ${formatTimerSeconds(shownSec)}`
+          : `EN CURSO · ${formatTimerSeconds(shownSec)}`;
+        targets.forEach(uid => {
+          applyCardHighlightVisual(uid, {
+            cardClass: 'trena-card-working',
+            fillPct,
+            fillClass: 'bg-[#234987]/12',
+            progPct: fillPct,
+            progColor: 'bg-[#234987]',
+            badgeText: badgeLbl,
+            badgeClass: 'bg-[#234987] text-[#FFFFFF]'
+          });
+        });
+      } else if (step && (step.phase === 'rest' || step.phase === 'round_rest')) {
+        if (step.phase === 'rest' && step.exUid) {
+          applyCardHighlightVisual(step.exUid, {
+            badgeText: `✓ Ronda ${step.round} hecha`,
+            badgeClass: 'bg-[#234987]/12 border border-[#234987]/35 text-[#234987]'
+          });
+        }
+        if (step.nextExUid) {
+          applyCardHighlightVisual(step.nextExUid, {
+            cardClass: 'trena-card-next',
+            fillPct,
+            fillClass: 'bg-[#D29E1F]/16',
+            progPct: fillPct,
+            progColor: 'bg-[#D29E1F]',
+            badgeText: `SIGUIENTE · ${formatTimerSeconds(shownSec)}`,
+            badgeClass: 'bg-[#D29E1F] text-[#0C2D63]'
+          });
+        }
+      } else if (restTimerState.phase === 'done') {
+        blockUids.forEach(uid => {
+          applyCardHighlightVisual(uid, {
+            badgeText: '✓ Completado',
+            badgeClass: 'bg-[#234987] text-[#FFFFFF]'
+          });
+        });
+      }
+    }
+
+    function markTimedBlockExercisesDone(blockKey) {
+      if (!blockKey) return;
+      const key = `${state.selectedAthleteViewId}__${state.athleteSelectedDate}`;
+      const session = state.sessions[key];
+      if (!session || !Array.isArray(session.ejercicios)) return;
+      const blocks = buildSessionBlocks(normalizeSessionItems(session.ejercicios, false));
+      const blk = blocks.find(b => b.key === blockKey);
+      if (!blk || !Array.isArray(blk.exercises) || blk.exercises.length === 0) return;
+
+      const uidSet = new Set(blk.exercises.map(e => e.uid));
+      let markedCount = 0;
+      session.ejercicios.forEach(item => {
+        if (item && item.type !== 'block' && uidSet.has(item.uid)) {
+          if (!item.realizado) markedCount++;
+          item.realizado = true;
+        }
+      });
+      session.athleteDirty = true;
+      saveState(true);
+      renderAthleteStartCta(state.selectedAthleteViewId);
+      renderAthleteAssignedDates();
+      renderAthleteWorkoutWorkspace();
+      showToast(`${markedCount > 0 ? markedCount : blk.exercises.length} ejercicio(s) del bloque marcados como realizados.`, 'success');
+    }
+
     function updateRestTimerVisualOnly() {
       const disp = document.getElementById('rest-timer-display');
+      const lbl = document.getElementById('rest-timer-label');
       const prog = document.getElementById('rest-timer-progress');
       const phaseBadge = document.getElementById('rest-timer-phase-badge');
       const subEl = document.getElementById('rest-timer-sub');
       if (!disp) return;
 
       const isStopwatch = restTimerState.mode === 'stopwatch' && restTimerState.phase !== 'prep';
+      const hasTimedSteps = (restTimerState.mode === 'interval' || restTimerState.mode === 'emom')
+        && Array.isArray(restTimerState.timeline)
+        && restTimerState.timeline.length > 0;
+      const step = (hasTimedSteps && restTimerState.phase !== 'prep' && restTimerState.phase !== 'done')
+        ? restTimerState.timeline[restTimerState.stepIndex]
+        : null;
+
       const shownSec = isStopwatch ? restTimerState.elapsedSec : restTimerState.remainingSec;
       disp.textContent = formatTimerSeconds(shownSec);
+
+      if (lbl && hasTimedSteps) {
+        const exCount = Math.max(1, restTimerState.exerciseCount || 1);
+        if (restTimerState.phase === 'prep') {
+          const first = restTimerState.timeline[0];
+          const firstName = first ? (first.allExercises ? `Todos (${exCount} ej.)` : first.exName) : 'Inicio';
+          lbl.textContent = `Prepárate • Siguiente: ${firstName}`;
+        } else if (restTimerState.phase === 'done') {
+          lbl.textContent = restTimerState.blockLabel || restTimerState.label || 'Bloque completado';
+        } else if (step) {
+          if (step.phase === 'work') {
+            lbl.textContent = step.allExercises
+              ? `Todos los ejercicios (${exCount}) • ${restTimerState.blockLabel || ''}`
+              : `Ej ${step.exIndex + 1}/${exCount} • ${step.exName}`;
+          } else if (step.phase === 'round_rest') {
+            lbl.textContent = `Pausa ronda ${step.round} → R${step.nextRound}: ${step.nextExName}`;
+          } else {
+            lbl.textContent = `Siguiente: Ej ${step.nextExIndex + 1}/${exCount} • ${step.nextExName}`;
+          }
+        }
+      }
 
       let barColor = 'bg-[#234987]';
       let pct = 100;
@@ -12390,20 +13149,30 @@ function jsonResponse(obj) {
           : 100;
         barColor = 'bg-[#234987]';
       } else {
-        pct = restTimerState.totalSec > 0
-          ? Math.max(0, Math.min(100, (restTimerState.remainingSec / restTimerState.totalSec) * 100))
-          : 0;
+        if (hasTimedSteps && restTimerState.phase !== 'done') {
+          const dMs = restTimerState.phase === 'prep'
+            ? 3000
+            : Math.max(1000, Number(restTimerState.stepDurationMs) || ((restTimerState.totalSec || 1) * 1000));
+          const rMs = restTimerState.running
+            ? Math.max(0, restTimerState.endTimeMs - Date.now())
+            : (restTimerState.pausedRemMs > 0 ? restTimerState.pausedRemMs : (Math.max(0, restTimerState.remainingSec || 0) * 1000));
+          pct = Math.max(0, Math.min(100, (rMs / dMs) * 100));
+        } else {
+          pct = restTimerState.totalSec > 0
+            ? Math.max(0, Math.min(100, (restTimerState.remainingSec / restTimerState.totalSec) * 100))
+            : 0;
+        }
         if (restTimerState.phase === 'prep') {
           barColor = 'bg-[#70849F]';
-        } else if (restTimerState.phase === 'rest' || (restTimerState.mode === 'rest' && restTimerState.remainingSec <= 10)) {
+        } else if (restTimerState.phase === 'rest' || restTimerState.phase === 'round_rest' || (restTimerState.mode === 'rest' && restTimerState.remainingSec <= 10)) {
           barColor = 'bg-[#D29E1F]';
         } else {
           barColor = 'bg-[#234987]';
         }
       }
       if (prog) {
-        prog.style.width = `${pct}%`;
-        prog.className = `h-full transition-all duration-200 ${barColor}`;
+        prog.style.width = `${pct.toFixed(1)}%`;
+        prog.className = `h-full transition-all duration-100 ${barColor}`;
       }
 
       if (phaseBadge) {
@@ -12419,6 +13188,9 @@ function jsonResponse(obj) {
           } else if (restTimerState.phase === 'done') {
             badgeText = 'LISTO';
             badgeCls = 'bg-[#234987] text-[#FFFFFF]';
+          } else if (restTimerState.phase === 'round_rest') {
+            badgeText = 'ENTRE RONDAS';
+            badgeCls = 'bg-[#D29E1F] text-[#0C2D63]';
           } else if (restTimerState.phase === 'rest') {
             badgeText = 'DESCANSO';
             badgeCls = 'bg-[#D29E1F] text-[#0C2D63]';
@@ -12442,7 +13214,20 @@ function jsonResponse(obj) {
 
       if (subEl) {
         let subText = '';
-        if (restTimerState.mode === 'interval' && restTimerState.phase !== 'prep') {
+        if (hasTimedSteps && step) {
+          const exCount = Math.max(1, restTimerState.exerciseCount || 1);
+          if (step.phase === 'round_rest') {
+            subText = `Próximo: Ej 1/${exCount} • R${step.nextRound}/${step.totalRounds}`;
+          } else if (step.phase === 'rest') {
+            subText = `Ronda ${step.nextRound}/${step.totalRounds} • ${restTimerState.completedWorkCount}/${restTimerState.totalWorkCount} int.`;
+          } else if (restTimerState.mode === 'emom') {
+            subText = `Minuto ${step.round} de ${step.totalRounds}`;
+          } else {
+            subText = `Ronda ${step.round}/${step.totalRounds} • ${restTimerState.completedWorkCount}/${restTimerState.totalWorkCount} int.`;
+          }
+        } else if (hasTimedSteps && restTimerState.phase === 'done') {
+          subText = `${restTimerState.totalWorkCount}/${restTimerState.totalWorkCount} intervalos`;
+        } else if (restTimerState.mode === 'interval' && restTimerState.phase !== 'prep') {
           subText = `Ronda ${restTimerState.currentRound}/${restTimerState.totalRounds}`;
         } else if (restTimerState.mode === 'emom' && restTimerState.phase !== 'prep') {
           subText = `Minuto ${restTimerState.currentRound} de ${restTimerState.totalRounds}`;
@@ -12459,6 +13244,8 @@ function jsonResponse(obj) {
           subEl.classList.add('hidden');
         }
       }
+
+      applyActiveTimerCardHighlights();
     }
 
     function renderRestTimerBar() {
@@ -12471,6 +13258,7 @@ function jsonResponse(obj) {
       const minusBtn = document.getElementById('rest-timer-minus-btn');
       const plusBtn = document.getElementById('rest-timer-plus-btn');
       const roundBtn = document.getElementById('rest-timer-round-btn');
+      const skipBtn = document.getElementById('rest-timer-skip-btn');
       if (!bar || !disp) return;
 
       lbl.textContent = restTimerState.label || 'Descanso';
@@ -12482,6 +13270,11 @@ function jsonResponse(obj) {
 
       const showRoundBtn = restTimerState.mode === 'amrap' || restTimerState.mode === 'stopwatch';
       if (roundBtn) roundBtn.classList.toggle('hidden', !showRoundBtn);
+
+      const isTimedSteps = (restTimerState.mode === 'interval' || restTimerState.mode === 'emom')
+        && Array.isArray(restTimerState.timeline)
+        && restTimerState.timeline.length > 0;
+      if (skipBtn) skipBtn.classList.toggle('hidden', !isTimedSteps || restTimerState.phase === 'done');
 
       if (toggleBtn) {
         toggleBtn.innerHTML = restTimerState.running
@@ -12501,6 +13294,69 @@ function jsonResponse(obj) {
     function incrementTimerRound() {
       restTimerState.amrapRounds += 1;
       updateRestTimerVisualOnly();
+    }
+
+    function recordCompletedWorkStep(step) {
+      if (!step || step.phase !== 'work') return;
+      restTimerState.completedWorkCount += 1;
+      if (!restTimerState.doneRoundsByUid || typeof restTimerState.doneRoundsByUid !== 'object') {
+        restTimerState.doneRoundsByUid = {};
+      }
+      const targetUids = step.allExercises ? getTimedBlockExerciseUids() : (step.exUid ? [step.exUid] : []);
+      targetUids.forEach(uid => {
+        if (!Array.isArray(restTimerState.doneRoundsByUid[uid])) restTimerState.doneRoundsByUid[uid] = [];
+        if (!restTimerState.doneRoundsByUid[uid].includes(step.round)) {
+          restTimerState.doneRoundsByUid[uid].push(step.round);
+        }
+      });
+    }
+
+    function enterBlockTimelineStep(nextIndex, playCue = true) {
+      const step = restTimerState.timeline[nextIndex];
+      if (!step) return;
+      restTimerState.stepIndex = nextIndex;
+      restTimerState.phase = step.phase;
+      restTimerState.currentRound = step.round;
+      restTimerState.totalSec = step.sec;
+      restTimerState.remainingSec = step.sec;
+      restTimerState.stepDurationMs = Math.max(1000, Number(step.sec || 1) * 1000);
+      restTimerState.pausedRemMs = restTimerState.running ? 0 : restTimerState.stepDurationMs;
+      restTimerState.currentExerciseUid = step.phase === 'work' ? (step.exUid || '') : (step.nextExUid || '');
+      restTimerState.lastCueKey = '';
+      restTimerState.endTimeMs = Date.now() + restTimerState.stepDurationMs;
+      if (playCue) playTimerCue(step.phase === 'work' ? 'work' : 'rest');
+      scrollTimerExerciseIntoView(restTimerState.currentExerciseUid);
+      renderRestTimerBar();
+    }
+
+    function skipBlockTimerStep() {
+      const isTimedSteps = (restTimerState.mode === 'interval' || restTimerState.mode === 'emom')
+        && Array.isArray(restTimerState.timeline)
+        && restTimerState.timeline.length > 0;
+      if (!isTimedSteps || restTimerState.phase === 'done') return;
+
+      if (restTimerState.phase === 'prep') {
+        enterBlockTimelineStep(0, true);
+        return;
+      }
+
+      const curStep = restTimerState.timeline[restTimerState.stepIndex];
+      if (curStep && curStep.phase === 'work') {
+        recordCompletedWorkStep(curStep);
+      }
+
+      if (restTimerState.stepIndex + 1 < restTimerState.timeline.length) {
+        enterBlockTimelineStep(restTimerState.stepIndex + 1, true);
+      } else {
+        restTimerState.remainingSec = 0;
+        restTimerState.pausedRemMs = 0;
+        restTimerState.phase = 'done';
+        restTimerState.running = false;
+        clearInterval(restTimerState.intervalId);
+        renderRestTimerBar();
+        playTimerCue('done');
+        showToast(`¡Bloque completado! (${restTimerState.blockLabel || restTimerState.label})`, 'success');
+      }
     }
 
     function runMultiModeTick() {
@@ -12524,11 +13380,12 @@ function jsonResponse(obj) {
         return;
       }
 
-      const left = Math.ceil((restTimerState.endTimeMs - now) / 1000);
+      const remMs = Math.max(0, restTimerState.endTimeMs - now);
+      const left = Math.ceil(remMs / 1000);
       if (left > 0) {
         restTimerState.remainingSec = left;
         if (left <= 3 && restTimerState.phase !== 'done') {
-          const cueKey = `${restTimerState.phase}-${restTimerState.currentRound}-${left}`;
+          const cueKey = `${restTimerState.phase}-${restTimerState.stepIndex}-${restTimerState.currentRound}-${left}`;
           if (restTimerState.lastCueKey !== cueKey) {
             restTimerState.lastCueKey = cueKey;
             playTimerCue('countdown');
@@ -12550,6 +13407,34 @@ function jsonResponse(obj) {
         return;
       }
 
+      const hasTimedSteps = (restTimerState.mode === 'interval' || restTimerState.mode === 'emom')
+        && Array.isArray(restTimerState.timeline)
+        && restTimerState.timeline.length > 0;
+
+      if (hasTimedSteps) {
+        if (restTimerState.phase === 'prep') {
+          enterBlockTimelineStep(0, true);
+          return;
+        }
+        const finishedStep = restTimerState.timeline[restTimerState.stepIndex];
+        if (finishedStep && finishedStep.phase === 'work') {
+          recordCompletedWorkStep(finishedStep);
+        }
+        if (restTimerState.stepIndex + 1 < restTimerState.timeline.length) {
+          enterBlockTimelineStep(restTimerState.stepIndex + 1, true);
+          return;
+        }
+        restTimerState.remainingSec = 0;
+        restTimerState.pausedRemMs = 0;
+        restTimerState.phase = 'done';
+        restTimerState.running = false;
+        clearInterval(restTimerState.intervalId);
+        renderRestTimerBar();
+        playTimerCue('done');
+        showToast(`¡Bloque completado! (${restTimerState.blockLabel || restTimerState.label})`, 'success');
+        return;
+      }
+
       if (restTimerState.phase === 'prep') {
         if (restTimerState.mode === 'stopwatch') {
           restTimerState.phase = 'work';
@@ -12565,68 +13450,6 @@ function jsonResponse(obj) {
           restTimerState.totalSec = totalS;
           restTimerState.remainingSec = totalS;
           restTimerState.endTimeMs = Date.now() + totalS * 1000;
-          playTimerCue('work');
-          renderRestTimerBar();
-          return;
-        }
-        // interval or emom
-        const wSec = Math.max(5, Number(restTimerState.workSec) || (restTimerState.mode === 'emom' ? 60 : 20));
-        restTimerState.phase = 'work';
-        restTimerState.currentRound = 1;
-        restTimerState.totalSec = wSec;
-        restTimerState.remainingSec = wSec;
-        restTimerState.endTimeMs = Date.now() + wSec * 1000;
-        playTimerCue('work');
-        renderRestTimerBar();
-        return;
-      }
-
-      if (restTimerState.mode === 'interval') {
-        if (restTimerState.phase === 'work') {
-          const hasRest = Number(restTimerState.restSec) > 0;
-          if (hasRest && restTimerState.currentRound <= restTimerState.totalRounds) {
-            const rSec = Math.max(5, Number(restTimerState.restSec));
-            restTimerState.phase = 'rest';
-            restTimerState.totalSec = rSec;
-            restTimerState.remainingSec = rSec;
-            restTimerState.endTimeMs = Date.now() + rSec * 1000;
-            playTimerCue('rest');
-            renderRestTimerBar();
-            return;
-          }
-          // no rest: advance round or finish
-          if (restTimerState.currentRound < restTimerState.totalRounds) {
-            restTimerState.currentRound += 1;
-            const wSec = Math.max(5, Number(restTimerState.workSec) || 20);
-            restTimerState.phase = 'work';
-            restTimerState.totalSec = wSec;
-            restTimerState.remainingSec = wSec;
-            restTimerState.endTimeMs = Date.now() + wSec * 1000;
-            playTimerCue('work');
-            renderRestTimerBar();
-            return;
-          }
-        } else if (restTimerState.phase === 'rest') {
-          if (restTimerState.currentRound < restTimerState.totalRounds) {
-            restTimerState.currentRound += 1;
-            const wSec = Math.max(5, Number(restTimerState.workSec) || 20);
-            restTimerState.phase = 'work';
-            restTimerState.totalSec = wSec;
-            restTimerState.remainingSec = wSec;
-            restTimerState.endTimeMs = Date.now() + wSec * 1000;
-            playTimerCue('work');
-            renderRestTimerBar();
-            return;
-          }
-        }
-      } else if (restTimerState.mode === 'emom') {
-        if (restTimerState.currentRound < restTimerState.totalRounds) {
-          restTimerState.currentRound += 1;
-          const mSec = Math.max(10, Number(restTimerState.workSec) || 60);
-          restTimerState.phase = 'work';
-          restTimerState.totalSec = mSec;
-          restTimerState.remainingSec = mSec;
-          restTimerState.endTimeMs = Date.now() + mSec * 1000;
           playTimerCue('work');
           renderRestTimerBar();
           return;
@@ -12653,6 +13476,7 @@ function jsonResponse(obj) {
     function startRestTimer(seconds, label = 'Descanso') {
       const sec = Math.max(5, Math.floor(Number(seconds) || 60));
       clearInterval(restTimerState.intervalId);
+      clearActiveTimerCardHighlights();
       restTimerState.mode = 'rest';
       restTimerState.phase = 'rest';
       restTimerState.totalSec = sec;
@@ -12662,6 +13486,16 @@ function jsonResponse(obj) {
       restTimerState.currentRound = 1;
       restTimerState.totalRounds = 1;
       restTimerState.amrapRounds = 0;
+      restTimerState.blockKey = '';
+      restTimerState.blockLabel = '';
+      restTimerState.timeline = [];
+      restTimerState.stepIndex = 0;
+      restTimerState.stepDurationMs = 0;
+      restTimerState.completedWorkCount = 0;
+      restTimerState.totalWorkCount = 0;
+      restTimerState.doneRoundsByUid = {};
+      restTimerState.currentExerciseUid = '';
+      restTimerState.pausedRemMs = 0;
       restTimerState.label = label;
       restTimerState.running = true;
       restTimerState.lastCueKey = '';
@@ -12696,30 +13530,67 @@ function jsonResponse(obj) {
         return;
       }
 
+      if ((modeKind === 'interval' || modeKind === 'emom') && !expandedAthleteBlockKeys.has(blockKey)) {
+        expandedAthleteBlockKeys.add(blockKey);
+        manuallyCollapsedBlockKeys.delete(blockKey);
+        completedAutoCollapsedBlockKeys.delete(blockKey);
+        renderAthleteWorkoutWorkspace();
+      }
+
       clearInterval(restTimerState.intervalId);
+      clearActiveTimerCardHighlights();
       restTimerState.mode = modeKind;
       restTimerState.phase = 'prep';
       restTimerState.totalSec = 3;
       restTimerState.remainingSec = 3;
+      restTimerState.stepDurationMs = 3000;
       restTimerState.elapsedSec = 0;
       restTimerState.workSec = Number(cfg.workSec) || 20;
       restTimerState.restSec = Number(cfg.restSec) || 0;
+      restTimerState.roundRestSec = Number(cfg.roundRestSec) || 0;
       restTimerState.totalRounds = Math.max(1, Number(cfg.rounds) || 8);
       restTimerState.currentRound = 1;
       restTimerState.durationMin = Math.max(1, Number(cfg.durationMin) || 10);
       restTimerState.capSec = (modeKind === 'stopwatch' && Number(cfg.durationMin) > 0) ? Number(cfg.durationMin) * 60 : 0;
       restTimerState.amrapRounds = 0;
       restTimerState.pausedElapsedMs = 0;
-      restTimerState.label = `${inferred.preset.shortLabel} • ${blk.titulo || `Bloque ${blk.code}`}`;
+      restTimerState.pausedRemMs = 0;
+      restTimerState.blockLabel = `${inferred.preset.shortLabel} • ${blk.titulo || `Bloque ${blk.code}`}`;
+      restTimerState.label = restTimerState.blockLabel;
       restTimerState.running = true;
       restTimerState.lastCueKey = '';
       restTimerState.endTimeMs = Date.now() + 3000;
 
+      if (modeKind === 'interval' || modeKind === 'emom') {
+        const timeline = buildBlockIntervalTimeline(inferred, blk.exercises);
+        restTimerState.blockKey = blockKey;
+        restTimerState.timeline = timeline;
+        restTimerState.stepIndex = 0;
+        restTimerState.completedWorkCount = 0;
+        restTimerState.totalWorkCount = timeline.filter(s => s.phase === 'work').length;
+        restTimerState.doneRoundsByUid = {};
+        restTimerState.exerciseCount = Math.max(1, (blk.exercises || []).length);
+        restTimerState.currentExerciseUid = timeline[0] ? (timeline[0].exUid || '') : '';
+      } else {
+        restTimerState.blockKey = '';
+        restTimerState.timeline = [];
+        restTimerState.stepIndex = 0;
+        restTimerState.completedWorkCount = 0;
+        restTimerState.totalWorkCount = 0;
+        restTimerState.doneRoundsByUid = {};
+        restTimerState.exerciseCount = 0;
+        restTimerState.currentExerciseUid = '';
+      }
+
       const bar = document.getElementById('rest-timer-bar');
       if (bar) bar.classList.remove('hidden');
       renderRestTimerBar();
+      if (restTimerState.currentExerciseUid) {
+        scrollTimerExerciseIntoView(restTimerState.currentExerciseUid);
+      }
       playTimerCue('countdown');
-      restTimerState.intervalId = setInterval(runMultiModeTick, 250);
+      const tickMs = (modeKind === 'interval' || modeKind === 'emom') ? 100 : 250;
+      restTimerState.intervalId = setInterval(runMultiModeTick, tickMs);
     }
 
     function toggleRestTimerPause() {
@@ -12728,7 +13599,9 @@ function jsonResponse(obj) {
         if (restTimerState.mode === 'stopwatch' && restTimerState.phase === 'work') {
           restTimerState.pausedElapsedMs = Math.max(0, Date.now() - restTimerState.startTimeMs);
         } else {
-          restTimerState.remainingSec = Math.max(0, Math.ceil((restTimerState.endTimeMs - Date.now()) / 1000));
+          const remMs = Math.max(0, restTimerState.endTimeMs - Date.now());
+          restTimerState.pausedRemMs = remMs;
+          restTimerState.remainingSec = Math.max(0, Math.ceil(remMs / 1000));
         }
       } else {
         if (restTimerState.phase === 'done') {
@@ -12739,8 +13612,11 @@ function jsonResponse(obj) {
         if (restTimerState.mode === 'stopwatch' && restTimerState.phase === 'work') {
           restTimerState.startTimeMs = Date.now() - (restTimerState.pausedElapsedMs || 0);
         } else {
-          if (restTimerState.remainingSec <= 0) restTimerState.remainingSec = Math.max(1, restTimerState.totalSec);
-          restTimerState.endTimeMs = Date.now() + restTimerState.remainingSec * 1000;
+          const resumeMs = restTimerState.pausedRemMs > 0
+            ? restTimerState.pausedRemMs
+            : (Math.max(1, restTimerState.remainingSec || restTimerState.totalSec) * 1000);
+          restTimerState.endTimeMs = Date.now() + resumeMs;
+          restTimerState.pausedRemMs = 0;
         }
       }
       renderRestTimerBar();
@@ -12763,18 +13639,28 @@ function jsonResponse(obj) {
         return;
       }
       clearInterval(restTimerState.intervalId);
+      clearActiveTimerCardHighlights();
       restTimerState.phase = 'prep';
       restTimerState.totalSec = 3;
       restTimerState.remainingSec = 3;
+      restTimerState.stepDurationMs = 3000;
       restTimerState.elapsedSec = 0;
       restTimerState.currentRound = 1;
       restTimerState.amrapRounds = 0;
+      restTimerState.stepIndex = 0;
+      restTimerState.completedWorkCount = 0;
+      restTimerState.doneRoundsByUid = {};
+      restTimerState.currentExerciseUid = (restTimerState.timeline && restTimerState.timeline[0])
+        ? (restTimerState.timeline[0].exUid || '')
+        : '';
       restTimerState.pausedElapsedMs = 0;
+      restTimerState.pausedRemMs = 0;
       restTimerState.running = true;
       restTimerState.lastCueKey = '';
       restTimerState.endTimeMs = Date.now() + 3000;
       renderRestTimerBar();
-      restTimerState.intervalId = setInterval(runMultiModeTick, 250);
+      const tickMs = (restTimerState.timeline && restTimerState.timeline.length > 0) ? 100 : 250;
+      restTimerState.intervalId = setInterval(runMultiModeTick, tickMs);
     }
 
     function toggleRestTimerSound() {
@@ -12809,6 +13695,13 @@ function jsonResponse(obj) {
     function closeRestTimer() {
       clearInterval(restTimerState.intervalId);
       restTimerState.running = false;
+      restTimerState.phase = 'idle';
+      restTimerState.blockKey = '';
+      restTimerState.timeline = [];
+      restTimerState.stepIndex = 0;
+      restTimerState.doneRoundsByUid = {};
+      restTimerState.currentExerciseUid = '';
+      clearActiveTimerCardHighlights();
       const bar = document.getElementById('rest-timer-bar');
       if (bar) bar.classList.add('hidden');
     }
