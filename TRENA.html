@@ -669,6 +669,12 @@
                       <option value="Evaluación / Test"></option>
                     </datalist>
                   </div>
+                  <div class="flex items-center gap-1 bg-[#FFFFFF] border border-[#C0B9AD] focus-within:border-[#234987] rounded-xl px-2 py-1 shrink-0" title="Duración total estimada de la sesión en minutos (vacío = cálculo automático)">
+                    <span class="text-[10px] font-mono uppercase text-[#234987] font-bold shrink-0">⏱ Est.:</span>
+                    <input type="number" id="builder-session-duration" min="1" max="480" step="1" oninput="updateSessionEstimatedDuration(this.value)" placeholder="Auto" class="w-14 bg-transparent text-xs font-mono font-bold text-[#0C2D63] placeholder-[#0C2D63]/50 outline-none text-center" />
+                    <span class="text-[10px] font-mono text-[#0C2D63]/70">min</span>
+                    <button type="button" id="builder-duration-auto-btn" onclick="resetSessionEstimatedDurationToAuto()" class="hidden px-1.5 py-0.5 rounded-md bg-[#F4F2EE] hover:bg-[#E8E4DD] text-[10px] font-mono font-bold text-[#234987] transition-colors" title="Volver al cálculo automático">Auto</button>
+                  </div>
                   <div class="flex flex-wrap items-center gap-1 bg-[#FFFFFF] border border-[#C0B9AD] rounded-xl px-2 py-1">
                     <button type="button" onclick="shiftCoachSelectedDay(-1)" class="p-1 rounded-md bg-[#F4F2EE] hover:bg-[#E8E4DD] text-[#0C2D63]" title="Día anterior">
                       <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
@@ -1455,11 +1461,11 @@
 
         <div class="bg-[#FFFFFF] border border-[#C0B9AD] rounded-xl p-3 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-mono text-[#234987]">Código Google Apps Script v3.4 (Extensiones &gt; Apps Script &gt; Implementar nueva versión):</span>
+            <span class="text-[11px] font-mono text-[#234987]">Código Google Apps Script v3.5 (Extensiones &gt; Apps Script &gt; Implementar nueva versión):</span>
             <button type="button" onclick="copyAppsScriptCode()" class="px-2.5 py-1 rounded bg-[#F4F2EE] hover:bg-[#E8E4DD] text-[11px] font-mono text-[#0C2D63] border border-[#C0B9AD] shrink-0">Copiar Código</button>
           </div>
           <pre id="apps-script-snippet" class="text-[10px] font-mono text-[#FAF6EE]/95 overflow-x-auto max-h-72 p-3 bg-[#1E372A] rounded-xl border border-[#244232]">// ============================================================================
-// TRENA - Google Apps Script Web App v3.4 (Programas Armados + Athlete Label + Historial Sin Duplicados + Plan Lote + Texto plano anti-fechas + TBD + Block Modes + 1RM + Readiness + Multi-Entrenador)
+// TRENA - Google Apps Script Web App v3.5 (Duración Estimada Editable + Programas Armados + Athlete Label + Historial Sin Duplicados + Plan Lote + Texto plano anti-fechas + TBD + Block Modes + 1RM + Readiness + Multi-Entrenador)
 // Desplegar como: Aplicación web | Ejecutar como: Yo | Acceso: Cualquier persona
 // ============================================================================
 var COACH_API_KEY = "CAMBIA_ESTA_CLAVE";
@@ -1477,7 +1483,7 @@ function doGet(e) {
       var pingAuth = authenticateCoach(ss, params);
       return jsonResponse({
         ok: true,
-        version: "3.4",
+        version: "3.5",
         spreadsheetName: ss.getName(),
         coachAuthorized: pingAuth.ok,
         coach: pingAuth.ok ? sanitizeCoachForClient(pingAuth.coach) : null
@@ -1556,7 +1562,7 @@ function doGet(e) {
 
       return jsonResponse({
         ok: true,
-        version: "3.4",
+        version: "3.5",
         coach: sanitizeCoachForClient(currentCoach),
         coaches: currentCoach.rol === "admin" ? getCoachesWithCounts(ss) : [],
         athletes: athletes,
@@ -2264,12 +2270,15 @@ function readPlansForAthlete(ss, deportista, altId) {
           } catch (e) {}
         }
       }
+      var durEstRaw = cols.duracionMin &gt;= 0 ? row[cols.duracionMin] : "";
+      var durEstNum = (durEstRaw !== "" &amp;&amp; durEstRaw !== null &amp;&amp; durEstRaw !== undefined &amp;&amp; !isNaN(Number(durEstRaw)) &amp;&amp; Number(durEstRaw) &gt; 0) ? Math.round(Number(durEstRaw)) : null;
 
       if (!sesionesByDate[fechaSesion]) {
         sesionesByDate[fechaSesion] = {
           fecha: fechaSesion,
           titulo: tituloSesion,
           tipoSesion: tipoSesionVal,
+          duracionEstimadaMin: durEstNum,
           notas: notasSesion,
           feedback: feedbackVal,
           programMeta: parsedProgMeta,
@@ -2281,6 +2290,7 @@ function readPlansForAthlete(ss, deportista, altId) {
       } else {
         if (tituloSesion) sesionesByDate[fechaSesion].titulo = tituloSesion;
         if (tipoSesionVal) sesionesByDate[fechaSesion].tipoSesion = tipoSesionVal;
+        if (durEstNum !== null &amp;&amp; !sesionesByDate[fechaSesion].duracionEstimadaMin) sesionesByDate[fechaSesion].duracionEstimadaMin = durEstNum;
         if (notasSesion) sesionesByDate[fechaSesion].notas = notasSesion;
         if (feedbackVal) sesionesByDate[fechaSesion].feedback = feedbackVal;
         if (parsedProgMeta &amp;&amp; !sesionesByDate[fechaSesion].programMeta) sesionesByDate[fechaSesion].programMeta = parsedProgMeta;
@@ -3200,7 +3210,7 @@ function getProgramsHeaders() {
 function getProgramSessionsHeaders() {
   return [
     "Program_ID", "Semana", "Dia_Orden", "Titulo",
-    "Tipo_Sesion", "Notas", "Ejercicios_JSON", "Updated_At"
+    "Tipo_Sesion", "Notas", "Ejercicios_JSON", "Updated_At", "Duracion_Est_Min"
   ];
 }
 
@@ -3228,11 +3238,14 @@ function extractProgramSessionsList(prog) {
     for (var i = 0; i &lt; prog.sessions.length; i++) {
       var s = prog.sessions[i];
       if (!s || typeof s !== "object") continue;
+      var rawDur = (s.duracionEstimadaMin !== undefined &amp;&amp; s.duracionEstimadaMin !== null &amp;&amp; s.duracionEstimadaMin !== "") ? s.duracionEstimadaMin : (s.duracionEstMin !== undefined ? s.duracionEstMin : s.duracionMin);
+      var parsedDur = (rawDur !== undefined &amp;&amp; rawDur !== null &amp;&amp; rawDur !== "" &amp;&amp; !isNaN(Number(rawDur)) &amp;&amp; Number(rawDur) &gt; 0) ? Math.round(Number(rawDur)) : "";
       out.push({
         semana: Math.max(1, Number(s.semana || s.week) || 1),
         diaOrden: Math.max(1, Number(s.diaOrden || s.day) || 1),
         titulo: String(s.titulo || ""),
         tipoSesion: String(s.tipoSesion || ""),
+        duracionEstimadaMin: parsedDur,
         notas: String(s.notas || ""),
         ejercicios: Array.isArray(s.ejercicios) ? s.ejercicios : []
       });
@@ -3242,11 +3255,14 @@ function extractProgramSessionsList(prog) {
     for (var k = 0; k &lt; keys.length; k++) {
       var obj = prog.sessions[keys[k]];
       if (!obj || typeof obj !== "object") continue;
+      var rawObjDur = (obj.duracionEstimadaMin !== undefined &amp;&amp; obj.duracionEstimadaMin !== null &amp;&amp; obj.duracionEstimadaMin !== "") ? obj.duracionEstimadaMin : (obj.duracionEstMin !== undefined ? obj.duracionEstMin : obj.duracionMin);
+      var parsedObjDur = (rawObjDur !== undefined &amp;&amp; rawObjDur !== null &amp;&amp; rawObjDur !== "" &amp;&amp; !isNaN(Number(rawObjDur)) &amp;&amp; Number(rawObjDur) &gt; 0) ? Math.round(Number(rawObjDur)) : "";
       out.push({
         semana: Math.max(1, Number(obj.semana || obj.week) || 1),
         diaOrden: Math.max(1, Number(obj.diaOrden || obj.day) || 1),
         titulo: String(obj.titulo || ""),
         tipoSesion: String(obj.tipoSesion || ""),
+        duracionEstimadaMin: parsedObjDur,
         notas: String(obj.notas || ""),
         ejercicios: Array.isArray(obj.ejercicios) ? obj.ejercicios : []
       });
@@ -3297,7 +3313,8 @@ function writeProgramsTables(pss, programsList) {
         s.tipoSesion,
         s.notas,
         JSON.stringify(Array.isArray(s.ejercicios) ? s.ejercicios : []),
-        pUpd
+        pUpd,
+        s.duracionEstimadaMin || ""
       ]);
     }
   }
@@ -3326,6 +3343,7 @@ function readProgramsFromSheet(ss) {
     var scTip = findColIndex(sesHdrs, ["tipo_sesion"], 4);
     var scNot = findColIndex(sesHdrs, ["notas"], 5);
     var scEjs = findColIndex(sesHdrs, ["ejercicios_json", "ejercicios"], 6);
+    var scDur = findColIndex(sesHdrs, ["duracion_est_min", "duracion_min", "duracion"], -1);
     for (var r = 1; r &lt; sesData.length; r++) {
       var sRow = sesData[r];
       var pid = String(sRow[scPid] || "").trim();
@@ -3335,12 +3353,15 @@ function readProgramsFromSheet(ss) {
         var rawEx = JSON.parse(String(sRow[scEjs] || "[]"));
         if (Array.isArray(rawEx)) parsedEx = rawEx;
       } catch (e) {}
+      var durEstRaw = scDur &gt;= 0 ? sRow[scDur] : "";
+      var durEstVal = (durEstRaw !== "" &amp;&amp; durEstRaw !== null &amp;&amp; durEstRaw !== undefined &amp;&amp; !isNaN(Number(durEstRaw)) &amp;&amp; Number(durEstRaw) &gt; 0) ? Math.round(Number(durEstRaw)) : null;
       if (!sessionsByProg[pid]) sessionsByProg[pid] = [];
       sessionsByProg[pid].push({
         semana: Math.max(1, Number(sRow[scSem]) || 1),
         diaOrden: Math.max(1, Number(sRow[scDia]) || 1),
         titulo: String(sRow[scTit] || "").trim(),
         tipoSesion: String(sRow[scTip] || "").trim(),
+        duracionEstimadaMin: durEstVal,
         notas: String(sRow[scNot] || "").trim(),
         ejercicios: parsedEx
       });
@@ -3593,6 +3614,8 @@ function buildStructuredRows(data, isPlan, ss) {
   var feedbackAtleta = String(data.feedback || "").trim();
   var readinessStr = (data.readiness &amp;&amp; typeof data.readiness === "object") ? JSON.stringify(data.readiness) : "";
   var duracionVal = (data.duracionMin !== undefined &amp;&amp; data.duracionMin !== null &amp;&amp; data.duracionMin !== "") ? Number(data.duracionMin) : "";
+  var rawPlanDur = (data.duracionEstimadaMin !== undefined &amp;&amp; data.duracionEstimadaMin !== null &amp;&amp; data.duracionEstimadaMin !== "") ? Number(data.duracionEstimadaMin) : NaN;
+  var duracionPlanVal = (!isNaN(rawPlanDur) &amp;&amp; rawPlanDur &gt; 0) ? Math.round(rawPlanDur) : "";
   var rawItems = Array.isArray(data.ejercicios) ? data.ejercicios : [];
 
   var blockMetaByCode = {};
@@ -3676,7 +3699,7 @@ function buildStructuredRows(data, isPlan, ss) {
       readPlainTextCell(ex.repsReal, "", null, ""),
       String(ex.notaAtleta || "").trim(),
       isPlan ? "" : readinessStr,
-      isPlan ? "" : duracionVal,
+      isPlan ? duracionPlanVal : duracionVal,
       rpePresVal,
       (data.programMeta &amp;&amp; typeof data.programMeta === "object") ? JSON.stringify(data.programMeta) : (typeof data.programMeta === "string" ? data.programMeta : "")
     ]);
@@ -6507,6 +6530,9 @@ function jsonResponse(obj) {
             ? normalizeReadiness(existing.readiness)
             : (remoteSes.readiness ? normalizeReadiness(remoteSes.readiness) : (existing && existing.readiness ? normalizeReadiness(existing.readiness) : normalizeReadiness(null))),
           duracionMin: preserveAthleteUnsaved && existing && existing.duracionMin !== undefined ? existing.duracionMin : (remoteSes.duracionMin !== undefined ? remoteSes.duracionMin : (existing ? existing.duracionMin : '')),
+          duracionEstimadaMin: (remoteSes.duracionEstimadaMin !== undefined)
+            ? ((remoteSes.duracionEstimadaMin !== null && remoteSes.duracionEstimadaMin !== '' && Number(remoteSes.duracionEstimadaMin) > 0) ? Math.round(Number(remoteSes.duracionEstimadaMin)) : null)
+            : ((existing && existing.duracionEstimadaMin !== undefined && existing.duracionEstimadaMin !== null && existing.duracionEstimadaMin !== '' && Number(existing.duracionEstimadaMin) > 0) ? Math.round(Number(existing.duracionEstimadaMin)) : null),
           rpeGlobal: preserveAthleteUnsaved && existing && existing.rpeGlobal !== undefined ? existing.rpeGlobal : (remoteSes.rpeGlobal !== undefined ? remoteSes.rpeGlobal : (existing ? existing.rpeGlobal : '')),
           durationUserEdited: existing ? Boolean(existing.durationUserEdited) : false,
           startedAt: existing ? existing.startedAt || '' : '',
@@ -9107,6 +9133,9 @@ function jsonResponse(obj) {
         date: targetDate,
         tipoSesion: sourceSession.tipoSesion || '',
         titulo: sourceSession.titulo || 'Sesión Entrenamiento',
+        duracionEstimadaMin: (sourceSession.duracionEstimadaMin !== undefined && sourceSession.duracionEstimadaMin !== null && sourceSession.duracionEstimadaMin !== '' && Number(sourceSession.duracionEstimadaMin) > 0)
+          ? Math.round(Number(sourceSession.duracionEstimadaMin))
+          : null,
         notas: sourceSession.notas || '',
         feedback: '',
         startedAt: '',
@@ -9579,6 +9608,7 @@ function jsonResponse(obj) {
       markCurrentSessionDirty(session);
       saveState();
       updateBuilderStatusBadge(session);
+      refreshBuilderDurationDisplay(session);
     }
 
     function getSuggestedExercisesForBlockType(blockType, session, blockCode) {
@@ -9839,6 +9869,124 @@ function jsonResponse(obj) {
       updateBuilderStatusBadge(session);
     }
 
+    function estimateSessionDurationMinutes(items) {
+      if (!Array.isArray(items) || !items.some(i => i && i.type !== 'block')) return 0;
+      const blocks = buildSessionBlocks(items);
+      let totalSeconds = 0;
+      let activeBlockCount = 0;
+
+      for (const blk of blocks) {
+        const exList = (blk.exercises || []).filter(e => e && e.type !== 'block');
+        if (exList.length === 0) continue;
+        activeBlockCount++;
+        const blkMeta = inferBlockTimerConfig(blk);
+        const kind = blkMeta && blkMeta.preset ? blkMeta.preset.timerKind : 'none';
+        const cfg = (blkMeta && blkMeta.timerConfig) || {};
+
+        if (blkMeta && blkMeta.isTimed && kind !== 'none') {
+          let blockSec = 0;
+          if (kind === 'amrap' || kind === 'stopwatch') {
+            blockSec = Math.max(1, Number(cfg.durationMin) || (blkMeta.preset && blkMeta.preset.durationMin) || 10) * 60;
+          } else if (kind === 'emom') {
+            const rounds = Math.max(1, Number(cfg.rounds) || (blkMeta.preset && blkMeta.preset.rounds) || exList.length);
+            blockSec = rounds * 60;
+          } else {
+            const rounds = Math.max(1, Number(cfg.rounds) || (blkMeta.preset && blkMeta.preset.rounds) || 4);
+            const workSec = Math.max(5, Number(cfg.workSec) || (blkMeta.preset && blkMeta.preset.workSec) || 30);
+            const restSec = Math.max(0, cfg.restSec !== undefined ? Number(cfg.restSec) : ((blkMeta.preset && blkMeta.preset.restSec) || 15));
+            const roundRestSec = Math.max(0, Number(cfg.roundRestSec) || 0);
+            blockSec = rounds * exList.length * (workSec + restSec) + Math.max(0, rounds - 1) * roundRestSec;
+          }
+          totalSeconds += blockSec + 60;
+        } else {
+          for (const ex of exList) {
+            const seriesMatch = String(ex.series || '3').match(/\d+/);
+            const series = Math.max(1, Math.min(12, seriesMatch ? Number(seriesMatch[0]) : 3));
+            const repsRaw = String(ex.reps || '10').trim();
+            let workPerSetSec = 35;
+            if (/(min|seg|sec|\bs\b|\bm\b|'|")/i.test(repsRaw)) {
+              const parsedWork = parseRestDurationToSeconds(repsRaw);
+              if (parsedWork > 0) workPerSetSec = Math.min(7200, Math.max(15, parsedWork));
+            } else {
+              const repMatch = repsRaw.match(/\d+/);
+              const repsNum = repMatch ? Math.max(1, Math.min(60, Number(repMatch[0]))) : 10;
+              workPerSetSec = Math.min(120, Math.max(25, Math.round(repsNum * 3.5)));
+            }
+            const rawRest = String(ex.descanso || '').trim();
+            let restSec = parseRestDurationToSeconds(rawRest);
+            if (!rawRest) restSec = /(min|seg|sec|\bs\b|\bm\b|'|")/i.test(repsRaw) ? 30 : 60;
+            totalSeconds += series * workPerSetSec + Math.max(0, series - 1) * restSec + 45;
+          }
+          if (blk.descansoBloque) {
+            const blkRestSec = parseRestDurationToSeconds(blk.descansoBloque);
+            if (blkRestSec > 0) totalSeconds += blkRestSec * 2;
+          }
+        }
+      }
+
+      if (activeBlockCount > 1) {
+        totalSeconds += (activeBlockCount - 1) * 60;
+      }
+      if (totalSeconds <= 0) return 0;
+      return Math.max(5, Math.round(totalSeconds / 60));
+    }
+
+    function getEffectiveSessionEstimatedMinutes(sessionOrSlot) {
+      const autoMinutes = estimateSessionDurationMinutes(sessionOrSlot && sessionOrSlot.ejercicios);
+      const raw = sessionOrSlot && sessionOrSlot.duracionEstimadaMin;
+      const num = (raw !== undefined && raw !== null && String(raw).trim() !== '') ? Number(raw) : NaN;
+      if (Number.isFinite(num) && num > 0) {
+        return { minutes: Math.round(num), isManual: true, autoMinutes };
+      }
+      return { minutes: autoMinutes, isManual: false, autoMinutes };
+    }
+
+    function formatEstimatedDurationLabel(estInfo) {
+      if (!estInfo || !estInfo.minutes || estInfo.minutes <= 0) return '';
+      return estInfo.isManual ? `${estInfo.minutes} min` : `~${estInfo.minutes} min`;
+    }
+
+    function refreshBuilderDurationDisplay(session) {
+      const durInput = document.getElementById('builder-session-duration');
+      const autoBtn = document.getElementById('builder-duration-auto-btn');
+      if (!durInput) return;
+      const info = getEffectiveSessionEstimatedMinutes(session);
+      if (document.activeElement !== durInput) {
+        durInput.value = info.isManual ? String(info.minutes) : '';
+      }
+      durInput.placeholder = info.autoMinutes > 0 ? `~${info.autoMinutes}` : 'Auto';
+      if (autoBtn) {
+        autoBtn.classList.toggle('hidden', !info.isManual);
+        if (info.autoMinutes > 0) {
+          autoBtn.title = `Volver a cálculo automático (~${info.autoMinutes} min)`;
+        }
+      }
+    }
+
+    function updateSessionEstimatedDuration(val) {
+      const session = ensureCurrentCoachSession();
+      const raw = String(val ?? '').trim();
+      const num = raw === '' ? NaN : Number(raw);
+      session.duracionEstimadaMin = (raw !== '' && Number.isFinite(num) && num > 0)
+        ? Math.min(480, Math.round(num))
+        : null;
+      markCurrentSessionDirty(session);
+      saveState();
+      updateBuilderStatusBadge(session);
+      refreshBuilderDurationDisplay(session);
+    }
+
+    function resetSessionEstimatedDurationToAuto() {
+      const session = ensureCurrentCoachSession();
+      session.duracionEstimadaMin = null;
+      markCurrentSessionDirty(session);
+      saveState();
+      updateBuilderStatusBadge(session);
+      const durInput = document.getElementById('builder-session-duration');
+      if (durInput) durInput.value = '';
+      refreshBuilderDurationDisplay(session);
+    }
+
     function getPreviousExercisePlanReference(athleteId, exerciseName, currentDateISO) {
       const targetNorm = normalizeSearchText(exerciseName);
       const curDate = normalizeISODate10(currentDateISO);
@@ -10033,6 +10181,9 @@ function jsonResponse(obj) {
       markCurrentSessionDirty(session);
       saveState();
       updateBuilderStatusBadge(session);
+      if (field === 'series' || field === 'reps' || field === 'descanso') {
+        refreshBuilderDurationDisplay(session);
+      }
       if (field === 'series' || field === 'reps' || field === 'rpePrescrito') {
         const srBadge = document.getElementById(`coach-ex-sr-${uid}`);
         if (srBadge) srBadge.textContent = `${sanitizeWorkoutTextField(ex.series, '3')}×${sanitizeWorkoutTextField(ex.reps, '10')} • RPE ${sanitizeWorkoutTextField(ex.rpePrescrito || ex.rpe || 8, '8')}`;
@@ -10214,6 +10365,7 @@ function jsonResponse(obj) {
         typeInput.classList.remove('border-[#B83B2E]', 'ring-2', 'ring-[#B83B2E]/40');
       }
       document.getElementById('builder-session-notes').value = session.notas || '';
+      refreshBuilderDurationDisplay(session);
       const builderDatePicker = document.getElementById('builder-date-picker');
       if (builderDatePicker) builderDatePicker.value = state.coachSelectedDate;
       const builderDateLabel = document.getElementById('builder-date-label');
@@ -10547,6 +10699,9 @@ function jsonResponse(obj) {
         fecha: session.date,
         titulo: session.titulo,
         tipoSesion: cleanType,
+        duracionEstimadaMin: (session.duracionEstimadaMin !== undefined && session.duracionEstimadaMin !== null && session.duracionEstimadaMin !== '' && Number(session.duracionEstimadaMin) > 0)
+          ? Math.round(Number(session.duracionEstimadaMin))
+          : '',
         notas: session.notas || '',
         programMeta: session.programMeta || null,
         ejercicios: session.ejercicios
@@ -10873,6 +11028,10 @@ function jsonResponse(obj) {
       let sessionSubLabel = sessionTypeLabel || sessionTitleLabel || 'Sesión programada';
       if (sessionTypeLabel && sessionTitleLabel && normalizeSearchText(sessionTypeLabel) !== normalizeSearchText(sessionTitleLabel)) {
         sessionSubLabel = `${sessionTypeLabel} • ${sessionTitleLabel}`;
+      }
+      const ctaEstLabel = formatEstimatedDurationLabel(getEffectiveSessionEstimatedMinutes(targetSes));
+      if (ctaEstLabel) {
+        sessionSubLabel += ` • ⏱ Est. ${ctaEstLabel}`;
       }
 
       let ctaText = isToday ? 'Iniciar Sesión de Hoy' : `Iniciar Sesión (${formatCompactDate(targetSes.date)})`;
@@ -11702,7 +11861,7 @@ function jsonResponse(obj) {
       const hist = historyByDate.get(dateISO) || null;
 
       if (!planned && !hist) {
-        return { status: 'empty', planned: null, hist: null, title: '', tipoSesion: '', doneCount: 0, totalCount: 0, rpe: '' };
+        return { status: 'empty', planned: null, hist: null, title: '', tipoSesion: '', doneCount: 0, totalCount: 0, rpe: '', estDurationLabel: '' };
       }
 
       const items = planned ? normalizeSessionItems(planned.ejercicios, false) : [];
@@ -11724,8 +11883,10 @@ function jsonResponse(obj) {
       const title = (planned && planned.titulo) || (hist && hist.titulo) || 'Sesión';
       const tipoSesion = (planned && planned.tipoSesion) || (hist && hist.tipoSesion) || '';
       const rpe = (hist && hist.rpePromedio) ? hist.rpePromedio : '';
+      const estSource = planned || (items.length > 0 ? { ejercicios: items } : null);
+      const estDurationLabel = estSource ? formatEstimatedDurationLabel(getEffectiveSessionEstimatedMinutes(estSource)) : '';
 
-      return { status, planned, hist, items, exList, title, tipoSesion, doneCount, totalCount, rpe };
+      return { status, planned, hist, items, exList, title, tipoSesion, doneCount, totalCount, rpe, estDurationLabel };
     }
 
     function renderAthleteAssignedDates() {
@@ -11950,6 +12111,7 @@ function jsonResponse(obj) {
                     <span class="text-xs font-mono font-bold text-[#0C2D63]">${formatHumanDate(athleteAgendaPreviewDate)}</span>
                     ${selInfo.tipoSesion ? `<span class="px-2 py-0.5 rounded-md bg-[#D29E1F]/15 border border-[#D29E1F]/55 text-[#9E720B] text-[10px] font-mono font-bold">${escapeAttr(selInfo.tipoSesion)}</span>` : ''}
                     ${statusChip}
+                    ${selInfo.estDurationLabel ? `<span class="px-2 py-0.5 rounded-md bg-[#FFFFFF] border border-[#C0B9AD] text-[#0C2D63] text-[10px] font-mono font-bold">⏱ Est. ${escapeAttr(selInfo.estDurationLabel)}</span>` : ''}
                   </div>
                   <h4 class="text-sm font-extrabold ${selInfo.status === 'missed' ? 'text-[#B83B2E]' : 'text-[#234987]'} mt-0.5 truncate">${escapeAttr(selInfo.title)}</h4>
                 </div>
@@ -12558,6 +12720,11 @@ function jsonResponse(obj) {
       const sessionTypeBadge = session.tipoSesion
         ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#D29E1F]/18 border border-[#D29E1F]/60 text-[#9E720B] text-[10px] font-mono font-bold uppercase tracking-wide">${escapeAttr(session.tipoSesion)}</span>`
         : '';
+      const estInfo = getEffectiveSessionEstimatedMinutes(session);
+      const estLabel = formatEstimatedDurationLabel(estInfo);
+      const estDurationBadge = estLabel
+        ? `<span id="athlete-session-est-duration" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FFFFFF] border border-[#C0B9AD] text-[#0C2D63] text-[10px] font-mono font-bold">⏱ Est. ${escapeAttr(estLabel)}</span>`
+        : '';
 
       workspace.innerHTML = `
         <div class="bg-[#FFFFFF] border border-[#C0B9AD] rounded-3xl overflow-hidden">
@@ -12566,6 +12733,7 @@ function jsonResponse(obj) {
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-[10px] font-mono uppercase tracking-wider text-[#234987] font-bold">Pauta del Día • ${formatHumanDate(session.date)}</span>
                 ${sessionTypeBadge}
+                ${estDurationBadge}
               </div>
               <h3 class="text-base sm:text-lg font-extrabold text-[#0C2D63] mt-0.5 break-words whitespace-normal">${escapeAttr(session.titulo)}</h3>
             </div>
@@ -15350,6 +15518,8 @@ function jsonResponse(obj) {
           athleteId: targetAthId,
           fecha: cloned.date,
           titulo: cloned.titulo,
+          tipoSesion: cloned.tipoSesion || '',
+          duracionEstimadaMin: cloned.duracionEstimadaMin || '',
           notas: cloned.notas || '',
           ejercicios: cloned.ejercicios
         }, { isCoachAction: true });
@@ -15412,6 +15582,9 @@ function jsonResponse(obj) {
         id: 'tpl-' + Date.now(),
         nombre: name,
         tipoSesion: session.tipoSesion || '',
+        duracionEstimadaMin: (session.duracionEstimadaMin !== undefined && session.duracionEstimadaMin !== null && session.duracionEstimadaMin !== '' && Number(session.duracionEstimadaMin) > 0)
+          ? Math.round(Number(session.duracionEstimadaMin))
+          : null,
         notas: session.notas || '',
         ejercicios: session.ejercicios.map(i => ({ ...i, realizado: false })),
         updatedAt: new Date().toISOString()
@@ -15446,6 +15619,9 @@ function jsonResponse(obj) {
       } else {
         session.titulo = tpl.nombre;
         if (tpl.tipoSesion) session.tipoSesion = tpl.tipoSesion;
+        session.duracionEstimadaMin = (tpl.duracionEstimadaMin !== undefined && tpl.duracionEstimadaMin !== null && tpl.duracionEstimadaMin !== '' && Number(tpl.duracionEstimadaMin) > 0)
+          ? Math.round(Number(tpl.duracionEstimadaMin))
+          : null;
         session.notas = tpl.notas || '';
         session.ejercicios = normalizeSessionItems(clonedItems, false);
       }
@@ -16090,11 +16266,14 @@ function jsonResponse(obj) {
         const rawTipo = String(sesObj.tipoSesion || '').trim();
         const rawTipoNorm = normalizeSearchText(rawTipo);
         const cleanTipo = (rawTipo && rawTipoNorm !== shortNorm && rawTipoNorm !== fullNorm) ? rawTipo : '';
+        const rawEstDur = sesObj.duracionEstimadaMin !== undefined ? sesObj.duracionEstimadaMin : (sesObj.duracionEstMin !== undefined ? sesObj.duracionEstMin : (sesObj.duracionMin !== undefined ? sesObj.duracionMin : ''));
+        const parsedEstDur = (rawEstDur !== '' && rawEstDur !== null && Number(rawEstDur) > 0) ? Math.round(Number(rawEstDur)) : null;
         sessionsMap[k] = {
           semana: w,
           diaOrden: d,
           titulo: String(sesObj.titulo || `${dayTitles[d - 1] || `Día ${d}`} (S${w})`).trim(),
           tipoSesion: cleanTipo,
+          duracionEstimadaMin: parsedEstDur,
           notas: String(sesObj.notas || '').trim(),
           ejercicios: normalizeSessionItems(rawList, false)
         };
@@ -16137,6 +16316,9 @@ function jsonResponse(obj) {
               diaOrden: d,
               titulo: slot.titulo,
               tipoSesion: slot.tipoSesion || '',
+              duracionEstimadaMin: (slot.duracionEstimadaMin !== undefined && slot.duracionEstimadaMin !== null && slot.duracionEstimadaMin !== '' && Number(slot.duracionEstimadaMin) > 0)
+                ? Math.round(Number(slot.duracionEstimadaMin))
+                : null,
               notas: slot.notas || '',
               ejercicios: slot.ejercicios || []
             });
@@ -16159,6 +16341,7 @@ function jsonResponse(obj) {
           diaOrden: d,
           titulo: `${dayTitle} (S${w})`,
           tipoSesion: '',
+          duracionEstimadaMin: null,
           notas: '',
           ejercicios: []
         };
@@ -16689,6 +16872,9 @@ function jsonResponse(obj) {
       slot.ejercicios = normalizeSessionItems(cloned, false);
       if (tpl.nombre && !slot.titulo) slot.titulo = tpl.nombre;
       if (tpl.tipoSesion) slot.tipoSesion = tpl.tipoSesion;
+      if (tpl.duracionEstimadaMin !== undefined && tpl.duracionEstimadaMin !== null && tpl.duracionEstimadaMin !== '' && Number(tpl.duracionEstimadaMin) > 0) {
+        slot.duracionEstimadaMin = Math.round(Number(tpl.duracionEstimadaMin));
+      }
       programUiState.pendingEdits.unshift(`Sem ${programUiState.editorWeek} · Día ${programUiState.editorDay}: Cargada plantilla "${tpl.nombre}"`);
       renderProgramsModal();
       showToast(`Plantilla "${tpl.nombre}" cargada en Sem ${programUiState.editorWeek} · Día ${programUiState.editorDay}.`, 'success');
@@ -16711,6 +16897,13 @@ function jsonResponse(obj) {
       const note = `Sem ${programUiState.editorWeek} · Día ${programUiState.editorDay}: Editado "${ex.nombre}" (${field})`;
       if (!programUiState.pendingEdits.includes(note)) {
         programUiState.pendingEdits = [note, ...programUiState.pendingEdits].slice(0, 6);
+      }
+      if (field === 'series' || field === 'reps' || field === 'descanso') {
+        const inp = document.getElementById('prog-day-duration-input');
+        if (inp) {
+          const est = getEffectiveSessionEstimatedMinutes(slot);
+          inp.placeholder = est.autoMinutes > 0 ? `~${est.autoMinutes}` : 'Auto';
+        }
       }
     }
 
@@ -16903,6 +17096,9 @@ function jsonResponse(obj) {
           diaOrden: day,
           titulo: `${dayTitle} (S${dstW})`,
           tipoSesion: srcSlot.tipoSesion || '',
+          duracionEstimadaMin: (srcSlot.duracionEstimadaMin !== undefined && srcSlot.duracionEstimadaMin !== null && srcSlot.duracionEstimadaMin !== '' && Number(srcSlot.duracionEstimadaMin) > 0)
+            ? Math.round(Number(srcSlot.duracionEstimadaMin))
+            : null,
           notas: srcSlot.notas || '',
           ejercicios: normalizeSessionItems(clonedItems, false)
         };
@@ -17010,6 +17206,9 @@ function jsonResponse(obj) {
             date: slotInfo.date,
             titulo: tplSes.titulo || `${visibleName} · S${slotInfo.semana}/D${slotInfo.diaOrden}`,
             tipoSesion: resolveSessionVisibleType(saved, tplSes.tipoSesion),
+            duracionEstimadaMin: (tplSes.duracionEstimadaMin !== undefined && tplSes.duracionEstimadaMin !== null && tplSes.duracionEstimadaMin !== '' && Number(tplSes.duracionEstimadaMin) > 0)
+              ? Math.round(Number(tplSes.duracionEstimadaMin))
+              : null,
             notas: String(tplSes.notas || '').trim(),
             feedback: '',
             published: isPublishNow,
@@ -17041,6 +17240,7 @@ function jsonResponse(obj) {
               fecha: slotInfo.date,
               titulo: sessionObj.titulo,
               tipoSesion: sessionObj.tipoSesion,
+              duracionEstimadaMin: sessionObj.duracionEstimadaMin || '',
               notas: sessionObj.notas,
               programMeta: sessionObj.programMeta,
               ejercicios: sessionObj.ejercicios
@@ -17123,6 +17323,9 @@ function jsonResponse(obj) {
 
           targetSes.titulo = tplSes.titulo || targetSes.titulo;
           targetSes.tipoSesion = resolveSessionVisibleType(saved, tplSes.tipoSesion);
+          targetSes.duracionEstimadaMin = (tplSes.duracionEstimadaMin !== undefined && tplSes.duracionEstimadaMin !== null && tplSes.duracionEstimadaMin !== '' && Number(tplSes.duracionEstimadaMin) > 0)
+            ? Math.round(Number(tplSes.duracionEstimadaMin))
+            : null;
           targetSes.notas = tplSes.notas !== undefined ? String(tplSes.notas || '').trim() : targetSes.notas;
           targetSes.ejercicios = updatedItems;
           targetSes.programMeta = {
@@ -17143,6 +17346,7 @@ function jsonResponse(obj) {
               fecha: targetSes.date,
               titulo: targetSes.titulo,
               tipoSesion: targetSes.tipoSesion,
+              duracionEstimadaMin: targetSes.duracionEstimadaMin || '',
               notas: targetSes.notas,
               programMeta: targetSes.programMeta,
               ejercicios: targetSes.ejercicios
@@ -17646,6 +17850,7 @@ function jsonResponse(obj) {
         const sessionColCls = programUiState.mobileStep3Pane === 'session' ? 'block' : 'hidden lg:block';
         const sugColCls = programUiState.mobileStep3Pane === 'suggestions' ? 'block' : 'hidden lg:block';
         const templatesList = Array.isArray(state.templates) ? state.templates : [];
+        const dayEstInfo = getEffectiveSessionEstimatedMinutes(slot);
 
         bodyEl.innerHTML = `
           <div class="space-y-3 min-w-0">
@@ -17699,9 +17904,15 @@ function jsonResponse(obj) {
                       ${templatesList.map(t => `<option value="${escapeAttr(t.id)}">${escapeAttr(t.nombre)}</option>`).join('')}
                     </select>
                   ` : ''}
-                  <div class="flex items-center gap-1.5 bg-[#FFFFFF] border border-[#C0B9AD] rounded-lg px-2 py-1 text-xs min-w-0 max-w-full flex-1 sm:flex-initial">
+                  <div class="flex items-center gap-1.5 bg-[#FFFFFF] border border-[#C0B9AD] rounded-lg px-2 py-1 text-xs min-w-0 max-w-full w-full sm:w-auto sm:min-w-[190px] sm:flex-1 overflow-hidden">
                     <span class="font-mono text-[#234987] font-bold shrink-0">Atleta ve:</span>
-                    <input type="text" value="${escapeAttr(slot.tipoSesion || '')}" oninput="ensureProgramDaySlot(programUiState.draft, programUiState.editorWeek, programUiState.editorDay).tipoSesion=this.value" placeholder="${escapeAttr(visibleAthProgName)}" class="min-w-[110px] flex-1 bg-transparent text-xs font-semibold text-[#0C2D63] placeholder-[#0C2D63]/55 outline-none" title="Nombre de categoría/plan visible para el deportista este día (vacío = usa nombre del programa)" />
+                    <input type="text" value="${escapeAttr(slot.tipoSesion || '')}" oninput="ensureProgramDaySlot(programUiState.draft, programUiState.editorWeek, programUiState.editorDay).tipoSesion=this.value" placeholder="${escapeAttr(visibleAthProgName)}" class="min-w-0 flex-1 bg-transparent text-xs font-semibold text-[#0C2D63] placeholder-[#0C2D63]/55 outline-none" title="Nombre de categoría/plan visible para el deportista este día (vacío = usa nombre del programa)" />
+                  </div>
+                  <div class="flex items-center gap-1 bg-[#FFFFFF] border border-[#C0B9AD] rounded-lg px-2 py-1 text-xs shrink-0" title="Duración total estimada de este día en minutos (vacío = cálculo automático)">
+                    <span class="font-mono text-[#234987] font-bold shrink-0">⏱ Est.:</span>
+                    <input id="prog-day-duration-input" type="number" min="1" max="360" step="1" value="${dayEstInfo.isManual ? dayEstInfo.minutes : ''}" oninput="const s=ensureProgramDaySlot(programUiState.draft, programUiState.editorWeek, programUiState.editorDay); const n=Number(this.value); s.duracionEstimadaMin=(this.value.trim()===''||!Number.isFinite(n)||n<=0)?null:Math.round(n);" onchange="renderProgramsModal()" placeholder="${dayEstInfo.autoMinutes > 0 ? '~' + dayEstInfo.autoMinutes : 'Auto'}" class="w-14 bg-transparent text-xs font-mono font-bold text-[#0C2D63] placeholder-[#0C2D63]/55 outline-none text-center" />
+                    <span class="text-[11px] font-mono text-[#0C2D63]/70">min</span>
+                    ${dayEstInfo.isManual ? `<button type="button" onclick="ensureProgramDaySlot(programUiState.draft, programUiState.editorWeek, programUiState.editorDay).duracionEstimadaMin=null; renderProgramsModal()" class="px-1.5 py-0.5 rounded bg-[#F4F2EE] hover:bg-[#E8E4DD] text-[10px] font-mono font-bold text-[#234987]" title="Volver a estimación automática (~${dayEstInfo.autoMinutes} min)">Auto</button>` : ''}
                   </div>
                 </div>
                 <div class="space-y-2 min-w-0">
