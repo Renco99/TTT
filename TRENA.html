@@ -1018,7 +1018,7 @@
   <!-- ======================================================================= -->
   <!-- MODAL 1: YOUTUBE VIDEO PLAYER                                           -->
   <!-- ======================================================================= -->
-  <div id="modal-video" onclick="handleModalBackdropClick(event, closeVideoModal)" class="fixed inset-0 z-50 hidden bg-[#0C2D63]/45 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="modal-video" onclick="handleModalBackdropClick(event, closeVideoModal)" class="fixed inset-0 z-[70] hidden bg-[#0C2D63]/45 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#FFFFFF] border border-[#C0B9AD] rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl">
       <div class="px-5 py-3.5 border-b border-[#C0B9AD] flex items-center justify-between">
         <div class="flex items-center gap-2 min-w-0">
@@ -1031,6 +1031,19 @@
       </div>
       <div class="aspect-video bg-black w-full">
         <iframe id="modal-video-iframe" class="w-full h-full" src="" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        <div id="modal-video-empty-state" class="hidden w-full h-full flex flex-col items-center justify-center text-center p-6 text-[#FFFFFF]/85 text-xs gap-2">
+          <i data-lucide="video-off" class="w-7 h-7 text-[#D29E1F]"></i>
+          <p class="font-bold">Sin video cargado aún para este ejercicio</p>
+          <p class="text-[#FFFFFF]/65 max-w-sm">Pega un enlace de YouTube abajo y presiona "Guardar video" para actualizarlo en el programa y en tu hoja EJERCICIOS.</p>
+        </div>
+      </div>
+      <div id="modal-video-editor-bar" class="hidden px-4 py-3 border-t border-[#C0B9AD] bg-[#F4F2EE] space-y-1.5">
+        <label for="modal-video-url-input" class="block text-[11px] font-mono font-bold text-[#234987]">Ver o modificar enlace de video (YouTube):</label>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="modal-video-url-input" type="url" placeholder="https://www.youtube.com/watch?v=..." class="flex-1 min-w-[200px] min-h-[36px] bg-[#FFFFFF] border border-[#C0B9AD] focus:border-[#234987] rounded-xl px-3 py-1 text-xs font-mono text-[#0C2D63] outline-none" />
+          <button type="button" onclick="saveActiveModalVideoEdit()" class="min-h-[36px] px-4 py-1.5 rounded-xl bg-[#234987] hover:bg-[#19396E] text-xs font-bold text-[#FFFFFF] shrink-0">Guardar video</button>
+        </div>
+        <p class="text-[11px] text-[#0C2D63]/70">Actualiza el video en este programa y en tu hoja <code>EJERCICIOS</code> (si estás conectado).</p>
       </div>
     </div>
   </div>
@@ -1442,11 +1455,11 @@
 
         <div class="bg-[#FFFFFF] border border-[#C0B9AD] rounded-xl p-3 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-mono text-[#234987]">Código Google Apps Script v3.3 (Extensiones &gt; Apps Script &gt; Implementar nueva versión):</span>
+            <span class="text-[11px] font-mono text-[#234987]">Código Google Apps Script v3.4 (Extensiones &gt; Apps Script &gt; Implementar nueva versión):</span>
             <button type="button" onclick="copyAppsScriptCode()" class="px-2.5 py-1 rounded bg-[#F4F2EE] hover:bg-[#E8E4DD] text-[11px] font-mono text-[#0C2D63] border border-[#C0B9AD] shrink-0">Copiar Código</button>
           </div>
           <pre id="apps-script-snippet" class="text-[10px] font-mono text-[#FAF6EE]/95 overflow-x-auto max-h-72 p-3 bg-[#1E372A] rounded-xl border border-[#244232]">// ============================================================================
-// TRENA - Google Apps Script Web App v3.3 (Programas Armados + Plan Lote + Texto plano anti-fechas + TBD + Block Modes + 1RM + Readiness + Multi-Entrenador)
+// TRENA - Google Apps Script Web App v3.4 (Programas Armados + Athlete Label + Historial Sin Duplicados + Plan Lote + Texto plano anti-fechas + TBD + Block Modes + 1RM + Readiness + Multi-Entrenador)
 // Desplegar como: Aplicación web | Ejecutar como: Yo | Acceso: Cualquier persona
 // ============================================================================
 var COACH_API_KEY = "CAMBIA_ESTA_CLAVE";
@@ -1464,7 +1477,7 @@ function doGet(e) {
       var pingAuth = authenticateCoach(ss, params);
       return jsonResponse({
         ok: true,
-        version: "3.3",
+        version: "3.4",
         spreadsheetName: ss.getName(),
         coachAuthorized: pingAuth.ok,
         coach: pingAuth.ok ? sanitizeCoachForClient(pingAuth.coach) : null
@@ -1543,7 +1556,7 @@ function doGet(e) {
 
       return jsonResponse({
         ok: true,
-        version: "3.3",
+        version: "3.4",
         coach: sanitizeCoachForClient(currentCoach),
         coaches: currentCoach.rol === "admin" ? getCoachesWithCounts(ss) : [],
         athletes: athletes,
@@ -2350,6 +2363,29 @@ function readPlansForAthlete(ss, deportista, altId) {
   });
 }
 
+function upsertHistoryExerciseItem(list, newItem) {
+  var key = String(newItem.bloque || "A").toLowerCase().trim() + "__" + String(newItem.nombre || "").toLowerCase().trim();
+  for (var i = 0; i &lt; list.length; i++) {
+    var cur = list[i];
+    if (cur) {
+      var existingKey = String(cur.bloque || "A").toLowerCase().trim() + "__" + String(cur.nombre || "").toLowerCase().trim();
+      if (existingKey === key) {
+        newItem.realizado = Boolean(newItem.realizado || cur.realizado);
+        newItem.estado = newItem.realizado ? "realizado" : "no realizado";
+        if (!newItem.cargaPrescrita &amp;&amp; cur.cargaPrescrita) newItem.cargaPrescrita = cur.cargaPrescrita;
+        if ((!newItem.cargaReal || newItem.cargaReal === "TBD") &amp;&amp; cur.cargaReal) newItem.cargaReal = cur.cargaReal;
+        if (!newItem.repsReal &amp;&amp; cur.repsReal) newItem.repsReal = cur.repsReal;
+        if (!newItem.rpePrescrito &amp;&amp; cur.rpePrescrito) newItem.rpePrescrito = cur.rpePrescrito;
+        if (!newItem.notaAtleta &amp;&amp; cur.notaAtleta) newItem.notaAtleta = cur.notaAtleta;
+        if (!newItem.youtube &amp;&amp; cur.youtube) newItem.youtube = cur.youtube;
+        list[i] = newItem;
+        return;
+      }
+    }
+  }
+  list.push(newItem);
+}
+
 function readHistoryForAthlete(ss, deportista, altId) {
   var targetSlugs = {};
   var s1 = normalizeSlug(deportista);
@@ -2453,7 +2489,7 @@ function readHistoryForAthlete(ss, deportista, altId) {
         ? readPlainTextCell(row[cols.rpePrescrito], dRow[cols.rpePrescrito], ss, "")
         : "";
       var histLoadVal = cols.carga &gt;= 0 ? normalizeSheetLoadText(row[cols.carga], dRow[cols.carga], ss) : "TBD";
-      histByDate[fechaSesion].ejercicios.push({
+      upsertHistoryExerciseItem(histByDate[fechaSesion].ejercicios, {
         bloque: cols.bloque &gt;= 0 ? readPlainTextCell(row[cols.bloque], dRow[cols.bloque], ss, "A") : "A",
         nombre: nombreEj,
         zona: cols.zona &gt;= 0 ? String(row[cols.zona] || "Full Body").trim() : "Full Body",
@@ -3157,7 +3193,7 @@ function getProgramsHeaders() {
   return [
     "ID", "Nombre", "Goal_ID", "Categoria", "Custom_Tag", "Nivel",
     "Equip_Mode", "Semanas", "Dias_Por_Semana", "Descripcion",
-    "Day_Titles_JSON", "Coach_Username", "Updated_At"
+    "Day_Titles_JSON", "Coach_Username", "Updated_At", "Athlete_Label"
   ];
 }
 
@@ -3247,7 +3283,8 @@ function writeProgramsTables(pss, programsList) {
       String(p.descripcion || ""),
       JSON.stringify(dayTitlesArr),
       String(p.coachUsername || DEFAULT_ADMIN_USERNAME),
-      pUpd
+      pUpd,
+      String(p.athleteLabel || "")
     ]);
     var sesList = extractProgramSessionsList(p);
     for (var j = 0; j &lt; sesList.length; j++) {
@@ -3325,6 +3362,7 @@ function readProgramsFromSheet(ss) {
   var cTitles = findColIndex(hdrs, ["day_titles_json"], 10);
   var cCoach = findColIndex(hdrs, ["coach_username"], 11);
   var cUpd = findColIndex(hdrs, ["updated_at"], 12);
+  var cAthLbl = findColIndex(hdrs, ["athlete_label", "nombre_visible_atleta"], -1);
 
   var out = [];
   for (var i = 1; i &lt; data.length; i++) {
@@ -3339,6 +3377,7 @@ function readProgramsFromSheet(ss) {
     out.push({
       id: id,
       nombre: String(row[cNom] || "Programa").trim(),
+      athleteLabel: cAthLbl &gt;= 0 ? String(row[cAthLbl] || "").trim() : "",
       goalId: String(row[cGoal] || "aerobico").trim(),
       categoria: String(row[cCat] || "").trim(),
       customTag: String(row[cTag] || "").trim(),
@@ -3365,6 +3404,7 @@ function upsertProgramInSheet(ss, prog, ownerCoach) {
   list.unshift({
     id: progId,
     nombre: String(prog.nombre || "Programa"),
+    athleteLabel: String(prog.athleteLabel || ""),
     goalId: String(prog.goalId || "aerobico"),
     categoria: String(prog.categoria || ""),
     customTag: String(prog.customTag || ""),
@@ -5645,6 +5685,11 @@ function jsonResponse(obj) {
             state.sessions = {};
           }
           if (!Array.isArray(state.history)) state.history = [];
+          else if (typeof dedupeHistoryExercises === 'function') {
+            state.history.forEach(h => {
+              if (h && Array.isArray(h.ejercicios)) h.ejercicios = dedupeHistoryExercises(h.ejercicios);
+            });
+          }
           if (!Array.isArray(state.templates)) state.templates = [];
           if (!Array.isArray(state.programs)) state.programs = [];
           else if (typeof normalizeProgramRecord === 'function') {
@@ -6505,6 +6550,37 @@ function jsonResponse(obj) {
       return updatedAny;
     }
 
+    function dedupeHistoryExercises(rawList) {
+      if (!Array.isArray(rawList)) return [];
+      const byKey = new Map();
+      const orderedKeys = [];
+      rawList.forEach(item => {
+        if (!item || item.type === 'block') return;
+        const nameNorm = normalizeSearchText(item.nombre || '');
+        if (!nameNorm) return;
+        const blkNorm = String(item.bloque || 'A').trim().replace(/^bloque\s+/i, '').trim().toUpperCase() || 'A';
+        const key = `${blkNorm}::${nameNorm}`;
+        if (!byKey.has(key)) {
+          byKey.set(key, { ...item });
+          orderedKeys.push(key);
+        } else {
+          const prev = byKey.get(key);
+          byKey.set(key, {
+            ...prev,
+            ...item,
+            realizado: Boolean(item.realizado || prev.realizado),
+            cargaPrescrita: item.cargaPrescrita || prev.cargaPrescrita || '',
+            cargaReal: (item.cargaReal && item.cargaReal !== 'TBD') ? item.cargaReal : (prev.cargaReal || item.cargaReal || ''),
+            repsReal: item.repsReal || prev.repsReal || '',
+            rpePrescrito: (item.rpePrescrito !== undefined && item.rpePrescrito !== '') ? item.rpePrescrito : (prev.rpePrescrito || ''),
+            notaAtleta: item.notaAtleta || prev.notaAtleta || '',
+            youtube: item.youtube || prev.youtube || ''
+          });
+        }
+      });
+      return orderedKeys.map(k => byKey.get(k));
+    }
+
     function mergeRemoteHistoryIntoState(athleteId, remoteHistory) {
       if (!Array.isArray(remoteHistory) || remoteHistory.length === 0) return false;
       let changed = false;
@@ -6553,7 +6629,7 @@ function jsonResponse(obj) {
           readiness: rh.readiness ? normalizeReadiness(rh.readiness) : null,
           duracionMin: (rh.duracionMin !== undefined && rh.duracionMin !== null && rh.duracionMin !== '') ? Number(rh.duracionMin) : null,
           rpeGlobal: rh.rpeGlobal || rh.rpePromedio || '',
-          ejercicios: normalizedExercises
+          ejercicios: dedupeHistoryExercises(normalizedExercises)
         };
         if (idx >= 0) {
           state.history[idx] = { ...state.history[idx], ...normalizedRec };
@@ -7811,7 +7887,7 @@ function jsonResponse(obj) {
           ? Number(hist.sRPE)
           : ((duracionMin && Number(rpeGlobal)) ? Math.round(duracionMin * Number(rpeGlobal)) : null);
 
-        const exs = (hist.ejercicios || []).filter(e => e && e.type !== 'block');
+        const exs = dedupeHistoryExercises(hist.ejercicios);
         const doneCount = exs.filter(e => Boolean(e.realizado)).length;
         const totalCount = exs.length;
         const exerciseNotes = exs.filter(e => Boolean(String(e.notaAtleta || '').trim()));
@@ -7893,7 +7969,7 @@ function jsonResponse(obj) {
         ? Number(hist.sRPE)
         : ((duracionMin && Number(rpeGlobal)) ? Math.round(duracionMin * Number(rpeGlobal)) : null);
 
-      const exs = (hist.ejercicios || []).filter(e => e && e.type !== 'block');
+      const exs = dedupeHistoryExercises(hist.ejercicios);
       const plannedExs = plannedSes && Array.isArray(plannedSes.ejercicios)
         ? plannedSes.ejercicios.filter(e => e && e.type !== 'block')
         : [];
@@ -14650,6 +14726,8 @@ function jsonResponse(obj) {
       return '';
     }
 
+    let activeVideoEditContext = null;
+
     function openVideoModalForExercise(uid) {
       const session = ensureCurrentCoachSession();
       const ex = session.ejercicios.find(e => e.uid === uid && e.type !== 'block');
@@ -14660,21 +14738,49 @@ function jsonResponse(obj) {
       openVideoModal(ex.youtube.trim(), ex.nombre || 'Video Demostrativo');
     }
 
-    function openVideoModal(url, title) {
+    function openVideoModal(url, title, editContext = null) {
       const cleanUrl = String(url || '').trim();
-      const embedUrl = extractYouTubeEmbedUrl(cleanUrl);
-      if (!embedUrl) {
+      const embedUrl = cleanUrl ? extractYouTubeEmbedUrl(cleanUrl) : '';
+      if (!embedUrl && !editContext) {
         showToast('URL de video de YouTube no válida.', 'warning');
         return;
       }
+      activeVideoEditContext = editContext || null;
       document.getElementById('modal-video-title').textContent = title || 'Video Demostrativo';
-      document.getElementById('modal-video-iframe').src = embedUrl;
+      const iframe = document.getElementById('modal-video-iframe');
+      const emptyBox = document.getElementById('modal-video-empty-state');
+      const editorBar = document.getElementById('modal-video-editor-bar');
+      const urlInput = document.getElementById('modal-video-url-input');
+
+      if (embedUrl) {
+        if (iframe) { iframe.src = embedUrl; iframe.classList.remove('hidden'); }
+        if (emptyBox) emptyBox.classList.add('hidden');
+      } else {
+        if (iframe) { iframe.src = ''; iframe.classList.add('hidden'); }
+        if (emptyBox) emptyBox.classList.remove('hidden');
+      }
+
+      if (editorBar) {
+        if (editContext) {
+          editorBar.classList.remove('hidden');
+          if (urlInput) urlInput.value = cleanUrl;
+        } else {
+          editorBar.classList.add('hidden');
+        }
+      }
+
       document.getElementById('modal-video').classList.remove('hidden');
       lucide.createIcons();
     }
 
     function closeVideoModal() {
-      document.getElementById('modal-video-iframe').src = '';
+      activeVideoEditContext = null;
+      const iframe = document.getElementById('modal-video-iframe');
+      const emptyBox = document.getElementById('modal-video-empty-state');
+      const editorBar = document.getElementById('modal-video-editor-bar');
+      if (iframe) { iframe.src = ''; iframe.classList.remove('hidden'); }
+      if (emptyBox) emptyBox.classList.add('hidden');
+      if (editorBar) editorBar.classList.add('hidden');
       document.getElementById('modal-video').classList.add('hidden');
     }
 
@@ -15451,11 +15557,15 @@ function jsonResponse(obj) {
       }
     }
 
-    // Global Escape key closes any open modal
+    // Global Escape key closes topmost open modal first
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
-      closeStreakCelebrationModal();
-      closeConfirmModal();
+      const vidModal = document.getElementById('modal-video');
+      if (vidModal && !vidModal.classList.contains('hidden')) { closeVideoModal(); return; }
+      const cfmModal = document.getElementById('modal-confirm');
+      if (cfmModal && !cfmModal.classList.contains('hidden')) { closeConfirmModal(); return; }
+      const celModal = document.getElementById('modal-streak-celebration');
+      if (celModal && !celModal.classList.contains('hidden')) { closeStreakCelebrationModal(); return; }
       closeVideoModal();
       closeNewAthleteModal();
       closeEditAthleteModal();
@@ -15637,8 +15747,11 @@ function jsonResponse(obj) {
       editorWeek: 1,
       editorDay: 1,
       mobileStep3Pane: 'session',
-      sugFilter: 'goal',
+      sugFilter: 'day',
       sugSearch: '',
+      sugOnlyUnused: false,
+      sugVarietySeed: 0,
+      editingVideoUid: '',
       addProgressionOnDup: true,
       pendingEdits: [],
       step4Mode: 'assign',
@@ -15669,53 +15782,291 @@ function jsonResponse(obj) {
       return 'banda';
     }
 
-    function getRankedProgramSuggestions(goalId, equipMode = 'casa', zoneFilter = 'goal', searchQuery = '', limit = 40) {
+    const PROGRAM_DAY_FOCUS_PROFILES = [
+      {
+        id: 'cardio',
+        shortLabel: 'Cardio',
+        pattern: /cardio|aerob|z2|z3|rodaje|fondo|trote|correr|running|interval|hiit|tabata|emom|metcon|acondicion|respirat|circuito|metabolic|lactic|resistencia|hyrox|estacion|compromised/,
+        preferredZones: ['Full Body', 'Tren Inferior'],
+        tipoPattern: /cardio|metab|aerob|hiit|resis|acond|potenc/,
+        keywords: ['cardio', 'trote', 'correr', 'run', 'sprint', 'bici', 'bicicleta', 'erg', 'skierg', 'assault', 'eliptica', 'cuerda', 'salto', 'jumping', 'burpee', 'mountain', 'escalador', 'high knees', 'rodillas', 'skater', 'trineo', 'sled', 'swing', 'thruster', 'wall ball', 'battle rope', 'soga', 'bear crawl', 'farmer', 'granjero', 'metabolic', 'aerob', 'hiit', 'interval', 'box jump', 'skipping', 'step up']
+      },
+      {
+        id: 'lower_glute',
+        shortLabel: 'Tren Inferior',
+        pattern: /pierna|inferior|glute|cuadricep|isquio|sentadilla|peso muerto|bisagra|cadena posterior|unilateral|rodilla|tobillo|cadera/,
+        preferredZones: ['Tren Inferior'],
+        tipoPattern: /fuerza|hipert|unilat|infer/,
+        keywords: ['hip thrust', 'gluteo', 'glut', 'bulgara', 'rumano', 'rdl', 'sentadilla', 'squat', 'estocada', 'zancada', 'peso muerto', 'puente', 'abduccion', 'prensa', 'pantorrilla', 'gemelo', 'step up', 'femoral', 'unilateral', 'single leg']
+      },
+      {
+        id: 'upper',
+        shortLabel: 'Tren Superior',
+        pattern: /superior|upper|pecho|espalda|hombro|brazo|empuje|traccion|push|pull|banca|postural|escapul/,
+        preferredZones: ['Tren Superior'],
+        tipoPattern: /fuerza|hipert|super|empuje|tracc/,
+        keywords: ['press', 'remo', 'jalon', 'dominada', 'flexion', 'push-up', 'face pull', 'apertura', 'curl', 'tricep', 'elevacion', 'vuelo', 'fondos', 'escapul', 'band pull', 'militar', 'banca', 'lat']
+      },
+      {
+        id: 'core',
+        shortLabel: 'Core',
+        pattern: /core|zona media|abdom|lumbar|anti-rot|transverso|faja|estabilidad/,
+        preferredZones: ['Core'],
+        tipoPattern: /core|estab|zona media|isom/,
+        keywords: ['plancha', 'dead bug', 'bicho muerto', 'bird dog', 'perro de caza', 'pallof', 'hollow', 'rueda', 'crunch', 'elevacion de piernas', 'giro ruso', 'russian twist', 'side plank', 'plancha lateral', 'carry', 'paseo']
+      },
+      {
+        id: 'mobility',
+        shortLabel: 'Movilidad',
+        pattern: /movilidad|regenerat|recuperac|estir|elong|descarga|prevenc|flujo|respirac|sin impacto/,
+        preferredZones: ['Core', 'Full Body'],
+        tipoPattern: /movil|flex|estir|recup|estab/,
+        keywords: ['movilidad', 'estiramiento', 'elongacion', 'activacion', 'equilibrio', 'isometric', 'control', 'cadera', 'toracica', 'hombro', 'tobillo', 'dead bug', 'bird dog', 'gato camello', '90/90', 'plancha']
+      },
+      {
+        id: 'power',
+        shortLabel: 'Potencia',
+        pattern: /potencia|pliometr|explosiv|velocidad|acelerac|agilidad|frenado|reactivo|olimpic|balistic|contraste/,
+        preferredZones: ['Full Body', 'Tren Inferior'],
+        tipoPattern: /potenc|pliom|explos|veloc/,
+        keywords: ['box jump', 'salto', 'jump', 'clean', 'snatch', 'cargada', 'arranque', 'push press', 'lanzamiento', 'med ball', 'sprint', 'agilidad', 'pliometr', 'swing', 'explosiv', 'reactivo']
+      },
+      {
+        id: 'fullbody',
+        shortLabel: 'Full Body',
+        pattern: /full body|cuerpo completo|funcional|hibrid|mixto|tonificac/,
+        preferredZones: ['Full Body'],
+        tipoPattern: /funcional|full|metab/,
+        keywords: ['thruster', 'burpee', 'swing', 'goblet', 'estocada', 'push press', 'farmer', 'granjero', 'trineo', 'wall ball', 'remo', 'flexion', 'sentadilla']
+      }
+    ];
+
+    function inferProgramDayFocus(dayTitle, goalId) {
+      const cat = getProgramGoalCategory(goalId);
+      const normTitle = normalizeSearchText(dayTitle || '');
+      const matched = [];
+      PROGRAM_DAY_FOCUS_PROFILES.forEach(prof => {
+        if (normTitle && prof.pattern.test(normTitle)) {
+          matched.push(prof);
+        }
+      });
+      if (matched.length === 0) {
+        return {
+          tags: [],
+          label: cat.shortName,
+          keywords: cat.keywords || [],
+          preferredZones: [],
+          tipoPattern: null
+        };
+      }
+      const seenKw = new Set();
+      const keywords = [];
+      const preferredZones = [];
+      matched.forEach(p => {
+        (p.keywords || []).forEach(kw => {
+          if (!seenKw.has(kw)) { seenKw.add(kw); keywords.push(kw); }
+        });
+        (p.preferredZones || []).forEach(z => {
+          if (!preferredZones.includes(z)) preferredZones.push(z);
+        });
+      });
+      return {
+        tags: matched.map(p => p.id),
+        label: matched.slice(0, 2).map(p => p.shortLabel).join(' + '),
+        keywords,
+        preferredZones,
+        tipoPatterns: matched.map(p => p.tipoPattern).filter(Boolean)
+      };
+    }
+
+    function buildProgramExerciseUsageMap(draft) {
+      const map = new Map();
+      if (!draft || !draft.sessions || typeof draft.sessions !== 'object') return map;
+      const maxW = Math.max(1, Number(draft.semanas) || 1);
+      const maxD = Math.max(1, Number(draft.diasPorSemana) || 1);
+      for (let w = 1; w <= maxW; w++) {
+        for (let d = 1; d <= maxD; d++) {
+          const slot = draft.sessions[`w${w}-d${d}`];
+          if (!slot || !Array.isArray(slot.ejercicios)) continue;
+          const seenInSlot = new Set();
+          slot.ejercicios.forEach(ex => {
+            if (!ex || ex.type === 'block') return;
+            const norm = normalizeSearchText(ex.nombre || '');
+            if (!norm || seenInSlot.has(norm)) return;
+            seenInSlot.add(norm);
+            if (!map.has(norm)) map.set(norm, []);
+            map.get(norm).push({ week: w, day: d, label: `S${w}-D${d}` });
+          });
+        }
+      }
+      return map;
+    }
+
+    function computeProgramSuggestionJitter(name, varietySeed, week, day) {
+      const s = normalizeSearchText(name || '');
+      const seedNum = Number(varietySeed) || 0;
+      let h = (2166136261 ^ Math.imul(seedNum + 1, 16777619) ^ ((Number(week) || 1) * 31) ^ ((Number(day) || 1) * 97)) >>> 0;
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619) >>> 0;
+      }
+      h ^= h >>> 16;
+      h = Math.imul(h, 2246822507) >>> 0;
+      h ^= h >>> 13;
+      const span = seedNum > 0 ? 120 : 9;
+      return (h >>> 0) % span;
+    }
+
+    function getRankedProgramSuggestions(goalId, equipMode = 'casa', zoneFilter = 'goal', searchQuery = '', limit = 40, options = {}) {
       const cat = getProgramGoalCategory(goalId);
       const source = (Array.isArray(exerciseCatalog) && exerciseCatalog.length > 0) ? exerciseCatalog : FALLBACK_EXERCISES;
       const q = normalizeSearchText(searchQuery || '');
-      const kws = cat.keywords || [];
+      const goalKws = cat.keywords || [];
+      const currentWeek = Math.max(1, Number(options.currentWeek) || 1);
+      const currentDay = Math.max(1, Number(options.currentDay) || 1);
+      const varietySeed = Number(options.varietySeed) || 0;
+      const onlyUnused = Boolean(options.onlyUnused);
+      const dayFocus = options.dayTitle ? inferProgramDayFocus(options.dayTitle, goalId) : null;
+      const hasExplicitDayFocus = Boolean(dayFocus && dayFocus.tags && dayFocus.tags.length > 0);
+      const usageMap = options.draft ? buildProgramExerciseUsageMap(options.draft) : new Map();
+      const cardioProf = PROGRAM_DAY_FOCUS_PROFILES[0];
 
       const scored = [];
+      const fallbackPool = [];
+
       for (let i = 0; i < source.length; i++) {
         const ex = source[i];
         if (!ex || !ex.nombre) continue;
+        const exNorm = normalizeSearchText(ex.nombre);
         const blob = normalizeSearchText(`${ex.nombre} ${ex.zona || ''} ${ex.grupo || ''} ${ex.tipo || ''} ${ex.equipamiento || ''}`);
-        let kwScore = 0;
+        const tipoNorm = normalizeSearchText(ex.tipo || '');
+        const normZona = normalizeZone(ex.zona);
+
+        if (q && !blob.includes(q)) continue;
+
+        const usages = usageMap.get(exNorm) || [];
+        if (onlyUnused && usages.length > 0) continue;
+        const usedInCurrentDay = usages.some(u => u.week === currentWeek && u.day === currentDay);
+        const usedInCurrentWeekOther = usages.some(u => u.week === currentWeek && u.day !== currentDay);
+        const otherUsages = usages.filter(u => !(u.week === currentWeek && u.day === currentDay));
+
+        let goalScore = 0;
         let matchedKw = '';
-        for (let k = 0; k < kws.length; k++) {
-          const kwNorm = normalizeSearchText(kws[k]);
+        for (let k = 0; k < goalKws.length; k++) {
+          const kwNorm = normalizeSearchText(goalKws[k]);
           if (kwNorm && blob.includes(kwNorm)) {
-            kwScore += Math.max(10, 45 - k * 2);
-            if (!matchedKw) matchedKw = kws[k];
+            goalScore += Math.max(10, 40 - k * 2);
+            if (!matchedKw) matchedKw = goalKws[k];
           }
         }
-        const isGoalMatch = kwScore > 0;
+        const isGoalMatch = goalScore > 0;
+
+        let dayScore = 0;
+        if (hasExplicitDayFocus) {
+          for (let dk = 0; dk < dayFocus.keywords.length; dk++) {
+            const dkw = normalizeSearchText(dayFocus.keywords[dk]);
+            if (dkw && blob.includes(dkw)) {
+              dayScore += Math.max(14, 48 - dk);
+              if (!matchedKw) matchedKw = dayFocus.keywords[dk];
+            }
+          }
+          if (dayFocus.preferredZones.includes(normZona)) dayScore += 18;
+          if ((dayFocus.tipoPatterns || []).some(re => re.test(tipoNorm))) dayScore += 24;
+        }
+        const isDayMatch = hasExplicitDayFocus ? (dayScore > 0) : false;
+
+        let cardioScore = 0;
+        for (let ck = 0; ck < cardioProf.keywords.length; ck++) {
+          const ckw = normalizeSearchText(cardioProf.keywords[ck]);
+          if (ckw && blob.includes(ckw)) cardioScore += 25;
+        }
+        if (cardioProf.tipoPattern.test(tipoNorm)) cardioScore += 25;
+        const isCardioMatch = cardioScore > 0;
+
         const eqTier = classifyCatalogEquipmentTier(ex.equipamiento);
         let eqOk = true;
         if (equipMode === 'banda') eqOk = eqTier === 'banda';
         else if (equipMode === 'casa') eqOk = (eqTier === 'banda' || eqTier === 'casa');
 
-        if (zoneFilter === 'goal' && !isGoalMatch) continue;
-        if (zoneFilter === 'Tren Inferior' && normalizeZone(ex.zona) !== 'Tren Inferior') continue;
-        if (zoneFilter === 'Tren Superior' && normalizeZone(ex.zona) !== 'Tren Superior') continue;
-        if (zoneFilter === 'Core') {
-          const zn = String(ex.zona || '').toLowerCase();
-          if (normalizeZone(ex.zona) !== 'Core' && !zn.includes('zona media')) continue;
-        }
-        if (zoneFilter === 'Full Body' && normalizeZone(ex.zona) !== 'Full Body') continue;
-        if (zoneFilter === 'Movilidad' && !/movil|equilibrio|estabil|dead bug|bicho muerto|bird dog|plancha|pallof/.test(blob)) continue;
-        if (q && !blob.includes(q)) continue;
-
-        const score = kwScore + (eqOk ? 25 : -35) + (hasValidVideoUrl(ex.youtube) ? 4 : 0);
+        const varietyBonus = computeProgramSuggestionJitter(ex.nombre, varietySeed, currentWeek, currentDay);
+        const usagePenalty = usedInCurrentDay ? -80 : (usedInCurrentWeekOther ? -28 : (usages.length > 0 ? -14 : 22));
+        const baseScore = (hasExplicitDayFocus ? dayScore * 1.4 : 0) + goalScore + (eqOk ? 25 : -35) + (hasValidVideoUrl(ex.youtube) ? 4 : 0) + usagePenalty + varietyBonus;
         const reason = `${ex.grupo || 'General'}${ex.tipo ? ` • ${ex.tipo}` : ''}`;
-        scored.push({ ex, isGoalMatch, eqOk, eqTier, score, reason, matchedKw });
+
+        const entry = {
+          ex,
+          isGoalMatch,
+          isDayMatch,
+          eqOk,
+          eqTier,
+          score: baseScore,
+          reason,
+          matchedKw,
+          usages,
+          otherUsages,
+          usedInCurrentDay
+        };
+
+        if (zoneFilter === 'day') {
+          if (hasExplicitDayFocus) {
+            if (isDayMatch) scored.push(entry);
+            else if (isGoalMatch) fallbackPool.push(entry);
+          } else {
+            if (isGoalMatch) scored.push(entry);
+            else fallbackPool.push(entry);
+          }
+          continue;
+        }
+        if (zoneFilter === 'goal') {
+          if (!isGoalMatch) continue;
+        } else if (zoneFilter === 'Cardio') {
+          if (!isCardioMatch) continue;
+        } else if (zoneFilter === 'Tren Inferior') {
+          if (normZona !== 'Tren Inferior') continue;
+        } else if (zoneFilter === 'Tren Superior') {
+          if (normZona !== 'Tren Superior') continue;
+        } else if (zoneFilter === 'Core') {
+          const zn = String(ex.zona || '').toLowerCase();
+          if (normZona !== 'Core' && !zn.includes('zona media')) continue;
+        } else if (zoneFilter === 'Full Body') {
+          if (normZona !== 'Full Body') continue;
+        } else if (zoneFilter === 'Movilidad') {
+          if (!/movil|equilibrio|estabil|dead bug|bicho muerto|bird dog|plancha|pallof|estir/.test(blob)) continue;
+        }
+
+        scored.push(entry);
       }
 
       scored.sort((a, b) => b.score - a.score);
+      if (zoneFilter === 'day' && scored.length < 6 && fallbackPool.length > 0 && !q) {
+        fallbackPool.sort((a, b) => b.score - a.score);
+        fallbackPool.forEach(item => {
+          if (scored.length < limit) scored.push(item);
+        });
+      }
+
       return {
         items: scored.slice(0, limit),
-        totalMatched: scored.length
+        totalMatched: scored.length,
+        dayFocus: dayFocus || { tags: [], label: cat.shortName }
       };
+    }
+
+    function getProgramAthleteVisibleName(prog) {
+      if (!prog || typeof prog !== 'object') return 'Plan de Entrenamiento';
+      return String(prog.athleteLabel || '').trim() || String(prog.nombre || '').trim() || 'Plan de Entrenamiento';
+    }
+
+    function resolveSessionVisibleType(prog, slotTipo) {
+      const visibleName = getProgramAthleteVisibleName(prog);
+      const raw = String(slotTipo || '').trim();
+      if (!raw) return visibleName;
+      const cat = getProgramGoalCategory(prog && prog.goalId);
+      const rawNorm = normalizeSearchText(raw);
+      if (rawNorm === normalizeSearchText(cat.shortName) || rawNorm === normalizeSearchText(cat.name)) {
+        return visibleName;
+      }
+      return raw;
     }
 
     function normalizeProgramRecord(raw) {
@@ -15726,6 +16077,8 @@ function jsonResponse(obj) {
       const dayTitles = Array.isArray(raw.dayTitles) && raw.dayTitles.length > 0
         ? raw.dayTitles.map(String)
         : Array.from({ length: 7 }, (_, i) => goalCat.splits[i % goalCat.splits.length] || `Día ${i + 1}`);
+      const shortNorm = normalizeSearchText(goalCat.shortName);
+      const fullNorm = normalizeSearchText(goalCat.name);
 
       const sessionsMap = {};
       const ingestSession = (sesObj) => {
@@ -15734,11 +16087,14 @@ function jsonResponse(obj) {
         const d = Math.max(1, Number(sesObj.diaOrden || sesObj.day) || 1);
         const k = `w${w}-d${d}`;
         const rawList = Array.isArray(sesObj.ejercicios) ? sesObj.ejercicios : (Array.isArray(sesObj.exercises) ? sesObj.exercises : []);
+        const rawTipo = String(sesObj.tipoSesion || '').trim();
+        const rawTipoNorm = normalizeSearchText(rawTipo);
+        const cleanTipo = (rawTipo && rawTipoNorm !== shortNorm && rawTipoNorm !== fullNorm) ? rawTipo : '';
         sessionsMap[k] = {
           semana: w,
           diaOrden: d,
           titulo: String(sesObj.titulo || `${dayTitles[d - 1] || `Día ${d}`} (S${w})`).trim(),
-          tipoSesion: String(sesObj.tipoSesion || goalCat.shortName).trim(),
+          tipoSesion: cleanTipo,
           notas: String(sesObj.notas || '').trim(),
           ejercicios: normalizeSessionItems(rawList, false)
         };
@@ -15753,6 +16109,7 @@ function jsonResponse(obj) {
       return {
         id: String(raw.id || ('prog-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5))),
         nombre: String(raw.nombre || `${goalCat.shortName} — ${semanas} Sem`).trim(),
+        athleteLabel: String(raw.athleteLabel || '').trim(),
         goalId: goalCat.id,
         categoria: String(raw.categoria || goalCat.name).trim(),
         customTag: String(raw.customTag || '').trim(),
@@ -15779,7 +16136,7 @@ function jsonResponse(obj) {
               semana: w,
               diaOrden: d,
               titulo: slot.titulo,
-              tipoSesion: slot.tipoSesion || norm.categoria,
+              tipoSesion: slot.tipoSesion || '',
               notas: slot.notas || '',
               ejercicios: slot.ejercicios || []
             });
@@ -15801,7 +16158,7 @@ function jsonResponse(obj) {
           semana: w,
           diaOrden: d,
           titulo: `${dayTitle} (S${w})`,
-          tipoSesion: cat.shortName,
+          tipoSesion: '',
           notas: '',
           ejercicios: []
         };
@@ -15809,27 +16166,75 @@ function jsonResponse(obj) {
       return prog.sessions[k];
     }
 
-    function buildAutoFilledExercisesForProgramDay(goalId, equipMode, week, day) {
+    function buildAutoFilledExercisesForProgramDay(goalId, equipMode, week, day, draft = null, dayTitle = '') {
       const cat = getProgramGoalCategory(goalId);
-      const { items } = getRankedProgramSuggestions(goalId, equipMode, 'goal', '', 30);
+      const resolvedTitle = String(
+        dayTitle
+        || (draft && draft.sessions && draft.sessions[`w${week}-d${day}`] && draft.sessions[`w${week}-d${day}`].titulo)
+        || (draft && draft.dayTitles && draft.dayTitles[day - 1])
+        || cat.splits[(day - 1) % cat.splits.length]
+        || ''
+      ).trim();
+
+      const sugDay = getRankedProgramSuggestions(goalId, equipMode, resolvedTitle ? 'day' : 'goal', '', 50, {
+        dayTitle: resolvedTitle,
+        draft,
+        currentWeek: week,
+        currentDay: day,
+        onlyUnused: false,
+        varietySeed: (week * 7) + day
+      });
+      let items = sugDay.items || [];
+      if (items.length < 4) {
+        const extra = getRankedProgramSuggestions(goalId, equipMode, 'goal', '', 30, {
+          dayTitle: resolvedTitle,
+          draft,
+          currentWeek: week,
+          currentDay: day,
+          varietySeed: (week * 7) + day
+        }).items || [];
+        extra.forEach(r => {
+          if (!items.some(x => normalizeSearchText(x.ex.nombre) === normalizeSearchText(r.ex.nombre))) {
+            items.push(r);
+          }
+        });
+      }
+      if (items.length < 4) {
+        const allExtra = getRankedProgramSuggestions(goalId, equipMode, 'all', '', 30, {
+          dayTitle: resolvedTitle,
+          draft,
+          currentWeek: week,
+          currentDay: day,
+          varietySeed: (week * 7) + day
+        }).items || [];
+        allExtra.forEach(r => {
+          if (!items.some(x => normalizeSearchText(x.ex.nombre) === normalizeSearchText(r.ex.nombre))) {
+            items.push(r);
+          }
+        });
+      }
+
+      const eqUnused = items.filter(r => r.eqOk && (!r.usages || r.usages.length === 0));
       const eqPool = items.filter(r => r.eqOk);
-      const pool = eqPool.length >= 4 ? eqPool : (items.length > 0 ? items : getRankedProgramSuggestions(goalId, equipMode, 'all', '', 20).items);
-      if (pool.length === 0) return [];
-      const offset = ((day - 1) * 2 + (week - 1)) % Math.max(1, pool.length);
+      const sourcePool = eqUnused.length >= 4 ? eqUnused : (eqPool.length >= 4 ? eqPool : items);
+      if (sourcePool.length === 0) return [];
+
       const picked = [];
-      for (let i = 0; i < Math.min(4, pool.length); i++) {
-        const cand = pool[(offset + i) % pool.length];
+      for (let i = 0; i < sourcePool.length && picked.length < 4; i++) {
+        const cand = sourcePool[i];
         if (!picked.some(p => normalizeSearchText(p.ex.nombre) === normalizeSearchText(cand.ex.nombre))) {
           picked.push(cand);
         }
       }
+
+      const blkTitleClean = resolvedTitle.replace(/\s*\(S\d+\)\s*$/i, '').trim() || 'Principal';
       const blkUid = `blk-p-${week}-${day}-${Date.now()}`;
       const out = [
         {
           uid: blkUid,
           type: 'block',
           code: 'A',
-          titulo: `Bloque A • ${(cat.splits[(day - 1) % cat.splits.length] || 'Principal')}`,
+          titulo: `Bloque A • ${blkTitleClean}`,
           blockType: 'repeticiones',
           accent: 'emerald'
         }
@@ -16026,8 +16431,11 @@ function jsonResponse(obj) {
       programUiState.wizardStep = 1;
       programUiState.editorWeek = 1;
       programUiState.editorDay = 1;
-      programUiState.sugFilter = 'goal';
+      programUiState.sugFilter = 'day';
       programUiState.sugSearch = '';
+      programUiState.sugOnlyUnused = false;
+      programUiState.sugVarietySeed = 0;
+      programUiState.editingVideoUid = '';
       programUiState.pendingEdits = [];
       programUiState.step4Mode = 'assign';
       const active = getActiveAthletes();
@@ -16049,8 +16457,11 @@ function jsonResponse(obj) {
       programUiState.wizardStep = jumpStep;
       programUiState.editorWeek = 1;
       programUiState.editorDay = 1;
-      programUiState.sugFilter = 'goal';
+      programUiState.sugFilter = 'day';
       programUiState.sugSearch = '';
+      programUiState.sugOnlyUnused = false;
+      programUiState.sugVarietySeed = 0;
+      programUiState.editingVideoUid = '';
       programUiState.step4Mode = step4Mode || 'assign';
       const subs = getProgramAssignmentsSummary(cloned.id);
       programUiState.replicateSelectedAthletes = subs.map(s => s.athlete.id);
@@ -16075,6 +16486,10 @@ function jsonResponse(obj) {
       programUiState.wizardStep = 3;
       programUiState.editorWeek = 1;
       programUiState.editorDay = 1;
+      programUiState.sugFilter = 'day';
+      programUiState.sugOnlyUnused = false;
+      programUiState.sugVarietySeed = 0;
+      programUiState.editingVideoUid = '';
       programUiState.step4Mode = 'assign';
       saveProgramDraftToStateAndSheets({ silentToast: true });
       renderProgramsModal();
@@ -16127,8 +16542,10 @@ function jsonResponse(obj) {
       const hasAnyExercise = Object.values(d.sessions || {}).some(s => s && Array.isArray(s.ejercicios) && s.ejercicios.some(e => e.type !== 'block'));
       if (d._isNew && d._prefillWeek1 && !hasAnyExercise) {
         for (let day = 1; day <= d.diasPorSemana; day++) {
+          const dayTitle = (d.dayTitles && d.dayTitles[day - 1]) || `Día ${day}`;
           const slot = ensureProgramDaySlot(d, 1, day);
-          slot.ejercicios = buildAutoFilledExercisesForProgramDay(d.goalId, d.equipMode, 1, day);
+          if (!slot.titulo) slot.titulo = `${dayTitle} (S1)`;
+          slot.ejercicios = buildAutoFilledExercisesForProgramDay(d.goalId, d.equipMode, 1, day, d, slot.titulo || dayTitle);
         }
       } else {
         for (let w = 1; w <= d.semanas; w++) {
@@ -16139,6 +16556,7 @@ function jsonResponse(obj) {
       }
       programUiState.editorWeek = Math.min(programUiState.editorWeek || 1, d.semanas);
       programUiState.editorDay = Math.min(programUiState.editorDay || 1, d.diasPorSemana);
+      programUiState.editingVideoUid = '';
       programUiState.wizardStep = 3;
       renderProgramsModal();
     }
@@ -16162,11 +16580,13 @@ function jsonResponse(obj) {
       const d = programUiState.draft;
       if (!d) return;
       const slot = ensureProgramDaySlot(d, week, day);
-      slot.ejercicios = buildAutoFilledExercisesForProgramDay(d.goalId, d.equipMode, week, day);
+      const dayTitle = slot.titulo || (d.dayTitles && d.dayTitles[day - 1]) || '';
+      slot.ejercicios = buildAutoFilledExercisesForProgramDay(d.goalId, d.equipMode, week, day, d, dayTitle);
+      programUiState.editingVideoUid = '';
       const note = `Sem ${week} · Día ${day}: Autocompletado con ejercicios de ${getProgramGoalCategory(d.goalId).shortName}`;
       if (!programUiState.pendingEdits.includes(note)) programUiState.pendingEdits.unshift(note);
       renderProgramsModal();
-      showToast(`Día ${day} (Sem ${week}) rellenado con sugerencias del objetivo.`, 'success');
+      showToast(`Día ${day} (Sem ${week}) rellenado con sugerencias acordes al enfoque del día.`, 'success');
     }
 
     function addSuggestedExerciseToProgramDay(catalogId) {
@@ -16315,6 +16735,142 @@ function jsonResponse(obj) {
       renderProgramsModal();
     }
 
+    function resolveProgramExerciseYoutube(ex) {
+      if (!ex) return '';
+      const direct = String(ex.youtube || '').trim();
+      if (hasValidVideoUrl(direct)) return direct;
+      const norm = normalizeSearchText(ex.nombre || '');
+      if (!norm) return '';
+      const src = (Array.isArray(exerciseCatalog) && exerciseCatalog.length > 0) ? exerciseCatalog : FALLBACK_EXERCISES;
+      const hit = src.find(c => c && normalizeSearchText(c.nombre) === norm && hasValidVideoUrl(c.youtube));
+      return hit ? String(hit.youtube).trim() : '';
+    }
+
+    function findProgramVideoTargets(opts = {}) {
+      const d = programUiState.draft;
+      let dayEx = null;
+      if (d && opts.dayExUid) {
+        const curSlot = d.sessions && d.sessions[`w${programUiState.editorWeek}-d${programUiState.editorDay}`];
+        if (curSlot && Array.isArray(curSlot.ejercicios)) {
+          dayEx = curSlot.ejercicios.find(i => i && i.uid === opts.dayExUid && i.type !== 'block') || null;
+        }
+      }
+      const src = (Array.isArray(exerciseCatalog) && exerciseCatalog.length > 0) ? exerciseCatalog : FALLBACK_EXERCISES;
+      const byCatId = opts.catalogId ? src.find(c => c && c.id === opts.catalogId) : null;
+      const targetName = String((dayEx && dayEx.nombre) || (byCatId && byCatId.nombre) || opts.exerciseName || '').trim();
+      const normName = normalizeSearchText(targetName);
+      const catItem = byCatId || (normName ? src.find(c => c && normalizeSearchText(c.nombre) === normName) : null);
+      const currentUrl = resolveProgramExerciseYoutube({
+        nombre: targetName,
+        youtube: (dayEx && dayEx.youtube) || (catItem && catItem.youtube) || opts.youtube || ''
+      });
+      return { dayEx, catItem, targetName, normName, currentUrl };
+    }
+
+    function openProgramExerciseVideoModal(opts = {}) {
+      const { dayEx, catItem, targetName, currentUrl } = findProgramVideoTargets(opts);
+      const cleanName = targetName || 'Demostración Técnica';
+      openVideoModal(currentUrl, cleanName, {
+        source: 'program',
+        dayExUid: dayEx ? dayEx.uid : (opts.dayExUid || ''),
+        catalogId: catItem ? catItem.id : (opts.catalogId || ''),
+        exerciseName: cleanName
+      });
+    }
+
+    function toggleProgramInlineVideoEditor(uid) {
+      programUiState.editingVideoUid = (programUiState.editingVideoUid === uid) ? '' : uid;
+      renderProgramsModal();
+    }
+
+    async function saveProgramExerciseVideo(optsOrName, rawUrl) {
+      const opts = (optsOrName && typeof optsOrName === 'object')
+        ? optsOrName
+        : { exerciseName: String(optsOrName || '') };
+      const trimmed = String(rawUrl || '').trim();
+      if (trimmed && !hasValidVideoUrl(trimmed)) {
+        showToast('Enlace de YouTube no válido. Pega una URL de YouTube o déjalo vacío para quitar.', 'warning');
+        return false;
+      }
+      const cleanUrl = trimmed ? trimmed : '';
+      const { targetName, normName } = findProgramVideoTargets(opts);
+
+      const d = programUiState.draft;
+      if (d && d.sessions) {
+        Object.values(d.sessions).forEach(ses => {
+          if (!ses || !Array.isArray(ses.ejercicios)) return;
+          ses.ejercicios.forEach(item => {
+            if (!item || item.type === 'block') return;
+            const sameUid = opts.dayExUid && item.uid === opts.dayExUid;
+            const sameName = normName && normalizeSearchText(item.nombre) === normName;
+            if (sameUid || sameName) {
+              item.youtube = cleanUrl;
+            }
+          });
+        });
+      }
+
+      let catalogUpdated = false;
+      if (Array.isArray(exerciseCatalog)) {
+        exerciseCatalog.forEach(c => {
+          if (!c) return;
+          const sameId = opts.catalogId && c.id === opts.catalogId;
+          const sameName = normName && normalizeSearchText(c.nombre) === normName;
+          if (sameId || sameName) {
+            c.youtube = cleanUrl;
+            catalogUpdated = true;
+          }
+        });
+      }
+      if (catalogUpdated && typeof renderCatalog === 'function') renderCatalog();
+
+      // Update open video modal preview live if currently open for this context
+      const modal = document.getElementById('modal-video');
+      const iframe = document.getElementById('modal-video-iframe');
+      const emptyBox = document.getElementById('modal-video-empty-state');
+      const urlInput = document.getElementById('modal-video-url-input');
+      if (modal && !modal.classList.contains('hidden')) {
+        if (urlInput) urlInput.value = cleanUrl;
+        const embedUrl = cleanUrl ? extractYouTubeEmbedUrl(cleanUrl) : '';
+        if (embedUrl && iframe) {
+          iframe.src = embedUrl;
+          iframe.classList.remove('hidden');
+          if (emptyBox) emptyBox.classList.add('hidden');
+        } else {
+          if (iframe) { iframe.src = ''; iframe.classList.add('hidden'); }
+          if (emptyBox) emptyBox.classList.remove('hidden');
+        }
+      }
+
+      programUiState.editingVideoUid = '';
+      if (programUiState.view) renderProgramsModal();
+      showToast(
+        cleanUrl
+          ? `Video actualizado para "${targetName || 'ejercicio'}".`
+          : `Video eliminado para "${targetName || 'ejercicio'}".`,
+        'success'
+      );
+
+      if (state.webhookUrl && targetName) {
+        const res = await sendToGoogleSheetsWebhook({
+          tipoRegistro: 'ACTUALIZAR_VIDEO_EJERCICIO',
+          ejercicio: targetName,
+          youtube: cleanUrl
+        }, { silent: true, queueOnFailure: false, isCoachAction: true });
+        if (res && res.ok && res.data && res.data.updated) {
+          showToast(`Video guardado en tu hoja EJERCICIOS para "${targetName}".`, 'success');
+        }
+      }
+      return true;
+    }
+
+    function saveActiveModalVideoEdit() {
+      const inp = document.getElementById('modal-video-url-input');
+      const rawUrl = inp ? inp.value : '';
+      const ctx = activeVideoEditContext || {};
+      return saveProgramExerciseVideo(ctx, rawUrl);
+    }
+
     function duplicateProgramWeekToNext() {
       const d = programUiState.draft;
       if (!d) return;
@@ -16346,13 +16902,14 @@ function jsonResponse(obj) {
           semana: dstW,
           diaOrden: day,
           titulo: `${dayTitle} (S${dstW})`,
-          tipoSesion: srcSlot.tipoSesion || getProgramGoalCategory(d.goalId).shortName,
+          tipoSesion: srcSlot.tipoSesion || '',
           notas: srcSlot.notas || '',
           ejercicios: normalizeSessionItems(clonedItems, false)
         };
       }
       programUiState.pendingEdits.unshift(`Semana ${srcW} duplicada a Semana ${dstW}${programUiState.addProgressionOnDup ? ' (+1 RPE progresivo)' : ''}`);
       programUiState.editorWeek = dstW;
+      programUiState.editingVideoUid = '';
       renderProgramsModal();
       showToast(`Semana ${srcW} copiada hacia Semana ${dstW}.`, 'success');
     }
@@ -16447,18 +17004,20 @@ function jsonResponse(obj) {
             };
           }), false);
 
+          const visibleName = getProgramAthleteVisibleName(saved);
           const sessionObj = {
             athleteId: athId,
             date: slotInfo.date,
-            titulo: tplSes.titulo || `${saved.nombre} · S${slotInfo.semana}/D${slotInfo.diaOrden}`,
-            tipoSesion: tplSes.tipoSesion || getProgramGoalCategory(saved.goalId).shortName,
-            notas: tplSes.notas || saved.descripcion || '',
+            titulo: tplSes.titulo || `${visibleName} · S${slotInfo.semana}/D${slotInfo.diaOrden}`,
+            tipoSesion: resolveSessionVisibleType(saved, tplSes.tipoSesion),
+            notas: String(tplSes.notas || '').trim(),
             feedback: '',
             published: isPublishNow,
             dirty: !isPublishNow,
             programMeta: {
               programId: saved.id,
               programName: saved.nombre,
+              athleteLabel: visibleName,
               week: slotInfo.semana,
               day: slotInfo.diaOrden,
               customized: false
@@ -16563,13 +17122,14 @@ function jsonResponse(obj) {
           }), false);
 
           targetSes.titulo = tplSes.titulo || targetSes.titulo;
-          targetSes.tipoSesion = tplSes.tipoSesion || targetSes.tipoSesion;
-          targetSes.notas = tplSes.notas !== undefined ? tplSes.notas : targetSes.notas;
+          targetSes.tipoSesion = resolveSessionVisibleType(saved, tplSes.tipoSesion);
+          targetSes.notas = tplSes.notas !== undefined ? String(tplSes.notas || '').trim() : targetSes.notas;
           targetSes.ejercicios = updatedItems;
           targetSes.programMeta = {
             ...meta,
             programId: saved.id,
             programName: saved.nombre,
+            athleteLabel: getProgramAthleteVisibleName(saved),
             customized: false
           };
           targetSes.updatedAt = new Date().toISOString();
@@ -16706,6 +17266,8 @@ function jsonResponse(obj) {
       programUiState.wizardStep = 3;
       programUiState.editorWeek = 1;
       programUiState.editorDay = 1;
+      programUiState.sugFilter = 'day';
+      programUiState.editingVideoUid = '';
       programUiState.pendingEdits = [`Importadas ${chosen.length} sesiones desde ${ath ? ath.nombre : 'deportista'}`];
       renderProgramsModal();
       showToast(`Programa importado con ${chosen.length} sesiones. Ya puedes ajustarlo en el Paso 3.`, 'success');
@@ -16892,6 +17454,7 @@ function jsonResponse(obj) {
                           <p class="text-xs text-[#0C2D63]/75">${escapeAttr(p.descripcion)}</p>
                           <div class="flex flex-wrap items-center gap-1.5 pt-1 text-xs font-mono">
                             <span class="px-2 py-0.5 rounded bg-[#F4F2EE] border border-[#C0B9AD]">Nivel: ${escapeAttr(p.nivel)}</span>
+                            ${p.athleteLabel && p.athleteLabel !== p.nombre ? `<span class="px-2 py-0.5 rounded bg-[#FAF6EE] border border-[#D29E1F]/70 text-[#9E720B]">Atleta ve: ${escapeAttr(p.athleteLabel)}</span>` : ''}
                             <span class="px-2 py-0.5 rounded ${activeNames.length > 0 ? 'bg-[#EEF2F7] border border-[#234987]/40 text-[#234987] font-bold' : 'bg-[#F4F2EE] border border-[#C0B9AD] text-[#0C2D63]/70'}">${activeNames.length > 0 ? `${activeNames.length} activo(s): ${escapeAttr(activeNames.join(', '))}` : 'Sin asignar'}</span>
                           </div>
                         </div>
@@ -16987,8 +17550,13 @@ function jsonResponse(obj) {
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 min-w-0">
               <div class="bg-[#F4F2EE]/75 border border-[#C0B9AD] rounded-2xl p-3.5 space-y-3 min-w-0">
                 <div>
-                  <label class="block text-xs font-mono font-bold text-[#0C2D63] mb-1">Nombre del Programa</label>
+                  <label class="block text-xs font-mono font-bold text-[#0C2D63] mb-1">Nombre del Programa (uso interno)</label>
                   <input type="text" value="${escapeAttr(d.nombre)}" oninput="programUiState.draft.nombre=this.value; programUiState.draft._nameTouched=true" class="w-full min-h-[38px] bg-[#FFFFFF] border border-[#C0B9AD] rounded-xl px-3 py-1.5 text-sm font-bold text-[#0C2D63]" />
+                </div>
+                <div>
+                  <label class="block text-xs font-mono font-bold text-[#234987] mb-1">Nombre que verá el deportista en su plan</label>
+                  <input type="text" value="${escapeAttr(d.athleteLabel || '')}" oninput="programUiState.draft.athleteLabel=this.value" placeholder="Ej. Plan Acondicionamiento Integral (vacío = usa nombre del programa)" class="w-full min-h-[38px] bg-[#FFFFFF] border border-[#234987]/45 focus:border-[#234987] rounded-xl px-3 py-1.5 text-xs font-bold text-[#0C2D63] outline-none" />
+                  <p class="mt-1 text-[11px] text-[#0C2D63]/70">El atleta no verá la categoría interna (ej. "Baja de Peso"), solo este nombre.</p>
                 </div>
                 <div class="space-y-1">
                   <label class="block text-xs font-mono font-bold text-[#0C2D63]">Nivel objetivo</label>
@@ -17053,15 +17621,27 @@ function jsonResponse(obj) {
         const cat = getProgramGoalCategory(d.goalId);
         const slot = ensureProgramDaySlot(d, programUiState.editorWeek, programUiState.editorDay);
         const exercisesOnly = (slot.ejercicios || []).filter(i => i.type !== 'block');
-        const sugResult = getRankedProgramSuggestions(d.goalId, d.equipMode, programUiState.sugFilter, programUiState.sugSearch, 40);
+        const dayTitleNow = slot.titulo || (d.dayTitles && d.dayTitles[programUiState.editorDay - 1]) || '';
+        const visibleAthProgName = getProgramAthleteVisibleName(d);
+        const sugResult = getRankedProgramSuggestions(d.goalId, d.equipMode, programUiState.sugFilter, programUiState.sugSearch, 40, {
+          dayTitle: dayTitleNow,
+          draft: d,
+          currentWeek: programUiState.editorWeek,
+          currentDay: programUiState.editorDay,
+          onlyUnused: Boolean(programUiState.sugOnlyUnused),
+          varietySeed: Number(programUiState.sugVarietySeed) || 0
+        });
+        const dayFocus = sugResult.dayFocus || inferProgramDayFocus(dayTitleNow, d.goalId);
         const zoneFilters = [
-          { id: 'goal', label: `★ Para ${cat.shortName}` },
-          { id: 'all', label: 'Todos' },
+          { id: 'day', label: `🎯 ${dayFocus.label}` },
+          { id: 'goal', label: `★ ${cat.shortName}` },
+          { id: 'Cardio', label: 'Cardio' },
           { id: 'Tren Inferior', label: 'Tren Inferior' },
           { id: 'Tren Superior', label: 'Tren Superior' },
           { id: 'Core', label: 'Zona Media / Core' },
           { id: 'Full Body', label: 'Full Body' },
-          { id: 'Movilidad', label: 'Movilidad' }
+          { id: 'Movilidad', label: 'Movilidad' },
+          { id: 'all', label: 'Todos' }
         ];
         const sessionColCls = programUiState.mobileStep3Pane === 'session' ? 'block' : 'hidden lg:block';
         const sugColCls = programUiState.mobileStep3Pane === 'suggestions' ? 'block' : 'hidden lg:block';
@@ -17108,10 +17688,10 @@ function jsonResponse(obj) {
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start min-w-0">
               <section class="lg:col-span-7 bg-[#F4F2EE]/60 border border-[#C0B9AD] rounded-2xl p-3 space-y-2.5 min-w-0 ${sessionColCls}">
                 <div class="flex flex-wrap items-center gap-2 min-w-0">
-                  <input type="text" value="${escapeAttr(slot.titulo)}" oninput="ensureProgramDaySlot(programUiState.draft, programUiState.editorWeek, programUiState.editorDay).titulo=this.value" placeholder="Título del día" class="flex-1 min-w-0 min-h-[36px] bg-[#FFFFFF] border border-[#C0B9AD] rounded-xl px-3 py-1 text-xs sm:text-sm font-extrabold text-[#0C2D63]" />
+                  <input type="text" value="${escapeAttr(slot.titulo)}" oninput="ensureProgramDaySlot(programUiState.draft, programUiState.editorWeek, programUiState.editorDay).titulo=this.value" onchange="renderProgramsModal()" placeholder="Título del día (ej. Cardio HIIT + Core)" class="flex-1 min-w-0 min-h-[36px] bg-[#FFFFFF] border border-[#C0B9AD] rounded-xl px-3 py-1 text-xs sm:text-sm font-extrabold text-[#0C2D63]" />
                   <button type="button" onclick="autoFillProgramDay(programUiState.editorWeek, programUiState.editorDay)" class="min-h-[36px] px-3 py-1 rounded-xl bg-[#234987] hover:bg-[#19396E] text-xs font-bold text-[#FFFFFF] shrink-0">⚡ Autocompletar día</button>
                 </div>
-                <div class="flex flex-wrap items-center gap-1.5">
+                <div class="flex flex-wrap items-center gap-1.5 min-w-0">
                   <button type="button" onclick="addCustomExerciseToProgramDay()" class="min-h-[34px] px-2.5 py-1 rounded-lg bg-[#FFFFFF] border border-[#C0B9AD] text-xs font-semibold text-[#0C2D63]">+ Manual</button>
                   ${templatesList.length > 0 ? `
                     <select onchange="if(this.value){ applySavedTemplateToProgramDay(this.value); this.value=''; }" class="min-h-[34px] bg-[#FFFFFF] border border-[#C0B9AD] rounded-lg px-2.5 py-1 text-xs font-semibold text-[#234987] max-w-full">
@@ -17119,23 +17699,39 @@ function jsonResponse(obj) {
                       ${templatesList.map(t => `<option value="${escapeAttr(t.id)}">${escapeAttr(t.nombre)}</option>`).join('')}
                     </select>
                   ` : ''}
+                  <div class="flex items-center gap-1.5 bg-[#FFFFFF] border border-[#C0B9AD] rounded-lg px-2 py-1 text-xs min-w-0 max-w-full flex-1 sm:flex-initial">
+                    <span class="font-mono text-[#234987] font-bold shrink-0">Atleta ve:</span>
+                    <input type="text" value="${escapeAttr(slot.tipoSesion || '')}" oninput="ensureProgramDaySlot(programUiState.draft, programUiState.editorWeek, programUiState.editorDay).tipoSesion=this.value" placeholder="${escapeAttr(visibleAthProgName)}" class="min-w-[110px] flex-1 bg-transparent text-xs font-semibold text-[#0C2D63] placeholder-[#0C2D63]/55 outline-none" title="Nombre de categoría/plan visible para el deportista este día (vacío = usa nombre del programa)" />
+                  </div>
                 </div>
                 <div class="space-y-2 min-w-0">
                   ${exercisesOnly.length === 0
                     ? `<div class="bg-[#FFFFFF] border border-dashed border-[#C0B9AD] rounded-xl p-5 text-center space-y-2">
-                        <p class="text-xs text-[#0C2D63]/75">Día vacío. Autocompleta con ejercicios del objetivo o agrega desde Sugerencias.</p>
+                        <p class="text-xs text-[#0C2D63]/75">Día vacío. Autocompleta con ejercicios acordes a "${escapeAttr(dayFocus.label)}" o agrega desde Sugerencias.</p>
                         <button type="button" onclick="autoFillProgramDay(programUiState.editorWeek, programUiState.editorDay)" class="min-h-[36px] px-4 py-1.5 rounded-full bg-[#234987] text-xs font-bold text-[#FFFFFF]">⚡ Autocompletar día</button>
                       </div>`
-                    : exercisesOnly.map(ex => `
+                    : exercisesOnly.map(ex => {
+                      const vidUrl = resolveProgramExerciseYoutube(ex);
+                      const hasVid = hasValidVideoUrl(vidUrl);
+                      const isEditingVid = programUiState.editingVideoUid === ex.uid;
+                      return `
                       <div class="bg-[#FFFFFF] border border-[#C0B9AD] rounded-xl p-2.5 space-y-2 min-w-0">
-                        <div class="flex items-start justify-between gap-2 min-w-0">
-                          <input type="text" value="${escapeAttr(ex.nombre)}" oninput="updateProgramDayExercise('${escapeAttr(ex.uid)}', 'nombre', this.value)" class="flex-1 min-w-0 text-xs sm:text-sm font-extrabold text-[#0C2D63] bg-transparent border-b border-transparent focus:border-[#234987] outline-none" />
-                          <div class="flex items-center gap-1 shrink-0">
+                        <div class="flex flex-wrap items-center justify-between gap-1.5 min-w-0">
+                          <input type="text" value="${escapeAttr(ex.nombre)}" oninput="updateProgramDayExercise('${escapeAttr(ex.uid)}', 'nombre', this.value)" class="flex-1 min-w-[140px] text-xs sm:text-sm font-extrabold text-[#0C2D63] bg-transparent border-b border-transparent focus:border-[#234987] outline-none" />
+                          <div class="flex items-center gap-1 shrink-0 flex-wrap">
+                            <button type="button" onclick="openProgramExerciseVideoModal({ dayExUid: '${escapeAttr(ex.uid)}' })" class="min-h-[30px] px-2 rounded border text-xs font-bold inline-flex items-center gap-1 ${hasVid ? 'bg-[#FDEEEB] border-[#B83B2E]/45 text-[#B83B2E] hover:bg-[#B83B2E]/15' : 'bg-[#F4F2EE] border-[#C0B9AD] text-[#0C2D63]/75 hover:text-[#234987]'}" title="${hasVid ? 'Ver o modificar video del ejercicio' : 'Agregar video de YouTube'}">${hasVid ? '▶ Video' : '+ Video'}</button>
+                            <button type="button" onclick="toggleProgramInlineVideoEditor('${escapeAttr(ex.uid)}')" class="min-h-[30px] px-2 rounded bg-[#F4F2EE] hover:bg-[#EEF2F7] border border-[#C0B9AD] text-xs text-[#234987]" title="Editar URL del video inline">✎</button>
                             <button type="button" onclick="moveProgramDayExercise('${escapeAttr(ex.uid)}', -1)" class="min-h-[30px] px-2 rounded bg-[#F4F2EE] text-xs text-[#0C2D63]" title="Subir">↑</button>
                             <button type="button" onclick="moveProgramDayExercise('${escapeAttr(ex.uid)}', 1)" class="min-h-[30px] px-2 rounded bg-[#F4F2EE] text-xs text-[#0C2D63]" title="Bajar">↓</button>
                             <button type="button" onclick="removeProgramDayExercise('${escapeAttr(ex.uid)}')" class="min-h-[30px] px-2 rounded bg-[#F4F2EE] text-xs font-semibold text-[#B83B2E]">Quitar</button>
                           </div>
                         </div>
+                        ${isEditingVid ? `
+                          <div class="flex flex-wrap items-center gap-1.5 bg-[#F4F2EE] border border-[#C0B9AD] rounded-lg p-2 min-w-0">
+                            <input id="prog-vid-inp-${escapeAttr(ex.uid)}" type="url" value="${escapeAttr(vidUrl)}" placeholder="https://www.youtube.com/watch?v=..." class="flex-1 min-w-[160px] bg-[#FFFFFF] border border-[#C0B9AD] focus:border-[#234987] rounded-lg px-2.5 py-1 text-xs font-mono text-[#0C2D63] outline-none" />
+                            <button type="button" onclick="saveProgramExerciseVideo({ dayExUid: '${escapeAttr(ex.uid)}' }, (document.getElementById('prog-vid-inp-${escapeAttr(ex.uid)}')||{}).value || '')" class="min-h-[30px] px-2.5 py-1 rounded-lg bg-[#234987] hover:bg-[#19396E] text-xs font-bold text-[#FFFFFF] shrink-0">Guardar URL</button>
+                          </div>
+                        ` : ''}
                         <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 min-w-0">
                           <div class="min-w-0">
                             <label class="block text-xs font-mono text-[#0C2D63]/70">Series</label>
@@ -17159,35 +17755,57 @@ function jsonResponse(obj) {
                           </div>
                         </div>
                       </div>
-                    `).join('')}
+                    `; }).join('')}
                 </div>
               </section>
 
               <aside class="lg:col-span-5 bg-[#FAF6EE]/65 border border-[#D29E1F]/70 rounded-2xl p-3 space-y-2.5 min-w-0 ${sugColCls}">
-                <div class="flex items-center justify-between gap-2">
-                  <h5 class="text-xs sm:text-sm font-extrabold text-[#0C2D63]">Sugerencias de EJERCICIOS</h5>
-                  <span class="text-xs font-mono font-bold text-[#9E720B]">${sugResult.totalMatched} coinc.</span>
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <h5 class="text-xs sm:text-sm font-extrabold text-[#0C2D63] truncate">Sugerencias de EJERCICIOS</h5>
+                    <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-[#234987]/10 border border-[#234987]/35 text-[#234987] font-bold shrink-0">🎯 ${escapeAttr(dayFocus.label)}</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="programUiState.sugVarietySeed=(programUiState.sugVarietySeed||0)+1; renderProgramsModal()" class="min-h-[28px] px-2 py-0.5 rounded-lg bg-[#FFFFFF] hover:bg-[#EEF2F7] border border-[#C0B9AD] text-xs font-mono font-bold text-[#234987]" title="Rotar y mostrar ejercicios variados para este día">↻ Variar</button>
+                    <span class="text-xs font-mono font-bold text-[#9E720B]">${sugResult.totalMatched}</span>
+                  </div>
                 </div>
-                <input type="text" value="${escapeAttr(programUiState.sugSearch)}" oninput="programUiState.sugSearch=this.value; renderProgramsModal()" placeholder="Buscar ejercicio, músculo o material..." class="w-full min-h-[36px] bg-[#FFFFFF] border border-[#C0B9AD] rounded-xl px-3 py-1 text-xs text-[#0C2D63]" />
+                <div class="flex flex-wrap items-center gap-2">
+                  <input type="text" value="${escapeAttr(programUiState.sugSearch)}" oninput="programUiState.sugSearch=this.value; renderProgramsModal()" placeholder="Buscar ejercicio, músculo o material..." class="flex-1 min-w-[150px] min-h-[36px] bg-[#FFFFFF] border border-[#C0B9AD] rounded-xl px-3 py-1 text-xs text-[#0C2D63]" />
+                  <label class="inline-flex items-center gap-1 text-xs font-semibold text-[#0C2D63] cursor-pointer shrink-0">
+                    <input type="checkbox" ${programUiState.sugOnlyUnused ? 'checked' : ''} onchange="programUiState.sugOnlyUnused=this.checked; renderProgramsModal()" class="w-3.5 h-3.5 accent-[#234987]" />
+                    <span>Sin usar</span>
+                  </label>
+                </div>
                 <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-1">
                   ${zoneFilters.map(f => `<button type="button" onclick="programUiState.sugFilter='${f.id}'; renderProgramsModal()" class="min-h-[32px] px-2.5 py-1 rounded-full text-xs font-semibold border shrink-0 ${programUiState.sugFilter === f.id ? 'bg-[#234987] text-[#FFFFFF] border-[#234987]' : 'bg-[#FFFFFF] text-[#0C2D63] border-[#C0B9AD]'}">${escapeAttr(f.label)}</button>`).join('')}
                 </div>
                 <div class="space-y-2 max-h-[380px] overflow-y-auto pr-0.5 min-w-0">
-                  ${sugResult.items.map(({ ex, isGoalMatch, eqOk, reason }) => `
-                    <div class="bg-[#FFFFFF] border border-[#C0B9AD] rounded-xl p-2.5 flex items-start justify-between gap-2 min-w-0">
-                      <div class="min-w-0 space-y-0.5">
+                  ${sugResult.items.length === 0
+                    ? `<div class="bg-[#FFFFFF] border border-dashed border-[#C0B9AD] rounded-xl p-4 text-center text-xs text-[#0C2D63]/70">Sin coincidencias con este filtro. Prueba otro filtro o desmarca "Sin usar".</div>`
+                    : sugResult.items.map(({ ex, isGoalMatch, isDayMatch, eqOk, reason, otherUsages, usedInCurrentDay }) => {
+                      const sugHasVid = hasValidVideoUrl(ex.youtube);
+                      const usageLabels = (otherUsages || []).slice(0, 3).map(u => u.label).join(', ');
+                      const extraCount = (otherUsages || []).length > 3 ? ` +${otherUsages.length - 3}` : '';
+                      return `
+                    <div class="bg-[#FFFFFF] border ${usedInCurrentDay ? 'border-[#234987]/55 bg-[#EEF2F7]/35' : 'border-[#C0B9AD]'} rounded-xl p-2.5 flex items-start justify-between gap-2 min-w-0">
+                      <div class="min-w-0 space-y-0.5 flex-1">
                         <div class="flex flex-wrap items-center gap-1">
-                          ${isGoalMatch ? `<span class="text-xs font-mono font-bold px-1.5 py-0.5 rounded bg-[#FAF6EE] border border-[#D29E1F] text-[#9E720B]">★ Objetivo</span>` : ''}
+                          ${isDayMatch ? `<span class="text-xs font-mono font-bold px-1.5 py-0.5 rounded bg-[#EEF2F7] border border-[#234987]/40 text-[#234987]">🎯 Día</span>` : (isGoalMatch ? `<span class="text-xs font-mono font-bold px-1.5 py-0.5 rounded bg-[#FAF6EE] border border-[#D29E1F] text-[#9E720B]">★ Objetivo</span>` : '')}
                           <span class="text-xs font-mono text-[#234987]">${escapeAttr(ex.zona || 'Full Body')}</span>
+                          ${usedInCurrentDay ? `<span class="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#234987] text-[#FFFFFF]">✓ En este día</span>` : (usageLabels ? `<span class="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#FAF6EE] border border-[#D29E1F] text-[#9E720B]">Usado: ${escapeAttr(usageLabels + extraCount)}</span>` : '')}
                           ${!eqOk ? `<span class="text-xs font-mono text-[#B83B2E]">Otro equipo</span>` : ''}
                         </div>
                         <div class="text-xs font-extrabold text-[#0C2D63] break-words">${escapeAttr(ex.nombre)}</div>
                         <div class="text-xs text-[#0C2D63]/75 break-words">${escapeAttr(reason)}</div>
                         <div class="text-xs font-mono text-[#0C2D63]/65 truncate">${escapeAttr(ex.equipamiento || 'Libre')}</div>
                       </div>
-                      <button type="button" onclick="addSuggestedExerciseToProgramDay('${escapeAttr(ex.id)}')" class="min-h-[34px] px-2.5 py-1 rounded-xl bg-[#234987] hover:bg-[#19396E] text-xs font-bold text-[#FFFFFF] shrink-0">+ Añadir</button>
+                      <div class="flex flex-col items-end gap-1 shrink-0">
+                        <button type="button" onclick="addSuggestedExerciseToProgramDay('${escapeAttr(ex.id)}')" class="min-h-[32px] px-2.5 py-1 rounded-xl bg-[#234987] hover:bg-[#19396E] text-xs font-bold text-[#FFFFFF]">+ Añadir</button>
+                        <button type="button" onclick="openProgramExerciseVideoModal({ catalogId: '${escapeAttr(ex.id)}' })" class="min-h-[28px] px-2 py-0.5 rounded-lg border text-[11px] font-semibold ${sugHasVid ? 'bg-[#FDEEEB] border-[#B83B2E]/40 text-[#B83B2E] hover:bg-[#B83B2E]/15' : 'bg-[#F4F2EE] border-[#C0B9AD] text-[#0C2D63]/75 hover:text-[#234987]'}" title="${sugHasVid ? 'Ver o modificar video del ejercicio' : 'Agregar video de YouTube'}">${sugHasVid ? '▶ Video' : '+ Video'}</button>
+                      </div>
                     </div>
-                  `).join('')}
+                  `; }).join('')}
                 </div>
               </aside>
             </div>
@@ -17266,8 +17884,19 @@ function jsonResponse(obj) {
             </div>
           `;
         } else {
+          const visibleAthName = getProgramAthleteVisibleName(d);
           modeBody = `
             <div class="space-y-3">
+              <div class="bg-[#FFFFFF] border border-[#234987]/35 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0">
+                <div class="flex-1 min-w-0 space-y-1">
+                  <label class="block text-xs font-mono font-bold text-[#234987]">Nombre que verá el deportista en su plan</label>
+                  <input type="text" value="${escapeAttr(d.athleteLabel || '')}" oninput="programUiState.draft.athleteLabel=this.value; const pv=document.getElementById('prog-step4-visible-preview'); if(pv){ pv.textContent = getProgramAthleteVisibleName(programUiState.draft); }" placeholder="${escapeAttr(d.nombre)}" class="w-full min-h-[36px] bg-[#F4F2EE] border border-[#C0B9AD] focus:border-[#234987] rounded-xl px-3 py-1 text-xs font-bold text-[#0C2D63] outline-none" />
+                </div>
+                <div class="px-3 py-2 rounded-xl bg-[#EEF2F7] border border-[#234987]/30 text-xs shrink-0 max-w-full">
+                  <span class="block text-[10px] font-mono uppercase text-[#234987]/80 font-bold">El atleta verá en su app:</span>
+                  <strong id="prog-step4-visible-preview" class="text-[#0C2D63] font-extrabold break-words">${escapeAttr(visibleAthName)}</strong>
+                </div>
+              </div>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
                 ${activeAths.map(a => {
                   const chk = programUiState.assignAthleteIds.includes(a.id);
